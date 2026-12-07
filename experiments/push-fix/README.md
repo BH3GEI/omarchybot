@@ -24,7 +24,7 @@
 - 自检：底盘推之后，用同一帧中其他颜色物体的视位移测量底盘实际走了多少，测不到就不认成功；手在接触后的行程不足就不认成功。
 - `DORA_PUSH=legacy` 恢复旧推法，`DORA_PUSH_BASE=0` 关闭底盘推，`DORA_BASE_SEEN=0` 关闭底盘位移测量。
 
-## 结果（留出种子 1000–1019，memory / retry 各 20 局，mini3lan，MuJoCo 4.0.1）
+## 结果（留出种子 1000–1019，memory / retry 各 20 局，同一台 arm64 构建机，MuJoCo 4.0.1）
 
 旧推法的数据取自 `experiments/mj4b` 同机、同种子、同版本的记录（`g401`、`g401sc`）。配对比较：`python pushx/pcmp.py results/base-g401sc-gen results/h2sc-push`。
 

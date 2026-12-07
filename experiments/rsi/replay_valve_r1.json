@@ -10,7 +10,7 @@
   "splits": "0,1,2",
   "modes": "tries,rehearse",
   "accept": "retry",
-  "prod": "/Users/yao/dora/wt/critic2/tools_critic/models/valve_v2_mlp5.json",
+  "prod": "core/tools_critic/models/valve_v2_mlp5.json",
   "out": "tools_critic/out/rsi/r1.json"
  },
  "baselines": {

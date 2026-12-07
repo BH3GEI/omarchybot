@@ -81,7 +81,8 @@ def main():
         import critic as C;pc=C.Critic(a.prod);base['prod']=evaluate(H,lambda r:pc.p([c['feat'] for c in r['cands']]))
     except Exception as e:print('prod model not evaluated:',repr(e)[:120])
     for k,v in base.items():print(f'  {k:7s} held-out first {v["first"].mean():.3f}  retry {v["retry"].mean():.3f}  tries {v["tries"].mean():.2f}')
-    out={'args':vars(a),'baselines':{k:{m:round(float(v[m].mean()),3) for m in v} for k,v in base.items()},'runs':{}}
+    R=Path(__file__).resolve().parents[2];rel=lambda v:str(Path(v).resolve().relative_to(R)) if isinstance(v,str) and Path(v).exists() and Path(v).resolve().is_relative_to(R) else v
+    out={'args':{k:rel(v) for k,v in vars(a).items()},'baselines':{k:{m:round(float(v[m].mean()),3) for m in v} for k,v in base.items()},'runs':{}}
     for mode in a.modes.split(','):
         finals=[];curves=[]
         for sp in [int(x) for x in a.splits.split(',')]:
