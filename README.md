@@ -113,17 +113,17 @@ ops/setup.sh
 
 ### 2. 下载 Release 资产（`v0.1.0-artifacts`）
 
-轻量模型权重（`core/harness/*.npz`、`core/tools_critic/models/`）已随 Git 提供，大体积录像、实机数据、标定证据与评测输出托管在 GitHub Release（`v0.1.0-artifacts`），压缩包内路径均相对仓库根目录对齐：
+轻量模型权重（`core/harness/*.npz`、`core/tools_critic/models/`）已随 Git 提供，大体积录像、实机数据、标定证据与评测输出托管在 GitHub Release（`v0.1.0-artifacts`），压缩包内路径均相对仓库根目录对齐，两个大包按目录拆成若干个约 80 MB 的分包，每个分包可以单独解压：
 
 | 资产文件 | 大小 | 内容与解压位置 |
 |---|---:|---|
 | `demo-valve-turn.mp4` / `demo-drawer-pull.mp4` / `demo-stack-blocks.mp4` | 3.0–9.6 MB | 本页顶部 3 段代表性任务高清演示录像（独立直链） |
-| `omarchybot-viz-episodes.tar.gz` | 396.3 MB | 22 段含碰撞视角的仿真回放与 10 段轨迹可视化录像（解压至 `viz/site/`） |
-| `omarchybot-real-data.tar.gz` | 441.2 MB | 两台实体机实采数据：回合 `.npz`、腕部 RGB-D、标定与 360° 雷达（`core/data/real/`） |
+| `omarchybot-viz-episodes-part01…06.tar.gz` | 共 378 MB | 22 段含碰撞视角的仿真回放与 10 段轨迹可视化录像（解压至 `viz/site/`） |
+| `omarchybot-real-data-part01…08.tar.gz` | 共 421 MB | 两台实体机实采数据：回合 `.npz`、腕部 RGB-D、标定与 360° 雷达（`core/data/real/`） |
 | `omarchybot-evidence.tar.gz` | 31.6 MB | 标定与技能调试帧、深度数组与日志（`core/evidence/`） |
 | `omarchybot-simready-raw.tar.gz` | 101.5 MB | 8 个 SimReady 原始 USD 场景道具（CC-BY-4.0，`sim/simready_raw/`） |
 | `omarchybot-results.tar.gz` | 19.2 MB | 18 组实验原始输出、评测行与多机协调日志（`results/`） |
-| `omarchybot-memory.tar.gz` | 1.2 KB | 补充计划记忆库（`core/harness/out/`、`experiments/phase3/out/`） |
+| `omarchybot-memory.tar.gz` | 2 KB | 补充计划记忆库（`core/harness/out/`、`experiments/phase3/out/`） |
 
 在仓库根目录运行 `ops/fetch_assets.sh`（优先调用 `gh release download`，未安装 `gh` 时自动经公开 API 使用 `curl`）即可拉取并原地解压：
 
