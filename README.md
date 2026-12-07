@@ -135,13 +135,7 @@ ops/fetch_assets.sh
 ops/fetch_assets.sh v0.1.0-artifacts 'omarchybot-viz-episodes*'
 ```
 
-### 3. 冒烟验证与标准评测
-
-先运行一键冒烟脚本（检查模块导入、执行 `core/tests` 单元测试，并在单种子上试跑 `valve_turn`）：
-
-```bash
-ops/smoke.sh
-```
+### 3. 标准评测
 
 所有评测命令统一在 `core/` 目录下执行：
 
@@ -193,7 +187,7 @@ python viz/tools/serve.py viz/site 8790
 | `hardware/` | Orange Pi + `dora` 实体机驱动栈（`runtime.py`、`gateway.py`、`hardware.py`、`flow.yml`、`bot.py`、`calib.py`）、`hub/`、`dash/` 与激光建图配置 `mapping/` |
 | `viz/` | 仿真可视化回放与评测结果页面（`viz/site/`）及离屏渲染、时间线构建与本地服务工具（`viz/tools/`） |
 | `experiments/` | 专题对照与排查目录：`phase3/`、`wm_demo/`、`mj4b/`、`diag/`、`push-fix/`（进行中）、`wall-api/`、`inkling-multi/`、`atlas-scenes/` |
-| `ops/` | 环境配置（`setup.sh`）、Release 资产拉取（`fetch_assets.sh`）与冒烟自检（`smoke.sh`） |
+| `ops/` | 环境配置（`setup.sh`）与 Release 资产拉取（`fetch_assets.sh`） |
 | `docs/` | 架构说明、实验记录、硬件标定笔记与本页图文资源（`docs/assets/`） |
 
 ---
