@@ -219,12 +219,21 @@ class Harness:
         if k=='placed':
             # the object should now rest where the program's moves carried it: look there and compare
             mv=np.sum([[float(st.get('dx',0)),float(st.get('dy',0)),0.0] for st in plan['steps'] if st['op']=='move'],axis=0)
-            bs=s.sk.state.get('base_shift') or 0.0   # the carry may have driven the base (skills.MOVE_BASE)
+            bs=s.sk.state.get('base_shift') or 0.0   # the grasp or the carry may have driven the base (skills.MOVE_BASE)
             want=executor.shift(ref,mv-[bs,0,0])
             try:seg=s.sk.observe(want,0.3)
             except SkillError:return False,'target not found at the destination'
             if seg['color'].split('-')[0]!=ref['color'].split('-')[0]:return False,f"something else ({seg['color']}) at the destination"
+            # the base's real travel (a drive can fall short), measured on other objects in this same frame
+            tb=s._base_seen(ref,bs) if bs and BASE_SEEN else None
+            if tb is not None:want=executor.shift(ref,mv-[tb[0],tb[1],0]);s.sk.state['base_seen']=tb.tolist()
             d=np.linalg.norm(np.subtract(seg['ctr'],want['ctr'])[:2])*100
+            # a program that ends higher than it started puts the object on top of something: it must rest up there
+            # (a block that slid off the base lies beside it, within the horizontal tolerance; stack_blocks)
+            up=sum(float(st.get('dz',0)) for st in plan['steps'] if st['op'] in ('lift','move'))
+            if up>=0.03:
+                rise=(float(seg['ctr'][2])-float(ref['ctr'][2]))*100
+                if rise<50*up:return False,f'target seen {d:.1f} cm from the destination but only {rise:.1f} cm higher (placed on top: {up*100:.1f})'
             return d<=plan['success'].get('tol_cm',5),f'target seen {d:.1f} cm from the destination'
         if k=='moved':
             bs=s.sk.state.get('base_shift') or 0.0   # a base-driven push moved the robot too

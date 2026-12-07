@@ -90,6 +90,13 @@ PUSH_DECK=0.010       # m: case/housing clearance from the robot's deck (above i
 # carry: a move whose straight path is out of reach from where the base stands first drives the base (object held)
 # to the nearest offset from which the whole path is reachable. DORA_MOVE_BASE=0 turns it off.
 MOVE_BASE=os.environ.get('DORA_MOVE_BASE','1') not in ('0','off','')
+FINGER_OUT=os.environ.get('DORA_FINGER_OUT','0') not in ('0','off','')   # floor grasp near the deck: open finger away from the robot (pick_place 38 -> 30/60: off)
+PRE_BACK=os.environ.get('DORA_PRE_BACK','1') not in ('0','off','')   # floor grasp: keep the grasp point PRE_MIN_X from the arm (pick_place 38 -> 45/60)
+PRE_MIN_X=0.19        # m: closer than this the open finger can reach the deck at the pre-grasp (pick_place seed 1006 hit it from 0.178)
+PRE_TO=0.21           # m: where the base puts the (surveyed) grasp point then
+HIGH_PRE=os.environ.get('DORA_HIGH_PRE','0') not in ('0','off','')   # floor grasp near the deck: reach the pre-grasp from above (with FINGER_OUT 38 -> 23/60: off)
+HIGH_PRE_X=0.24       # m: grasp points closer than this (arm frame x) count as near the deck
+HIGH_DZ=0.06          # m: height of that waypoint above the pre-grasp
 LAND_X=0.19   # m: = router.LAND_X, grasp-point distance at which the hand reaches the floor with the tool vertical
 MOVE_SHIFTS=(-0.03,0.03,-0.06,0.06,-0.09,0.09,-0.12)
 PUSH_SHIFTS=(0.0,-0.02,0.02,-0.04,0.04,-0.06)   # m: base steps tried when no contact is reachable from where it stands
@@ -175,16 +182,39 @@ class Skills:
         seg=s.observe(ref) if observe else ref
         import rtime;rtime.mark('g_observe',s.env)
         pitch=pitch_of(approach);g,close=s.grasp_geom(seg,approach,offset,dz);a=s.approach_dir(pitch,g)
+        if PRE_BACK and MOVE_BASE and s.low and g[0]<PRE_MIN_X:
+            # a floor part this close to the deck front: the open moving finger (not in the kinematic gate) reaches the
+            # deck at the pre-grasp. Back the base off first, with margin for the survey's few-cm error
+            off=g[0]-PRE_TO;s.log(f'  grasp point x={g[0]:.3f} near the deck, base {off*100:+.0f} cm first')
+            sh=s._base_to(off,'pregrasp base');seg=dict(seg,P=np.asarray(seg['P'])-sh,ctr=(np.asarray(seg['ctr'])-sh).tolist())
+            g,close=s.grasp_geom(seg,approach,offset,dz);a=s.approach_dir(pitch,g)
         s.log(f'  grasp {approach} g={np.round(g,3).tolist()} close={np.round(close,2).tolist()}')
         s.mo.gripper(GRIPPER['open'])
         try:
-            pre=s.mo.solve(g-a*standoff,pitch,close,signed=True) if s.push_grip else s.mo.solve(g-a*standoff,pitch,close);roll=pre['5']
+            # the open moving finger sticks out along close_axis, below the tool: near the deck front a roll that points
+            # it back at the robot sweeps it through the deck on the way down (pick_place, tracking error at pregrasp)
+            # the open moving finger sticks out along close_axis: near the deck front, a roll that points it back at the
+            # robot puts it into the deck at the pre-grasp itself (pick_place, tracking error at pregrasp)
+            far=FINGER_OUT and s.low and not s.push_grip and g[0]<HIGH_PRE_X and abs(close[0])>0.5
+            if far:close=np.asarray(close,float)*np.sign(close[0])
+            pre=s.mo.solve(g-a*standoff,pitch,close,signed=True) if (s.push_grip or far) else s.mo.solve(g-a*standoff,pitch,close);roll=pre['5']
             # aim the hand so the object enters the open jaws JAW_CLEAR clear of the fixed pad (the moving finger closes
             # it in); g is from here on the hand's grasp point. Centred on GRASP, a 8 mm lever overlaps the fixed pad.
             _,Rt=s.m.tcp({**s.env.raw(),**pre});o=Rt@GRIPPER['close_axis']*max(0.0,s.width/2+(JAW_CLEAR_LOW if s.low else JAW_CLEAR)-GRIPPER['fixed_gap'])
             g=g-o;pre=s.mo.solve(g-a*standoff,pitch,roll=roll)
         except ValueError as e:raise SkillError('unreachable',stage='pregrasp',detail=str(e),g=g.tolist())
-        s.mo.joints(pre,'pregrasp');rtime.mark('g_pregrasp',s.env)
+        # a floor object near the deck front: the joint-space swing from rest dips the hand below the deck top while
+        # it is still over the deck, and the open moving finger (not in the kinematic gate) hits the deck. Go to a point
+        # HIGH_DZ above the pre-grasp first, then straight down (pick_place: tracking error at pregrasp)
+        hi=None
+        if HIGH_PRE and s.low and g[0]<HIGH_PRE_X:
+            try:hi=s.mo.solve(g-a*standoff+[0,0,HIGH_DZ],pitch,roll=roll)
+            except ValueError:hi=None
+        try:
+            if hi is not None:s.mo.joints(hi,'pregrasp high');s.mo.line(g-a*standoff+[0,0,HIGH_DZ],g-a*standoff,pitch,roll,label='pregrasp down')
+            else:s.mo.joints(pre,'pregrasp')
+        except ValueError as e:raise SkillError('unreachable',stage='pregrasp',detail=str(e),g=g.tolist())
+        rtime.mark('g_pregrasp',s.env)
         # eye-in-hand servo, in stages: re-measure the target at each standoff and re-aim. Near the edge of the
         # workspace a few cm of joint-zero error bends the Jacobian a lot, so a long blind insert drifts; staged
         # re-measurement bounds the blind part to the last few cm (the camera cannot see closer than 12 cm).
@@ -196,6 +226,11 @@ class Skills:
         return s._grasp_finish(c)
     def grasp_resume(s):
         c=s.paused;s.paused=None;return s._grasp_finish(c)
+    def _base_to(s,off,stage):
+        """drive the base forward by off (m; negative = back) before the grasp; the hand holds nothing"""
+        try:s.mo.base(0.04*np.sign(off),0,0,abs(off)/0.04);s.env.wait(0.3)
+        except (Stall,Rejected) as e:raise SkillError('blocked',stage=stage,detail=str(e))
+        s.state['base_shift']=s.state.get('base_shift',0.0)+off;return np.array([off,0,0])
     def _servo_stage(s,c,so):
         seg,g,a,pitch,roll,reg,axis,cur,n0,standoff,servo=(c[k] for k in ('seg','g','a','pitch','roll','reg','axis','cur','n0','standoff','servo'))
         if so<cur:
@@ -221,6 +256,9 @@ class Skills:
             g=g+t;seg=dict(seg,P=np.asarray(seg['P'])+t,ctr=(np.asarray(seg['ctr'])+t).tolist());reg=reg+t
             c.update(g=g,seg=seg,reg=reg)
             if d<0.003:break
+            if PRE_BACK and MOVE_BASE and s.low and g[0]<PRE_MIN_X:   # the correction brought the part close to the deck: back off before going nearer
+                off=g[0]-PRE_TO;s.log(f'  servo: grasp point x={g[0]:.3f} near the deck, base {off*100:+.0f} cm')
+                sh=s._base_to(off,'servo base');g=g-sh;seg=dict(seg,P=np.asarray(seg['P'])-sh,ctr=(np.asarray(seg['ctr'])-sh).tolist());c.update(g=g,seg=seg)
             try:tg=s.mo.solve(g-a*cur,pitch,roll=roll)
             except ValueError as e:
                 # a thing on the floor that the correction put too close to (or too far from) the base: drive the
