@@ -32,7 +32,8 @@ JOINTS=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','g
 #            so a cup tilted 31 deg on its rim stayed there); the 5 N s/m anti-blow-up drag stays, on x/y only
 # Default = chassis,cam,cup since push was reworked (experiments/push-fix): door/cup/button held-out 33 -> 61/120 with these
 # collisions on, valve_turn memory/retry 136 -> 135/160, other tasks unchanged except
-# handle_grasp 6 -> 3/20 (n.s.; likely the camera case on the valve body, not yet confirmed). DORA_TWIN_COLL=chassis restores the old default.
+# handle_grasp 6 -> 3/20 (run-to-run spread: the case touched
+# nothing in 20 reruns, a chassis rerun gave 5/20 on other seeds). DORA_TWIN_COLL=chassis restores the old default.
 COLL=set(filter(None,__import__('os').environ.get('DORA_TWIN_COLL','chassis,cam,cup').split(',')))-{'off'}
 # twin-mj4b: DORA_MJ_SPEC=1 turns on MuJoCo 4's speculative contacts (<option><flag speculative="enable"/>, off by default in
 # 4.0.x; no parameters of its own: a geom counts as fast when one step's travel exceeds its smallest AABB half-extent).

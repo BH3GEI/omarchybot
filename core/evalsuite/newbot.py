@@ -51,6 +51,8 @@ def run_newbot(job):
         if rec is None:return _row(job,False,False,'timeout' if time.time()-t0>=lim else 'no_episode',{'events':_events(log)},t0)
         time.sleep(1)   # last truth samples
         ok,info=_score(home,port,rec)
+        try:info['cam_hits']=_truth(port).get('cam_hits')   # where the wrist camera case touched something (mm, sim t)
+        except Exception:pass
         claim=rec.get('outcome')=='success';fail=None
         if not ok:
             f=rec.get('failure');ev=_events(log)

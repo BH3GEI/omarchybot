@@ -117,6 +117,7 @@ class Twin:
     def __init__(s, valve, loose, error, seed):
         s.lock = threading.RLock(); s.valve = valve
         s.m = mujoco.MjModel.from_xml_string(build(valve, loose)); s.d = mujoco.MjData(s.m)
+        s.cam_id = mujoco.mj_name2id(s.m, mujoco.mjtObj.mjOBJ_GEOM, 'cam_col'); s.cam_hits = {}
         s.arm = rkin.Arm(BOT); s.lim = s.arm.lim; s.mid = s.arm.mid
         s.delta = s.arm.delta.copy()
         if error == 'random': s.delta = s.delta + np.r_[0, np.random.default_rng(seed + 7919).normal(0, 0.03, 3), 0]
@@ -149,6 +150,11 @@ class Twin:
             else: sv.goal = sv.sp = s.q2raw(k, s.d.qpos[s.qadr[int(k) - 1]]); sv.v = 0
             s.d.ctrl[s.aid[int(k) - 1]] = s.raw2q(k, sv.sp) + (sag if k == '3' else 0.0)
         mujoco.mj_step(s.m, s.d)
+        if s.cam_id >= 0 and s.d.ncon:   # the wrist camera case's contacts (DORA_TWIN_COLL=cam): deepest per partner geom
+            g = s.d.contact.geom[:s.d.ncon]; k = np.nonzero((g == s.cam_id).any(1))[0]
+            for i in k:
+                o = int(g[i, 1] if g[i, 0] == s.cam_id else g[i, 0]); dep = -float(s.d.contact.dist[i])
+                if dep > s.cam_hits.get(o, (0, 0))[0]: s.cam_hits[o] = (dep, round(s.d.time, 2))
     def step(s, n):
         with s.lock:
             for _ in range(n): s._phys()
@@ -189,7 +195,8 @@ class Twin:
                         prop_pos=(pr.xpos - B).round(4).tolist(), prop_tilt_deg=round(tilt, 2), jaw_contacts=sorted(con),
                         handle_contacts=hcon, held=bool(hcon['fixed'] and hcon['moving']), jaw_true=((gf + gm) / 2).round(4).tolist(), jaw_model=(p + R @ rkin.G_TCP).round(4).tolist(),
                         finger_centre_dist=round(gap, 4), tips=[t_.round(4).tolist() for t_ in tips], slide=round(float(d.joint('rf_slide').qpos[0]), 4),
-                        raw={k: s.present(k) for k in s.servo}, delta_err=(s.delta - s.arm.delta).round(4).tolist())
+                        raw={k: s.present(k) for k in s.servo}, delta_err=(s.delta - s.arm.delta).round(4).tolist(),
+                        cam_hits={(m.geom(o).name or m.body(m.geom_bodyid[o]).name): [round(v * 1000, 1), t_] for o, (v, t_) in s.cam_hits.items()})
 
 # wrist view: only the floor, props and the real-jaw fingers (group 5, white); the URDF arm/jaw meshes are hidden (the
 # real camera sits outside the wrist and sees only the two jaw tips at the bottom of the image)

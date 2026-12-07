@@ -56,7 +56,7 @@
 | find_avoid memory / retry | 20 / 20 | 6 / 15 | 6 / 15 | 1 |
 | handle_grasp（实机抓取栈） | 20 | 6 | 3 | 0.25 |
 
-只有 handle_grasp 少了 3 局（全部是夹空，`miss`），推测是相机壳下降时碰到阀体（旧模型里相机壳会直接穿过去），还没逐帧确认；p = 0.25，也可能是波动。其余任务基本不变，误报没有增加。逐局记录：`results/reg-chassis-*`、`results/reg-camcup-*`（`-valve`、`-gen`、`-main`）、`results/seen-all-{0,1}`。
+handle_grasp 少了 3 局（全部是夹空，`miss`），复查后确认与相机壳无关：在 `sim/newbot_twin.py` 里记录相机壳的每个接触（结果写入逐局记录的 `cam_hits`），新设置重跑 20 局一次接触都没有；旧设置重跑一次得到 5/20，成功的种子和第一次不同。handle_grasp 运行的是实机抓取栈（多进程、按实时节拍），同一设置两次运行的结果就会差 1–3 局，6 → 3 在这个波动范围内（`results/hg-chassis-rerun`、`results/hg-camcup-rerun`）。其余任务基本不变，误报没有增加。逐局记录：`results/reg-chassis-*`、`results/reg-camcup-*`（`-valve`、`-gen`、`-main`）、`results/seen-all-{0,1}`。
 
 ## 文件
 
