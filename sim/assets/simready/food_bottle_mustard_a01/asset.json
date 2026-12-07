@@ -1,0 +1,46 @@
+{
+ "asset": "food_bottle_mustard_a01",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_bottle_mustard_a01",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "food_bottle_mustard_a01_obj_00",
+   "pos": [
+    0.0,
+    0.0,
+    0.09812859445810318
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 0.10373954474925995,
+   "com": [
+    0.00011098315007984638,
+    0.007861461490392685,
+    0.0019393766997382045
+   ],
+   "parts": [
+    {
+     "mesh": "food_bottle_mustard_a01_mesh_00_0.obj",
+     "texture": "t_plastic_mustard_bottle_a01_alb.png",
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

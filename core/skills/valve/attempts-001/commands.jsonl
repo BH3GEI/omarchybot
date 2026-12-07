@@ -1,0 +1,611 @@
+{"t": 1793218359.086, "mark": "phase rest"}
+{"t": 1793218359.087, "mark": "rest"}
+{"t": 1793218359.096, "label": "rest 1/1", "kind": "joints", "targets": {"2": 1390, "3": 3075, "4": 1660}, "duration": 1.66, "id": "600b7cedfbe64dc98ea6cfdf5c34fb47"}
+{"t": 1793218360.824, "mark": "phase approach"}
+{"t": 1793218360.825, "mark": "approach: base closes the loop on the lever centre (depth)"}
+{"t": 1793218363.187, "label": "base step 0.073m", "kind": "velocity", "velocity": [0.039793817329706965, -0.004056119121760766, 0.0], "duration": 1.8244040122735974, "id": "e6526117c4294704bf868991228d971f"}
+{"t": 1793218365.655, "label": "base step 0.021m", "kind": "velocity", "velocity": [0.03872507112038921, -0.010018426359503672, 0.0], "duration": 0.5190435916182764, "id": "f3686bcd60c14509855ee2296b274ef6"}
+{"t": 1793218366.58, "mark": "phase pregrasp"}
+{"t": 1793218366.58, "mark": "pregrasp"}
+{"t": 1793218367.193, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2070, "2": 1629, "3": 2759, "4": 2023, "5": 1736}, "duration": 1.87, "id": "2a16a44e54a640ad9263a1c7de249cf5"}
+{"t": 1793218388.173, "mark": "phase pregrasp"}
+{"t": 1793218388.173, "mark": "pregrasp"}
+{"t": 1793218390.976, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2067, "2": 1792, "3": 2553, "4": 2263, "5": 1689}, "duration": 1.71, "id": "72818513d9d8472e9ea9834b2b673ae4"}
+{"t": 1793218419.359, "mark": "phase pregrasp"}
+{"t": 1793218419.359, "mark": "pregrasp"}
+{"t": 1793218482.011, "mark": "phase rest"}
+{"t": 1793218482.012, "mark": "rest"}
+{"t": 1793218482.021, "label": "rest 1/1", "kind": "joints", "targets": {"2": 1390, "3": 3075, "4": 1660}, "duration": 1.46, "id": "3754003808044264955fa22555c1ad2e"}
+{"t": 1793218484.191, "label": "rest sag-correct", "kind": "joints", "targets": {"2": 1355}, "duration": 1.0, "id": "1f5807b67d3e4046b7dce7a22366b026"}
+{"t": 1793218485.582, "mark": "phase pregrasp"}
+{"t": 1793218485.582, "mark": "pregrasp"}
+{"t": 1793218488.37, "label": "pregrasp 1/5", "kind": "joints", "targets": {"1": 2063, "2": 1479, "3": 2852, "4": 1931, "5": 1776}, "duration": 1.71, "id": "c44fe51b6d7d450ea32352c92713172b"}
+{"t": 1793218490.665, "label": "pregrasp 2/5", "kind": "joints", "targets": {"1": 2050, "2": 1571, "3": 2640, "4": 2201, "5": 1855}, "duration": 1.72, "id": "b10c96ad3b8641b9b03cd8df81070ed8"}
+{"t": 1793218492.947, "label": "pregrasp 3/5", "kind": "joints", "targets": {"1": 2038, "2": 1664, "3": 2427, "4": 2470, "5": 1935}, "duration": 1.73, "id": "dde2f965a2e241b19175fe6275e43422"}
+{"t": 1793218495.425, "label": "pregrasp 4/5", "kind": "joints", "targets": {"1": 2025, "2": 1756, "3": 2215, "4": 2740, "5": 2014}, "duration": 1.75, "id": "d281aaef731145f697d9b3782e373481"}
+{"t": 1793218497.687, "label": "pregrasp 5/5", "kind": "joints", "targets": {"1": 2013, "2": 1848, "3": 2002, "4": 3010, "5": 2093}, "duration": 1.73, "id": "b328518e69f74b8da4b64af221a525fc"}
+{"t": 1793218537.742, "mark": "phase rest"}
+{"t": 1793218537.742, "mark": "rest"}
+{"t": 1793218537.752, "label": "rest 1/1", "kind": "joints", "targets": {"2": 1390, "3": 3075, "4": 1660, "5": 1861}, "duration": 1.44, "id": "2ed6c392679247e5b9616efc7d752050"}
+{"t": 1793218539.828, "label": "rest sag-correct", "kind": "joints", "targets": {"2": 1356}, "duration": 1.0, "id": "35d066badcfc430cb9d334ae519dec62"}
+{"t": 1793218541.224, "mark": "phase pregrasp"}
+{"t": 1793218541.224, "mark": "pregrasp"}
+{"t": 1793218571.714, "mark": "phase pregrasp"}
+{"t": 1793218571.714, "mark": "pregrasp"}
+{"t": 1793218571.723, "label": "view 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1580, "5": 1861}, "duration": 1.0, "id": "10346c795b734a03afc202bb0a224e15"}
+{"t": 1793218573.321, "label": "view sag-correct", "kind": "joints", "targets": {"4": 1553}, "duration": 1.0, "id": "e8c95ec8d86745578733ad05d35e4c6a"}
+{"t": 1793218574.751, "label": "view sag-correct", "kind": "joints", "targets": {"2": 1374}, "duration": 1.0, "id": "f40f1dffdc0043dc88c6258fb391c488"}
+{"t": 1793218651.85, "mark": "phase pregrasp"}
+{"t": 1793218651.85, "mark": "pregrasp"}
+{"t": 1793218651.86, "label": "view 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1760, "5": 1861}, "duration": 1.4, "id": "e96c0523a7fb47f0be926a1818cde434"}
+{"t": 1793218656.266, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2063, "2": 1612, "3": 2767, "4": 2066, "5": 1766}, "duration": 1.81, "id": "c6cb0c0dc3f54f3aa2ac3655dcb08ac5"}
+{"t": 1793218658.792, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2054, "2": 1817, "3": 2464, "4": 2371, "5": 1666}, "duration": 1.97, "id": "751591b8b54946c5a949c624e7db1e5d"}
+{"t": 1793218661.289, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2044, "2": 2021, "3": 2162, "4": 2677, "5": 1565}, "duration": 1.94, "id": "1b6ba33f4ad84b09b95ce0a94a074e69"}
+{"t": 1793218663.732, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 1995, "3": 2105}, "duration": 1.0, "id": "020a80546445487ebcca6d28ec058aff"}
+{"t": 1793218665.141, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 1995}, "duration": 1.0, "id": "bea2ef6a9ac2400dbe35ee60cde9ad2c"}
+{"t": 1793218666.621, "label": "open", "kind": "joints", "targets": {"6": 2442}, "duration": 0.8, "id": "43bbd0c6fd50429fbf5372bb303819d4"}
+{"t": 1793218667.536, "label": "open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "f6d39a11417c4598ae28d3d51c99b2a3"}
+{"t": 1793218787.753, "mark": "phase perceive"}
+{"t": 1793218787.753, "mark": "perceive"}
+{"t": 1793218787.763, "label": "view 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1760, "5": 1861}, "duration": 1.77, "id": "1994821912c7474d87b9f9e1f6aa875b"}
+{"t": 1793218790.167, "label": "view sag-correct", "kind": "joints", "targets": {"2": 1356}, "duration": 1.0, "id": "dad9c236bd4b4b20957191feed9fff45"}
+{"t": 1793218793.966, "mark": "phase pregrasp"}
+{"t": 1793218793.966, "mark": "pregrasp: tool down above grip point, jaws open, roll so jaws close along the stem axis"}
+{"t": 1793218794.47, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2065, "2": 1626, "3": 2777, "4": 2026, "5": 1756}, "duration": 1.76, "id": "09b5082dd60f4c95a8eabc7e63970493"}
+{"t": 1793218796.928, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2058, "2": 1865, "3": 2488, "4": 2291, "5": 1665}, "duration": 1.93, "id": "b8eadce896e3469080087c91a4ada9cb"}
+{"t": 1793218799.388, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2050, "2": 2104, "3": 2200, "4": 2556, "5": 1573}, "duration": 1.9, "id": "e7e7c47f7665449d8712e8e4f41cb7af"}
+{"t": 1793218801.875, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2075, "3": 2145}, "duration": 1.0, "id": "0ad812f638214e159068a7616fcc1461"}
+{"t": 1793218803.302, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2075}, "duration": 1.0, "id": "ee933626753c4f7dad1c804bc41ce2db"}
+{"t": 1793218804.724, "mark": "phase grasp"}
+{"t": 1793218804.724, "mark": "grasp: descend in measured steps, close until the jaw stalls, then ease to a cage grip"}
+{"t": 1793218804.929, "label": "descend +0.050 1/1", "kind": "joints", "targets": {"1": 2050, "2": 2204, "3": 2226, "4": 2430}, "duration": 1.18, "id": "b12530db35be46f28e9333efb71de552"}
+{"t": 1793218806.429, "label": "descend +0.050 sag-correct", "kind": "joints", "targets": {"2": 2176}, "duration": 1.0, "id": "6cdb3809fa1b4d79b42f42f764ef993c"}
+{"t": 1793218807.968, "label": "descend +0.050 sag-correct", "kind": "joints", "targets": {"2": 2170, "3": 2208}, "duration": 1.0, "id": "94a7c6fb4cd8406f86d47cc3194a6dc5"}
+{"t": 1793218809.662, "label": "descend +0.020 1/1", "kind": "joints", "targets": {"1": 2050, "2": 2328, "3": 2214, "4": 2318}, "duration": 1.18, "id": "279176d2ecb349d695e3c0be00ae44d8"}
+{"t": 1793218811.572, "label": "descend +0.020 sag-correct", "kind": "joints", "targets": {"2": 2294, "3": 2184}, "duration": 1.0, "id": "c9b460d5a4774fb88b59e794dd1e74d7"}
+{"t": 1793218812.988, "label": "descend +0.020 sag-correct", "kind": "joints", "targets": {"2": 2294}, "duration": 1.0, "id": "f948aa434cea4648a8e7fd0ccde337c4"}
+{"t": 1793218814.641, "label": "descend -0.004 1/1", "kind": "joints", "targets": {"1": 2050, "2": 2439, "3": 2178, "4": 2243}, "duration": 1.0, "id": "c12818cc6414425094286be04e47d2f7"}
+{"t": 1793218816.352, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2408, "3": 2143}, "duration": 1.0, "id": "b5ca6553792c4912905b58ff9d7eda7b"}
+{"t": 1793218817.989, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2408}, "duration": 1.0, "id": "4d8efec56ea54f37bce2ec26ffbab655"}
+{"t": 1793218819.467, "label": "close", "kind": "joints", "targets": {"6": 2629}, "duration": 0.6, "id": "17eb75326f9843b6bd5871fe702da24b"}
+{"t": 1793218820.189, "label": "close", "kind": "joints", "targets": {"6": 2509}, "duration": 0.6, "id": "c13fd452e62e403191ac421aad0ca6b6"}
+{"t": 1793218820.881, "label": "close", "kind": "joints", "targets": {"6": 2389}, "duration": 0.6, "id": "25155d50c45047349442c0d1fcfc287d"}
+{"t": 1793218821.581, "label": "close", "kind": "joints", "targets": {"6": 2269}, "duration": 0.6, "id": "8827b8459bd3432597e2b01685a9bd3b"}
+{"t": 1793218822.305, "label": "close", "kind": "joints", "targets": {"6": 2150}, "duration": 0.6, "id": "abf2fd47bf784d92a82941f4d38469c1"}
+{"t": 1793218822.996, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "1aefc416158d476da0254e7b5b8e008b"}
+{"t": 1793218823.693, "mark": "abort: RuntimeError('jaw closed on nothing: lever not between the jaws')"}
+{"t": 1793218823.703, "label": "abort: open", "kind": "joints", "targets": {"6": 2445}, "duration": 0.8, "id": "d7b92d5b480b4c4e9ddfd225bb9ce859"}
+{"t": 1793218824.696, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "2ab657bb35fa435aa32ebf3ed41003f7"}
+{"t": 1793218825.892, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2385, "3": 2280, "4": 2451}, "duration": 1.59, "id": "9fab4515de63488c8c10193f105173b1"}
+{"t": 1793218828.081, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2320}, "duration": 1.0, "id": "26a829798ea142578554f59ee0b66689"}
+{"t": 1793218941.42, "mark": "phase perceive"}
+{"t": 1793218941.421, "mark": "perceive"}
+{"t": 1793218941.43, "label": "view 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1760, "5": 1861}, "duration": 1.77, "id": "fb2625b9887b44dca0f72fd43ee2014a"}
+{"t": 1793218941.432, "mark": "abort: <HTTPError 400: 'Bad Request'>"}
+{"t": 1793219133.51, "mark": "phase perceive"}
+{"t": 1793219133.511, "mark": "perceive"}
+{"t": 1793219133.52, "label": "view 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1760, "5": 1861}, "duration": 1.77, "id": "a14aac8fdab746b6b653d14641e634c9"}
+{"t": 1793219135.854, "label": "view sag-correct", "kind": "joints", "targets": {"2": 1356}, "duration": 1.0, "id": "96c580e8e7ba43a0b2cac783d28e19a9"}
+{"t": 1793219139.692, "mark": "phase pregrasp"}
+{"t": 1793219139.692, "mark": "pregrasp: tool down above grip point, jaws open, roll so jaws close along the stem axis"}
+{"t": 1793219140.206, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2066, "2": 1626, "3": 2773, "4": 2028, "5": 1757}, "duration": 1.77, "id": "81c59dd801d0417c9c98a6dc733ec995"}
+{"t": 1793219142.5, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2058, "2": 1865, "3": 2483, "4": 2295, "5": 1665}, "duration": 1.92, "id": "90554d07fcf7479a829cc852e3f83f9d"}
+{"t": 1793219144.911, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2051, "2": 2105, "3": 2192, "4": 2563, "5": 1573}, "duration": 1.92, "id": "925b19141837417a9492f3dbd109db93"}
+{"t": 1793219147.321, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"3": 2134}, "duration": 1.0, "id": "719ab31ba70f4ddb8d9e0cf8e97b1c4e"}
+{"t": 1793219148.762, "mark": "phase grasp"}
+{"t": 1793219148.762, "mark": "grasp: descend in measured steps, close until the jaw stalls, then ease to a cage grip"}
+{"t": 1793219148.957, "label": "descend +0.050 1/1", "kind": "joints", "targets": {"1": 2051, "2": 2204, "3": 2218, "4": 2437}, "duration": 1.19, "id": "df37fd4d92e143429713d45f95a35ee1"}
+{"t": 1793219150.625, "label": "descend +0.050 sag-correct", "kind": "joints", "targets": {"2": 2187}, "duration": 1.0, "id": "89e831421d7147b9ba355aa1a3e0f9f5"}
+{"t": 1793219152.062, "label": "descend +0.050 sag-correct", "kind": "joints", "targets": {"2": 2187}, "duration": 1.0, "id": "d87301de2d8c43df9863df5b13fa233f"}
+{"t": 1793219153.807, "label": "descend +0.020 1/1", "kind": "joints", "targets": {"1": 2051, "2": 2327, "3": 2208, "4": 2325}, "duration": 1.18, "id": "3c0e30dee99e40529da303660454e429"}
+{"t": 1793219155.268, "label": "descend +0.020 sag-correct", "kind": "joints", "targets": {"2": 2309}, "duration": 1.0, "id": "602d62282e71489f8f3cba7d2bb3403e"}
+{"t": 1793219156.674, "label": "descend +0.020 sag-correct", "kind": "joints", "targets": {"2": 2309}, "duration": 1.0, "id": "064b8f93f60d4ed68a56aa239b63f0c6"}
+{"t": 1793219158.384, "label": "descend -0.004 1/1", "kind": "joints", "targets": {"1": 2051, "2": 2436, "3": 2173, "4": 2250}, "duration": 1.05, "id": "635595e8d97449afa993cccff9f4bb00"}
+{"t": 1793219160.086, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2419, "3": 2139}, "duration": 1.0, "id": "50e16e11047340889528912bd645ec45"}
+{"t": 1793219161.534, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2419}, "duration": 1.0, "id": "ebe2da4b1b1840f989818571fa3dfca4"}
+{"t": 1793219163.075, "label": "close", "kind": "joints", "targets": {"6": 2630}, "duration": 0.6, "id": "7958d177d4094748b9e4fe989633684b"}
+{"t": 1793219163.864, "label": "close", "kind": "joints", "targets": {"6": 2510}, "duration": 0.6, "id": "4a801edf23f54fa6ab3cdc90d89ee2ab"}
+{"t": 1793219164.753, "label": "close", "kind": "joints", "targets": {"6": 2389}, "duration": 0.6, "id": "589474f539b842fba42007b0c7efec5f"}
+{"t": 1793219165.612, "label": "close", "kind": "joints", "targets": {"6": 2269}, "duration": 0.6, "id": "2cebc8bee796443e957866bcd2b08eb6"}
+{"t": 1793219166.492, "label": "close", "kind": "joints", "targets": {"6": 2149}, "duration": 0.6, "id": "afa9e6ee1bc44a07ac9e362b98740f35"}
+{"t": 1793219167.379, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "62107829219a499b8a94d177ac9572ea"}
+{"t": 1793219168.262, "mark": "abort: RuntimeError('jaw closed on nothing: lever not between the jaws')"}
+{"t": 1793219168.268, "label": "abort: open", "kind": "joints", "targets": {"6": 2444}, "duration": 0.8, "id": "8d62337a9c70423fab1d7b21eaac7453"}
+{"t": 1793219169.351, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "e59b362314a242ac944657e038b342b3"}
+{"t": 1793219170.418, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2230, "3": 2235, "4": 2427}, "duration": 1.57, "id": "e6d0fd9b28d04eee815bedb0fb09f325"}
+{"t": 1793219172.612, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2154}, "duration": 1.0, "id": "bde33c11c265496bb7d3f00509ed8399"}
+{"t": 1793219261.401, "mark": "phase align"}
+{"t": 1793219261.401, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793219261.411, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2067, "2": 1424, "3": 3057, "4": 1658, "5": 1719}, "duration": 1.46, "id": "61bf85010d6946769005dcfeaba5c0c0"}
+{"t": 1793219263.488, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "2737f4aa45cf47308600e32368a78028"}
+{"t": 1793219265.468, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1356}, "duration": 1.0, "id": "bffe8c14995b4e4ba520c1e89a688719"}
+{"t": 1793219269.38, "label": "yaw -20deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 2.0235701472398024, "id": "869dc75420624294a6422baf934f1fa3"}
+{"t": 1793219272.097, "label": "yaw -20deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 2.0235701472398024, "id": "246066041d56448681aafaaec9094fd6"}
+{"t": 1793219274.581, "mark": "abort: AssertionError('lever lost during align')"}
+{"t": 1793219295.945, "mark": "phase align"}
+{"t": 1793219295.945, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793219295.955, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.43, "id": "7040970089e44f488aa0e3dc04863349"}
+{"t": 1793219298.917, "mark": "abort: AssertionError('lever lost during align')"}
+{"t": 1793219320.465, "mark": "phase align"}
+{"t": 1793219320.465, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793219320.474, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.42, "id": "8b59e930e3964ad29bcc53a30e31a791"}
+{"t": 1793219323.539, "label": "search pan +300", "kind": "joints", "targets": {"1": 2377}, "duration": 1.8, "id": "052725d5714246be8be63e4ed82dd3c0"}
+{"t": 1793219325.611, "label": "search pan -300", "kind": "joints", "targets": {"1": 1777}, "duration": 2.48, "id": "d06ad87a38844a139bdbb89333e256e6"}
+{"t": 1793219325.743, "mark": "abort: Rejected('search pan -300: joint limit/step exceeded: 1')"}
+{"t": 1793219338.267, "mark": "phase align"}
+{"t": 1793219338.268, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793219338.277, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.77, "id": "60dbd4229b76426881b9cb121126b09f"}
+{"t": 1793219342.704, "label": "search pan +300 1/1", "kind": "joints", "targets": {"1": 2377}, "duration": 1.77, "id": "8973cf6e8df9422a8cfbe7a18a5c8898"}
+{"t": 1793219344.781, "label": "search pan -300 1/2", "kind": "joints", "targets": {"1": 2072}, "duration": 1.78, "id": "c0a2f9b4ec4e4f45bfb7628a0591dde7"}
+{"t": 1793219346.678, "label": "search pan -300 2/2", "kind": "joints", "targets": {"1": 1777}, "duration": 1.8, "id": "0d6f491a604b45a6a98e6d9ba599bb43"}
+{"t": 1793219348.897, "label": "pan back 1/1", "kind": "joints", "targets": {"1": 2077}, "duration": 1.76, "id": "bdcbf67b1cdd4afd8cef2bbed9c6a74b"}
+{"t": 1793219350.851, "label": "base step 0.080", "kind": "velocity", "velocity": [0.012219240109793684, 0.0380879268422319, 0.0], "duration": 2.0, "id": "ebea527d6a274ae88b1f804404c70adf"}
+{"t": 1793219353.715, "label": "base step 0.080", "kind": "velocity", "velocity": [0.012593904849893802, 0.03796568925532396, 0.0], "duration": 2.0, "id": "f423d223241b4161aa7b0b14ddc68b29"}
+{"t": 1793219356.462, "label": "base step 0.080", "kind": "velocity", "velocity": [0.013270726061878475, 0.03773443824665446, 0.0], "duration": 2.0, "id": "0bda8a70461f4c188b2a5ff0aa93778e"}
+{"t": 1793219359.155, "label": "base step 0.080", "kind": "velocity", "velocity": [0.01598914664659765, 0.03666534043907945, 0.0], "duration": 2.0, "id": "dff264f06b12402f96dda661fa1ce7c3"}
+{"t": 1793219361.765, "label": "base step 0.056", "kind": "velocity", "velocity": [0.007435666724194013, 0.03930280982788271, 0.0], "duration": 1.4121127787822048, "id": "f772873744314b96ae8bfd9f45aa6d00"}
+{"t": 1793219363.67, "label": "base step 0.037", "kind": "velocity", "velocity": [0.03734209104621946, 0.014337651003419513, 0.0], "duration": 0.9346021880993, "id": "3609abcadcef402996ffb9d13b01d9d4"}
+{"t": 1793219365.004, "label": "search pan +300 1/1", "kind": "joints", "targets": {"1": 2377}, "duration": 1.8, "id": "56d43a8e9fa045ba92676906ab436979"}
+{"t": 1793219367.013, "label": "pan back 1/1", "kind": "joints", "targets": {"1": 2077}, "duration": 1.77, "id": "cacae33f26844759a5b0a59d3c23a41c"}
+{"t": 1793219368.907, "label": "recentre 0.085", "kind": "velocity", "velocity": [-0.04998868650285325, 0.0010635890745287922, 0.0], "duration": 1.6923829353902156, "id": "2e11da11da7c4a11b626b9ecbc33128f"}
+{"t": 1793219370.976, "label": "base step 0.038", "kind": "velocity", "velocity": [0.0399547255089775, -0.0019026059766179763, 0.0], "duration": 0.9460708218732887, "id": "f651f6ec8c484f0ea92b6a9a0986d90a"}
+{"t": 1793219372.485, "label": "base step 0.020", "kind": "velocity", "velocity": [0.039975522486421285, 0.0013991432870247456, 0.0], "duration": 0.5003061562683391, "id": "0771f2332f794ff1a13733dcd80d1332"}
+{"t": 1793219373.354, "label": "base step 0.021", "kind": "velocity", "velocity": [0.03999575899298453, -0.0005824625096065713, 0.0], "duration": 0.5150546087552266, "id": "75cc7fa47359423c9ffbe1227c2d557b"}
+{"t": 1793219374.489, "label": "search pan +300 1/1", "kind": "joints", "targets": {"1": 2377}, "duration": 1.78, "id": "93f0c20309ff4afe949b925c18e18ad0"}
+{"t": 1793219376.711, "label": "pan back 1/1", "kind": "joints", "targets": {"1": 2077}, "duration": 1.77, "id": "2e0d285312cf48e69ee6154e3c3da71d"}
+{"t": 1793219378.806, "label": "recentre 0.084", "kind": "velocity", "velocity": [-0.04991413042466895, 0.0029290926836033266, 0.0], "duration": 1.6728729778438052, "id": "7d93a1e5ee1a480099cb2ab8162157ba"}
+{"t": 1793219380.898, "label": "base step 0.040", "kind": "velocity", "velocity": [0.0399558373862014, 0.0018791111642025415, 0.0], "duration": 1.0111163385090756, "id": "5db51b526df140eb8eb065f60a4c59ea"}
+{"t": 1793219382.431, "label": "base step 0.024", "kind": "velocity", "velocity": [0.03945575695328575, -0.006575959492214294, 0.0], "duration": 0.6082762530298218, "id": "e3ff3b47536048db9aed7cc3dedaff04"}
+{"t": 1793219383.52, "label": "base step 0.020", "kind": "velocity", "velocity": [0.03996897495715671, -0.0015751320180160293, 0.0], "duration": 0.5078939357779335, "id": "74aa1861d38d4e549fc20a71c33cc07c"}
+{"t": 1793219384.302, "mark": "abort: RuntimeError('align did not converge')"}
+{"t": 1793219454.583, "mark": "phase perceive2"}
+{"t": 1793219454.583, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219454.593, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.42, "id": "dbe8bc4e0c274cf18d0cb80cb0d6f23f"}
+{"t": 1793219457.574, "mark": "abort: AssertionError('lever not seen')"}
+{"t": 1793219478.192, "label": "back off 6 cm", "kind": "velocity", "velocity": [-0.04, 0.0, 0.0], "duration": 1.5, "id": "1b7d83efd5bd4211934e15c313859aec"}
+{"t": 1793219483.26, "mark": "phase align"}
+{"t": 1793219483.261, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793219483.27, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.42, "id": "1e4b756ee4164d2bbed3fd31267b7694"}
+{"t": 1793219486.409, "label": "base step 0.059", "kind": "velocity", "velocity": [-0.03998720928629936, -0.001011480841980591, 0.0], "duration": 1.482974207462827, "id": "da5d46ac1b894ad0ba17f96b6a707bd6"}
+{"t": 1793219488.591, "mark": "phase perceive2"}
+{"t": 1793219488.591, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219488.622, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.42, "id": "e7f3ae9636dd4c948600fa2d47713da5"}
+{"t": 1793219526.148, "mark": "phase perceive2"}
+{"t": 1793219526.148, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219526.158, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.42, "id": "0add5ed3369c4122b249ba6927ccf995"}
+{"t": 1793219529.295, "mark": "phase pregrasp2"}
+{"t": 1793219529.296, "mark": "pregrasp2: above/behind the grip point, jaws open, closing along arm y"}
+{"t": 1793219529.794, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2064, "2": 1617, "3": 2869, "4": 1956, "5": 1914}, "duration": 1.57, "id": "577686229b964f68b7d89e1a8018ecd0"}
+{"t": 1793219531.896, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2045, "2": 1841, "3": 2668, "4": 2059, "5": 1976}, "duration": 1.66, "id": "b0744c5b2e39445ebe7cf09a97bd0b17"}
+{"t": 1793219534.101, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2027, "2": 2066, "3": 2468, "4": 2163, "5": 2037}, "duration": 1.65, "id": "762f234b51c042a2bed9d7e0a2ad7aaf"}
+{"t": 1793219536.319, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"3": 2422}, "duration": 1.0, "id": "04cbe95cd2ca4cda9b3155d9d4d09cc1"}
+{"t": 1793219537.848, "mark": "phase grasp2"}
+{"t": 1793219537.848, "mark": "grasp2: descend in measured steps (jaw image each step), close to stall, ease to cage"}
+{"t": 1793219538.025, "label": "descend +0.030 1/1", "kind": "joints", "targets": {"1": 2027, "2": 2226, "3": 2451, "4": 2020}, "duration": 1.32, "id": "0789fa2522c14d64a7654ccc7762d091"}
+{"t": 1793219539.48, "label": "descend +0.030 sag-correct", "kind": "joints", "targets": {"3": 2432}, "duration": 1.0, "id": "e1536495c4ec483a9ba98edb7b655f07"}
+{"t": 1793219541.093, "label": "descend +0.030 sag-correct", "kind": "joints", "targets": {"3": 2432}, "duration": 1.0, "id": "71c91d9142d64752b1de4924beffd429"}
+{"t": 1793219542.867, "label": "descend +0.010 1/1", "kind": "joints", "targets": {"1": 2027, "2": 2341, "3": 2416, "4": 1940}, "duration": 1.1, "id": "cbd458b4071c46e9bff8bbdcc2f36dcf"}
+{"t": 1793219544.494, "label": "descend +0.010 sag-correct", "kind": "joints", "targets": {"3": 2383}, "duration": 1.0, "id": "8d1151a129ad472fb2d586ecce99c4e3"}
+{"t": 1793219546.17, "label": "descend -0.004 1/1", "kind": "joints", "targets": {"1": 2027, "2": 2422, "3": 2382, "4": 1893}, "duration": 0.92, "id": "283389eb049444e5b7b328ea57f4961f"}
+{"t": 1793219547.792, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2406, "3": 2351}, "duration": 1.0, "id": "1209854d7b81496c87fe4ff04c613658"}
+{"t": 1793219549.22, "label": "descend -0.004 sag-correct", "kind": "joints", "targets": {"2": 2406}, "duration": 1.0, "id": "bab45323979444d4b3f50b813bd65092"}
+{"t": 1793219550.865, "label": "close", "kind": "joints", "targets": {"6": 2629}, "duration": 0.6, "id": "3762a143c215412383083fe2b673bc7b"}
+{"t": 1793219551.569, "label": "close", "kind": "joints", "targets": {"6": 2509}, "duration": 0.6, "id": "cd1fbc48214f499f9f7d713b898d6359"}
+{"t": 1793219552.428, "label": "close", "kind": "joints", "targets": {"6": 2388}, "duration": 0.6, "id": "ed9dabdb8dfe4c77a0167b970de04e13"}
+{"t": 1793219553.319, "label": "close", "kind": "joints", "targets": {"6": 2268}, "duration": 0.6, "id": "65dd6a52e92f459f8dc6f60085241b14"}
+{"t": 1793219554.209, "label": "close", "kind": "joints", "targets": {"6": 2148}, "duration": 0.6, "id": "d93a3b9b419141a3807b4b528c15146c"}
+{"t": 1793219555.08, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "794db7389d984e68a180a5a13582aff9"}
+{"t": 1793219556.051, "mark": "abort: RuntimeError('jaw closed on nothing: lever not between the jaws')"}
+{"t": 1793219556.06, "label": "abort: open", "kind": "joints", "targets": {"6": 2444}, "duration": 0.8, "id": "a66d34cd0b7b494187f654ddb3833dc8"}
+{"t": 1793219557.049, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "14163ae9745b4c62b249bb6605e20055"}
+{"t": 1793219558.129, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2135, "3": 2530, "4": 2025}, "duration": 1.8, "id": "2dbba38d194d4eb9b7c4340a55114c4e"}
+{"t": 1793219560.55, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2068}, "duration": 1.0, "id": "458936cfdc9b4f7a80926cd149d355f9"}
+{"t": 1793219678.21, "mark": "phase perceive2"}
+{"t": 1793219678.21, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219678.22, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2056, "2": 1424, "3": 3058, "4": 1658, "5": 1944}, "duration": 1.46, "id": "ed847db07623437aa7bc2906b76d0e98"}
+{"t": 1793219680.214, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "3cff96b96f694ecf9cffdd138341a0d1"}
+{"t": 1793219682.213, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1355}, "duration": 1.0, "id": "f4266b1262ed47c393cbe2f60ee06d87"}
+{"t": 1793219686.029, "mark": "phase pregrasp2"}
+{"t": 1793219686.03, "mark": "pregrasp2: above/behind the grip point, jaws open, closing along arm y"}
+{"t": 1793219686.548, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2059, "2": 1611, "3": 2860, "4": 1960, "5": 1926}, "duration": 1.58, "id": "06cac32c751143bd82c8c58490755ffe"}
+{"t": 1793219688.793, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2046, "2": 1838, "3": 2656, "4": 2070, "5": 1986}, "duration": 1.68, "id": "45d3680ed61f4f31a3adade10c2fabda"}
+{"t": 1793219690.975, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2033, "2": 2064, "3": 2451, "4": 2181, "5": 2045}, "duration": 1.66, "id": "42f2f32841314d25b5b87b5d00e116bd"}
+{"t": 1793219693.185, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"3": 2404}, "duration": 1.0, "id": "557388965ae24f61b7d68d41f2e30a8a"}
+{"t": 1793219694.696, "mark": "phase grasp3"}
+{"t": 1793219694.696, "mark": "grasp3: lateral pre-offset, then descend along the tool axis watching the lever enter the jaws"}
+{"t": 1793219694.894, "label": "over grip (lateral offset) 1/1", "kind": "joints", "targets": {"1": 1997, "2": 2220, "3": 2437, "4": 2040}, "duration": 1.29, "id": "bd5df80f2dee4ce2bf02e6a74c09b942"}
+{"t": 1793219696.278, "label": "over grip (lateral offset) sag-correct", "kind": "joints", "targets": {"2": 2204}, "duration": 1.0, "id": "1144c90c1bf0477aa597de3a056f4634"}
+{"t": 1793219697.7, "label": "over grip (lateral offset) sag-correct", "kind": "joints", "targets": {"2": 2204}, "duration": 1.0, "id": "6a93af04c3104990bd1dc253a06eb912"}
+{"t": 1793219699.498, "label": "probe 1 1/1", "kind": "joints", "targets": {"2": 2280, "3": 2478, "4": 1939}, "duration": 1.16, "id": "b130aaccdf474b0cb224250a10ddc875"}
+{"t": 1793219701.178, "label": "probe 2 1/1", "kind": "joints", "targets": {"2": 2330, "3": 2469, "4": 1899}, "duration": 0.85, "id": "5982691a316241f6b6fc40cb8b705d0b"}
+{"t": 1793219702.508, "label": "probe 3 1/1", "kind": "joints", "targets": {"2": 2402, "3": 2486, "4": 1809}, "duration": 1.1, "id": "3a189d95c1c04c269112bb083bb23250"}
+{"t": 1793219704.05, "label": "probe 4 1/1", "kind": "joints", "targets": {"2": 2477, "3": 2478, "4": 1742}, "duration": 1.0, "id": "5cec7ef63ee74835bb1b35983a29109c"}
+{"t": 1793219705.585, "label": "probe 5 1/1", "kind": "joints", "targets": {"2": 2560, "3": 2476, "4": 1661}, "duration": 1.08, "id": "773bb30662f44547a54a09abca4a4f2a"}
+{"t": 1793219707.115, "label": "probe 6 1/1", "kind": "joints", "targets": {"2": 2633, "3": 2461, "4": 1603}, "duration": 0.95, "id": "ec35269998a64fb591ad2992395c3b61"}
+{"t": 1793219708.449, "label": "probe 7 1/1", "kind": "joints", "targets": {"2": 2718, "3": 2446, "4": 1534}, "duration": 1.01, "id": "a42fa52c843b4d48b0b348c864091543"}
+{"t": 1793219709.778, "mark": "abort: RuntimeError('lever never reached the jaws')"}
+{"t": 1793219780.805, "mark": "phase perceive2"}
+{"t": 1793219780.806, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219780.816, "label": "view2 1/5", "kind": "joints", "targets": {"1": 2023, "2": 2462, "3": 2577, "4": 1609, "5": 2003}, "duration": 1.7, "id": "5fa9d58b780d4679863037620e9a2bc7"}
+{"t": 1793219783.137, "label": "view2 2/5", "kind": "joints", "targets": {"1": 2037, "2": 2194, "3": 2701, "4": 1669, "5": 1967}, "duration": 1.86, "id": "747fcf6b3ee24736b2146651a69b0f99"}
+{"t": 1793219785.554, "label": "view2 3/5", "kind": "joints", "targets": {"1": 2050, "2": 1926, "3": 2826, "4": 1730, "5": 1932}, "duration": 1.85, "id": "2deafc9932ac40a38ed8a1685454f071"}
+{"t": 1793219788.018, "label": "view2 4/5", "kind": "joints", "targets": {"1": 2064, "2": 1658, "3": 2950, "4": 1790, "5": 1896}, "duration": 1.84, "id": "9df62fa33a004750897b94e1e52ddf4f"}
+{"t": 1793219790.474, "label": "view2 5/5", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.81, "id": "fec0f932523d434bba26b2d2a0afa3d1"}
+{"t": 1793219792.901, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1358}, "duration": 1.0, "id": "cd32ceb2355c44db8becbc8645811658"}
+{"t": 1793219796.826, "mark": "phase pregrasp2"}
+{"t": 1793219796.827, "mark": "pregrasp2: above/behind the grip point, jaws open, closing along arm y"}
+{"t": 1793219797.302, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2061, "2": 1615, "3": 2868, "4": 1956, "5": 1927}, "duration": 1.57, "id": "a5dd9b6206114ee4bec321cffe4a47a1"}
+{"t": 1793219799.497, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2049, "2": 1839, "3": 2668, "4": 2062, "5": 1986}, "duration": 1.66, "id": "91d879377f434d8fa8bfebe3cdfa172c"}
+{"t": 1793219801.709, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2037, "2": 2063, "3": 2468, "4": 2167, "5": 2045}, "duration": 1.65, "id": "7ced100409434ebf810825a5271c9ee2"}
+{"t": 1793219803.905, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"3": 2422}, "duration": 1.0, "id": "e7478b27d377415aa418193da52c4324"}
+{"t": 1793219805.431, "mark": "phase grasp4"}
+{"t": 1793219805.431, "mark": "grasp4: grasp centre (jaw tips + 1 cm) to the lever grip point in measured steps; close to stall; cage"}
+{"t": 1793219806.187, "label": "centre +0.030 1/2", "kind": "joints", "targets": {"2": 2258, "3": 2388, "4": 2058}, "duration": 1.43, "id": "e166c60b34fc4401b5b746e096adeece"}
+{"t": 1793219808.321, "label": "centre +0.030 2/2", "kind": "joints", "targets": {"2": 2440, "3": 2308, "4": 1949}, "duration": 1.38, "id": "9541b4e567f445e39a97e7b392a3f319"}
+{"t": 1793219810.28, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2421, "3": 2273}, "duration": 1.0, "id": "4959a09a892f4554a8a27355f16fa290"}
+{"t": 1793219811.705, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2421}, "duration": 1.0, "id": "9ee8df20f93d4ab5922d38ab1f24b31f"}
+{"t": 1793219814.048, "label": "centre +0.012 1/1", "kind": "joints", "targets": {"2": 2538, "3": 2254, "4": 1905}, "duration": 0.99, "id": "87c1601e242b495a86028f0b710e3886"}
+{"t": 1793219815.564, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2522, "3": 2223}, "duration": 1.0, "id": "b1cf06c0fc7549f18016250cf6e3236f"}
+{"t": 1793219816.993, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2521}, "duration": 1.0, "id": "9417f9fefc9a47799feb4f4b965eae5f"}
+{"t": 1793219819.343, "label": "centre +0.000 1/1", "kind": "joints", "targets": {"2": 2604, "3": 2212, "4": 1881}, "duration": 0.83, "id": "3e51e25af5224c22a2bbeeac63800fed"}
+{"t": 1793219820.835, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"3": 2184}, "duration": 1.0, "id": "8c990f16dece4dd8805555b22f0f09c3"}
+{"t": 1793219822.381, "label": "close", "kind": "joints", "targets": {"6": 2630}, "duration": 0.6, "id": "f97425b2f26f48fd9558bb7188b7bd0b"}
+{"t": 1793219823.087, "label": "close", "kind": "joints", "targets": {"6": 2510}, "duration": 0.6, "id": "0427811c76a1497e80096eba9b5ed7da"}
+{"t": 1793219823.952, "label": "close", "kind": "joints", "targets": {"6": 2389}, "duration": 0.6, "id": "615f3ec3e0ac4f139bc653f03ba8711f"}
+{"t": 1793219824.85, "label": "close", "kind": "joints", "targets": {"6": 2269}, "duration": 0.6, "id": "20429bcb71c947a5b6be1c50c967074a"}
+{"t": 1793219825.721, "label": "close", "kind": "joints", "targets": {"6": 2149}, "duration": 0.6, "id": "f1e3c4a5cbca4669ad56763ded4aa646"}
+{"t": 1793219826.591, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "2a73da427dfc4fb28169bf7993681cc8"}
+{"t": 1793219827.567, "mark": "abort: RuntimeError('jaw closed on nothing: lever not between the jaws')"}
+{"t": 1793219827.578, "label": "abort: open", "kind": "joints", "targets": {"6": 2445}, "duration": 0.8, "id": "769cd1108da84160aebdf915ffcbe935"}
+{"t": 1793219828.578, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "8ebcc05d079a4a17a54505c140c8dffa"}
+{"t": 1793219829.852, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2340, "3": 2372, "4": 1995}, "duration": 1.73, "id": "19c12b09c4b34802ae32ec551d2d247b"}
+{"t": 1793219832.104, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2265}, "duration": 1.0, "id": "2d92ad8011864164ae80e076a3417c07"}
+{"t": 1793219889.688, "mark": "phase perceive2"}
+{"t": 1793219889.688, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219889.698, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2060, "2": 1425, "3": 3057, "4": 1660, "5": 1950}, "duration": 1.45, "id": "13578fbecc7b43b39e1052722443ba22"}
+{"t": 1793219891.737, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "6d7df0284e634a439c212921f9d654d8"}
+{"t": 1793219893.712, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1355}, "duration": 1.0, "id": "156d9201551d4a9780e1e4e2b07fb9df"}
+{"t": 1793219897.565, "mark": "phase pregrasp2"}
+{"t": 1793219897.565, "mark": "pregrasp2: above/behind the grip point, jaws open, closing along arm y"}
+{"t": 1793219898.058, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2050, "2": 1617, "3": 2859, "4": 1960, "5": 1916}, "duration": 1.58, "id": "8444630f02e34b59a5db05a9b20a72b9"}
+{"t": 1793219900.324, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2028, "2": 1845, "3": 2652, "4": 2070, "5": 1965}, "duration": 1.68, "id": "8beccc11680946b2bc4b28dff9e788c2"}
+{"t": 1793219902.717, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2006, "2": 2073, "3": 2445, "4": 2179, "5": 2013}, "duration": 1.68, "id": "4d22f9658349447aa08d940e6f715069"}
+{"t": 1793219904.954, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"3": 2399}, "duration": 1.0, "id": "245ae81d00e4487eb48c8c5e636ca247"}
+{"t": 1793219906.531, "mark": "phase grasp4"}
+{"t": 1793219906.531, "mark": "grasp4: grasp centre (jaw tips + 1 cm) to the lever grip point in measured steps; close to stall; cage"}
+{"t": 1793219907.281, "label": "centre +0.030 1/2", "kind": "joints", "targets": {"1": 2016, "2": 2263, "3": 2368, "4": 2072}, "duration": 1.42, "id": "4e81b85ad4364ab19bba2688b64d8973"}
+{"t": 1793219909.366, "label": "centre +0.030 2/2", "kind": "joints", "targets": {"1": 2015, "2": 2442, "3": 2288, "4": 1967}, "duration": 1.37, "id": "35310ba6c6d34658adfbb6d59ee96070"}
+{"t": 1793219911.373, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2422, "3": 2253}, "duration": 1.0, "id": "75d5d6282019465ba056c8a3b63fc563"}
+{"t": 1793219912.812, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2422}, "duration": 1.0, "id": "30792ab54ece42b19b53ebec8c8b1bfd"}
+{"t": 1793219915.123, "label": "centre +0.012 1/1", "kind": "joints", "targets": {"1": 2015, "2": 2539, "3": 2236, "4": 1922}, "duration": 0.98, "id": "7b6da9c41a5049138c0e00261b8ca41e"}
+{"t": 1793219916.621, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2521, "3": 2202}, "duration": 1.0, "id": "2fdc98c58128432c80f7e7832f547d06"}
+{"t": 1793219918.049, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2520}, "duration": 1.0, "id": "f35ed750374b4a5bb713c0710fc922a0"}
+{"t": 1793219920.425, "label": "centre +0.000 1/1", "kind": "joints", "targets": {"1": 2015, "2": 2604, "3": 2194, "4": 1899}, "duration": 0.79, "id": "0befa159ea2d416e80e615ca7d144a8b"}
+{"t": 1793219921.895, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"3": 2166}, "duration": 1.0, "id": "f13cffe49682437b99354fe5f5454d05"}
+{"t": 1793219923.685, "label": "servo step [0.009, 0.004, 0.0] 1/1", "kind": "joints", "targets": {"1": 2008, "2": 2631, "3": 2171, "4": 1895}, "duration": 0.66, "id": "6619efbd97b041bf90f32d28b91da31c"}
+{"t": 1793219924.988, "label": "servo step [0.009, 0.004, 0.0] sag-correct", "kind": "joints", "targets": {"3": 2146}, "duration": 1.0, "id": "f4c0d71a87164c038165d04bd3d56b06"}
+{"t": 1793219926.704, "label": "servo step [0.009, 0.004, 0.0] 1/1", "kind": "joints", "targets": {"1": 2009, "2": 2653, "3": 2145}, "duration": 0.7, "id": "d4b558ac0a0d410dba1601319cb133d4"}
+{"t": 1793219928.07, "label": "servo step [0.009, 0.004, 0.0] sag-correct", "kind": "joints", "targets": {"3": 2116}, "duration": 1.0, "id": "98107920a0bb4c33843a126fcfc5ffb1"}
+{"t": 1793219929.757, "label": "servo step [0.009, 0.003, 0.0] 1/1", "kind": "joints", "targets": {"1": 2011, "2": 2674, "3": 2109, "4": 1914}, "duration": 0.77, "id": "d6f698aa5f65417583e572212b14741e"}
+{"t": 1793219931.14, "label": "servo step [0.009, 0.003, 0.0] sag-correct", "kind": "joints", "targets": {"3": 2083}, "duration": 1.0, "id": "b60c7720229941629633e8e9a7b61f41"}
+{"t": 1793219932.844, "label": "servo step [0.01, 0.003, 0.0] 1/1", "kind": "joints", "targets": {"1": 2012, "2": 2696, "3": 2069, "4": 1931}, "duration": 0.8, "id": "f3ecc2750e7b4791971531f881241345"}
+{"t": 1793219934.219, "label": "servo step [0.01, 0.003, 0.0] sag-correct", "kind": "joints", "targets": {"3": 2041}, "duration": 1.0, "id": "3d7dcd181c984ebbbf7676073f5d0652"}
+{"t": 1793219935.907, "label": "servo step [0.01, 0.002, 0.0] 1/1", "kind": "joints", "targets": {"1": 2013, "2": 2720, "3": 2020, "4": 1957}, "duration": 0.85, "id": "7dc2112eea3945e89d5ad0c53192d669"}
+{"t": 1793219937.317, "label": "servo step [0.01, 0.002, 0.0] sag-correct", "kind": "joints", "targets": {"3": 1993}, "duration": 1.0, "id": "9db42c12783b49d988c55fa0549dc1cc"}
+{"t": 1793219938.836, "mark": "abort: ValueError('target [0.2873048578256169, 0.00656684170956841, -0.14266322225300815] in keep-out (deck x<0.12 z>=0.02, floor 0.02, AABB [-0.55, -0.55, 0.005]..[0.55, 0.55, 0.6])')"}
+{"t": 1793219939.034, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2472, "3": 2167, "4": 2090}, "duration": 1.66, "id": "a1e72d0bb35d41d38c820726feacbdf5"}
+{"t": 1793219941.233, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2386}, "duration": 1.0, "id": "3c2447bf4ecb49de9ecd1b2a277d2e27"}
+{"t": 1793219996.008, "mark": "phase perceive2"}
+{"t": 1793219996.008, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793219996.019, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2048, "2": 1426, "3": 3057, "4": 1660, "5": 1936}, "duration": 1.46, "id": "8b7037251de24be0bea1b1afd03d16b6"}
+{"t": 1793219998.065, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "73b05d8a784f4a179712597e6184531a"}
+{"t": 1793220000.049, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1355}, "duration": 1.0, "id": "2978ee4cc8fc47d0b5ea8582423e57d9"}
+{"t": 1793220004.041, "mark": "phase pregrasp2"}
+{"t": 1793220004.042, "mark": "pregrasp2: above/behind the grip point, jaws open, closing along arm y"}
+{"t": 1793220004.537, "label": "pregrasp 1/3", "kind": "joints", "targets": {"1": 2052, "2": 1665, "3": 2774, "4": 1995, "5": 1919}, "duration": 1.77, "id": "8ff4219faf2445c8b388f2f3b515982c"}
+{"t": 1793220006.896, "label": "pregrasp 2/3", "kind": "joints", "targets": {"1": 2032, "2": 1941, "3": 2484, "4": 2140, "5": 1970}, "duration": 1.92, "id": "9d3d093a96b548998370f7b82d6fac0c"}
+{"t": 1793220009.328, "label": "pregrasp 3/3", "kind": "joints", "targets": {"1": 2012, "2": 2217, "3": 2194, "4": 2286, "5": 2021}, "duration": 1.91, "id": "7009d1725c6a45aca8aa2ac7ddcfc9f1"}
+{"t": 1793220011.735, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2196, "3": 2138}, "duration": 1.0, "id": "b3e3227d5d7f46289dc3b6c2201b8901"}
+{"t": 1793220013.173, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2195}, "duration": 1.0, "id": "9b08a7646c8a40b1896e27264024249a"}
+{"t": 1793220014.8, "mark": "phase grasp4"}
+{"t": 1793220014.801, "mark": "grasp4: grasp centre (jaw tips + 1 cm) to the lever grip point in measured steps; close to stall; cage"}
+{"t": 1793220015.496, "label": "centre +0.030 1/1", "kind": "joints", "targets": {"1": 2019, "2": 2531, "3": 2034, "4": 2132}, "duration": 1.77, "id": "867ee6730d8341cdac53525028500339"}
+{"t": 1793220017.912, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2505, "3": 1981}, "duration": 1.0, "id": "890c492443e04637bb0e44041bc66cce"}
+{"t": 1793220019.35, "label": "centre +0.030 sag-correct", "kind": "joints", "targets": {"2": 2504}, "duration": 1.0, "id": "413360b19aea405e9aa88cab04ac5f02"}
+{"t": 1793220021.761, "label": "centre +0.012 1/1", "kind": "joints", "targets": {"1": 2019, "2": 2616, "3": 1983, "4": 2098}, "duration": 0.87, "id": "d4165cce40b94d838da75cc967ac7159"}
+{"t": 1793220023.224, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2599, "3": 1937}, "duration": 1.0, "id": "5f031655b3024723ac78f6d9c4f1fdd9"}
+{"t": 1793220024.658, "label": "centre +0.012 sag-correct", "kind": "joints", "targets": {"2": 2591}, "duration": 1.0, "id": "7b6461c3cdac49ab8f1a54cb186cdc7d"}
+{"t": 1793220026.999, "label": "centre +0.000 1/1", "kind": "joints", "targets": {"1": 2019, "2": 2675, "3": 1942, "4": 2080}, "duration": 0.79, "id": "e22e9ac38e7b40d0b7daf0acbd33f7fa"}
+{"t": 1793220028.471, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"3": 1906}, "duration": 1.0, "id": "3026c7a1f7cf404d9c34434ec9764046"}
+{"t": 1793220030.751, "label": "back off 1 cm 1/1", "kind": "joints", "targets": {"1": 2020, "2": 2646, "3": 2019, "4": 2032}, "duration": 0.93, "id": "f7cc6ae3dec44267ae1ef3d1fb31ce47"}
+{"t": 1793220032.24, "label": "back off 1 cm sag-correct", "kind": "joints", "targets": {"2": 2605}, "duration": 1.0, "id": "9dab4c20a4ee48ceb04e5b283adaa69d"}
+{"t": 1793220033.648, "label": "back off 1 cm sag-correct", "kind": "joints", "targets": {"2": 2601}, "duration": 1.0, "id": "a78146ead0de4ba79ab7664f2c2d6e71"}
+{"t": 1793220035.491, "label": "sideways [-0.0, 0.012, 0.0] 1/1", "kind": "joints", "targets": {"1": 1989, "2": 2647, "3": 2017, "4": 2034}, "duration": 0.78, "id": "2eb2f3c192c44391aa674e1d90aa8dd5"}
+{"t": 1793220036.863, "label": "sideways [-0.0, 0.012, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2603}, "duration": 1.0, "id": "e10d91c847bc494194d7eca0a018bd3c"}
+{"t": 1793220038.296, "label": "sideways [-0.0, 0.012, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2603}, "duration": 1.0, "id": "572f8a59b7e64252bdab7a8855f3a2d9"}
+{"t": 1793220040.101, "label": "sideways [-0.0, 0.005, 0.0] 1/1", "kind": "joints", "targets": {"1": 1976, "2": 2647, "3": 2016, "4": 2034}, "duration": 0.78, "id": "e0aab062f2a34580ad4453c7dbc61b76"}
+{"t": 1793220041.475, "label": "sideways [-0.0, 0.005, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2603}, "duration": 1.0, "id": "3165253496f948fbb25f90193bcd1780"}
+{"t": 1793220042.909, "label": "sideways [-0.0, 0.005, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2603}, "duration": 1.0, "id": "e53ebf1bb109467f901ca3d4297cac91"}
+{"t": 1793220044.735, "label": "advance 1 cm 1/1", "kind": "joints", "targets": {"1": 1977, "2": 2676, "3": 1939, "4": 2082}, "duration": 1.01, "id": "b128e2c0dff544afa3e12e4a19702e6e"}
+{"t": 1793220046.268, "label": "advance 1 cm sag-correct", "kind": "joints", "targets": {"2": 2660, "3": 1891}, "duration": 1.0, "id": "7744cf3ff33045e0844e27154937a357"}
+{"t": 1793220047.702, "label": "advance 1 cm sag-correct", "kind": "joints", "targets": {"2": 2651}, "duration": 1.0, "id": "fb8b5452564f42e9aadbc4fab976c1fa"}
+{"t": 1793220049.478, "label": "advance 2 cm 1/1", "kind": "joints", "targets": {"1": 1978, "2": 2710, "3": 1854, "4": 2133}, "duration": 1.05, "id": "5384cfbc51b048eea123f333c686b113"}
+{"t": 1793220051.092, "label": "advance 2 cm sag-correct", "kind": "joints", "targets": {"2": 2683, "3": 1803}, "duration": 1.0, "id": "4ecc5fbaac2e448f9156dc1027793d16"}
+{"t": 1793220052.527, "label": "advance 2 cm sag-correct", "kind": "joints", "targets": {"2": 2682}, "duration": 1.0, "id": "487cb0e339514dab9766e2dbd9fb050a"}
+{"t": 1793220054.33, "label": "advance 3 cm 1/1", "kind": "joints", "targets": {"1": 1979, "2": 2751, "3": 1759, "4": 2188}, "duration": 1.13, "id": "db511de90c0749ad870865316737c66d"}
+{"t": 1793220056.168, "label": "advance 3 cm sag-correct", "kind": "joints", "targets": {"2": 2733, "3": 1705}, "duration": 1.0, "id": "dd0bd72af9644df9afb245a186e52cad"}
+{"t": 1793220057.619, "label": "advance 3 cm sag-correct", "kind": "joints", "targets": {"2": 2727}, "duration": 1.0, "id": "4ea22055c23643f9a7ec23774f020d4e"}
+{"t": 1793220059.196, "label": "close", "kind": "joints", "targets": {"6": 2630}, "duration": 0.6, "id": "f1b8283fdb71438593dc222909b88d55"}
+{"t": 1793220060.113, "label": "close", "kind": "joints", "targets": {"6": 2511}, "duration": 0.6, "id": "5d20a9427d75447da32b82d8e967d4d7"}
+{"t": 1793220061.0, "label": "close", "kind": "joints", "targets": {"6": 2390}, "duration": 0.6, "id": "944c5750a1a940c09922d3c5453c7234"}
+{"t": 1793220061.881, "label": "close", "kind": "joints", "targets": {"6": 2271}, "duration": 0.6, "id": "fa9ca5c3292d4f5cb2c30903eb0b5d05"}
+{"t": 1793220062.768, "label": "close", "kind": "joints", "targets": {"6": 2152}, "duration": 0.6, "id": "909af5f6ae744f91b41b9e3e4ea1712e"}
+{"t": 1793220063.64, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "7bc29c5e9c1744b19be1c97670c74a45"}
+{"t": 1793220064.585, "mark": "abort: RuntimeError('jaw closed on nothing: lever not between the jaws')"}
+{"t": 1793220064.597, "label": "abort: open", "kind": "joints", "targets": {"6": 2446}, "duration": 0.8, "id": "a95089ebca084accabcceab922ee0f52"}
+{"t": 1793220065.609, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "73aa03135f41461d8bdfe795bae05783"}
+{"t": 1793220066.905, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2571, "3": 1856, "4": 2347}, "duration": 1.5, "id": "13aea33eb3e04dc0b049f1fe9d8cf069"}
+{"t": 1793220197.839, "mark": "phase perceive2"}
+{"t": 1793220197.839, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793220197.85, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2032, "2": 1428, "3": 3057, "4": 1660, "5": 1940}, "duration": 1.45, "id": "46108279e9ab4d26903f8517f10245ee"}
+{"t": 1793220199.802, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "bf10b8af2ba54c92be79cae46fd6b7ca"}
+{"t": 1793220201.761, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1352}, "duration": 1.0, "id": "dfbc20d9914949ba8bb82d81b785a268"}
+{"t": 1793220205.642, "mark": "phase pregrasp5"}
+{"t": 1793220205.642, "mark": "pregrasp5: vertical tool over the mid-handle, jaws open, closing along arm y (stem axis)"}
+{"t": 1793220206.586, "label": "pregrasp 1/5", "kind": "joints", "targets": {"1": 2042, "2": 1637, "3": 2782, "4": 1994, "5": 1879}, "duration": 1.74, "id": "5e4fa32a3b0a4beb84f364173d334b31"}
+{"t": 1793220209.007, "label": "pregrasp 2/5", "kind": "joints", "targets": {"1": 2013, "2": 1886, "3": 2500, "4": 2138, "5": 1891}, "duration": 1.9, "id": "b9b3e54362e6460098db42b2e007c8e2"}
+{"t": 1793220211.449, "label": "pregrasp 3/5", "kind": "joints", "targets": {"1": 1983, "2": 2136, "3": 2218, "4": 2283, "5": 1902}, "duration": 1.9, "id": "b9de47e440654fd98ad3edbe4b8742e6"}
+{"t": 1793220213.853, "label": "pregrasp 4/5", "kind": "joints", "targets": {"1": 1954, "2": 2385, "3": 1936, "4": 2427, "5": 1914}, "duration": 1.9, "id": "891113142de941a2b34685b09c708d86"}
+{"t": 1793220216.324, "label": "pregrasp 5/5", "kind": "joints", "targets": {"1": 1925, "2": 2634, "3": 1654, "4": 2572, "5": 1925}, "duration": 1.9, "id": "60f19bd0255b42fb8598dae7ae48ffb5"}
+{"t": 1793220218.732, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2608, "3": 1592}, "duration": 1.0, "id": "51523d3392194b5eb8d5296bc3772f55"}
+{"t": 1793220220.172, "label": "pregrasp sag-correct", "kind": "joints", "targets": {"2": 2607}, "duration": 1.0, "id": "c409d7b8db4c4fca9a6cd75cf03e9b19"}
+{"t": 1793220221.793, "mark": "phase grasp5"}
+{"t": 1793220221.793, "mark": "grasp5: lower the grasp centre to the lever, close; if empty open, 8 mm lower, retry (touch-based height)"}
+{"t": 1793220222.456, "label": "centre +0.020 1/1", "kind": "joints", "targets": {"1": 1925, "2": 2761, "3": 1572, "4": 2527}, "duration": 1.1, "id": "2148aee822614adab2e59622d0d48e90"}
+{"t": 1793220224.039, "label": "centre +0.020 sag-correct", "kind": "joints", "targets": {"2": 2729, "3": 1510}, "duration": 1.0, "id": "fa0ae4c09e414041b6f9973f27f251a8"}
+{"t": 1793220225.476, "label": "centre +0.020 sag-correct", "kind": "joints", "targets": {"2": 2728}, "duration": 1.0, "id": "c6b65a6e56ec4776b486077e99dcde80"}
+{"t": 1793220227.695, "label": "centre +0.000 1/1", "kind": "joints", "targets": {"1": 1925, "2": 2868, "3": 1470, "4": 2522}, "duration": 1.12, "id": "4efdd302a0a04fccbcd1a38a3ecc0f1d"}
+{"t": 1793220229.338, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"3": 1411}, "duration": 1.0, "id": "474a23d027514eecb2bbd317d72679a6"}
+{"t": 1793220230.748, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"2": 2836}, "duration": 1.0, "id": "f01216fbed4243439e1eccf400ef47a6"}
+{"t": 1793220232.363, "label": "close", "kind": "joints", "targets": {"6": 2629}, "duration": 0.6, "id": "e870a6c51a0d4c1493ff91d245e4d8cb"}
+{"t": 1793220233.106, "label": "close", "kind": "joints", "targets": {"6": 2510}, "duration": 0.6, "id": "0b436269a04545d8b87956ec9159d2a0"}
+{"t": 1793220233.995, "label": "close", "kind": "joints", "targets": {"6": 2390}, "duration": 0.6, "id": "c1d0f01cdf3148b08d7da8f13a1c6494"}
+{"t": 1793220234.871, "label": "close", "kind": "joints", "targets": {"6": 2271}, "duration": 0.6, "id": "a10b7397c9cc4da7acb23c3f06d36fd4"}
+{"t": 1793220235.76, "label": "close", "kind": "joints", "targets": {"6": 2150}, "duration": 0.6, "id": "9d9d2c01eaa6410884d09da0e641b8de"}
+{"t": 1793220236.639, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "a1b61fcb9e8f4e139ea38180eb8b2974"}
+{"t": 1793220237.501, "label": "reopen", "kind": "joints", "targets": {"6": 2445}, "duration": 0.8, "id": "958b5d5e5cb54bd2aa3663a72b769a83"}
+{"t": 1793220238.376, "label": "reopen", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "82394545e2f24817b2b96404c0628074"}
+{"t": 1793220240.132, "label": "centre -0.008 1/1", "kind": "joints", "targets": {"1": 1925, "2": 2920, "3": 1411, "4": 2529}, "duration": 0.91, "id": "0c757748e48f4b52b008f20071161e6b"}
+{"t": 1793220241.646, "label": "centre -0.008 sag-correct", "kind": "joints", "targets": {"3": 1347}, "duration": 1.0, "id": "7278bf6935f74dfebd5642e5c4e1f454"}
+{"t": 1793220243.085, "label": "centre -0.008 sag-correct", "kind": "joints", "targets": {"2": 2896}, "duration": 1.0, "id": "6a051e27cb7c4e848a3957305417ffa6"}
+{"t": 1793220244.669, "label": "close", "kind": "joints", "targets": {"6": 2630}, "duration": 0.6, "id": "b16ccd6c5d54429b8e801ef570f8c186"}
+{"t": 1793220245.449, "label": "close", "kind": "joints", "targets": {"6": 2510}, "duration": 0.6, "id": "81969cf7e54d40f9ab6516c960e53648"}
+{"t": 1793220246.335, "label": "close", "kind": "joints", "targets": {"6": 2389}, "duration": 0.6, "id": "449e43c6dadd41e48c26ee9d16ddd484"}
+{"t": 1793220247.217, "label": "close", "kind": "joints", "targets": {"6": 2269}, "duration": 0.6, "id": "3aea0f3c428c4017a7d60f7e6a3d74c2"}
+{"t": 1793220248.101, "label": "close", "kind": "joints", "targets": {"6": 2148}, "duration": 0.6, "id": "51802ee43ebc49bfb21537cdef88e749"}
+{"t": 1793220248.957, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "75f62d4dcfeb4a1fb38fe704c7cfbd17"}
+{"t": 1793220249.854, "label": "reopen", "kind": "joints", "targets": {"6": 2444}, "duration": 0.8, "id": "036f72ce002546839354054e19522470"}
+{"t": 1793220250.933, "label": "reopen", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "f0de28d6507f472ea8c2c6e3f673c073"}
+{"t": 1793220252.65, "label": "centre -0.016 1/1", "kind": "joints", "targets": {"1": 1925, "2": 2984, "3": 1329, "4": 2547}, "duration": 1.04, "id": "192bd8fb0e744ddfb4a63734200b7e72"}
+{"t": 1793220254.231, "label": "centre -0.016 sag-correct", "kind": "joints", "targets": {"3": 1263}, "duration": 1.0, "id": "2dc4c0ea49d642059cde307acdac06f5"}
+{"t": 1793220255.679, "label": "centre -0.016 sag-correct", "kind": "joints", "targets": {"2": 2955}, "duration": 1.0, "id": "9965378167d84b7d9f8ce344dc6293a7"}
+{"t": 1793220257.278, "label": "close", "kind": "joints", "targets": {"6": 2630}, "duration": 0.6, "id": "5e86430d21f84f168c449b36606144d9"}
+{"t": 1793220258.056, "label": "close", "kind": "joints", "targets": {"6": 2510}, "duration": 0.6, "id": "ab1261d37a07401a87caa48c17e5dfda"}
+{"t": 1793220258.938, "label": "close", "kind": "joints", "targets": {"6": 2390}, "duration": 0.6, "id": "7bff7424c84749c49317d4408410082a"}
+{"t": 1793220259.792, "label": "close", "kind": "joints", "targets": {"6": 2271}, "duration": 0.6, "id": "5d06d0d2e10b47dcad97e85ca4e3ffa0"}
+{"t": 1793220260.674, "label": "close", "kind": "joints", "targets": {"6": 2151}, "duration": 0.6, "id": "03c4611012a14860815908338e9a7ea6"}
+{"t": 1793220261.569, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "c5e25fd8ba644634b4b336b0270c7574"}
+{"t": 1793220262.46, "label": "reopen", "kind": "joints", "targets": {"6": 2446}, "duration": 0.8, "id": "1099a91dde81481b9facadd4fc30a495"}
+{"t": 1793220263.55, "label": "reopen", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "16eb7b006241427aa2d845831dde276b"}
+{"t": 1793220264.818, "mark": "abort: ValueError('target [0.3051721054954663, 0.0450835870564281, -0.14688096029150283] in keep-out (deck x<0.12 z>=0.02, floor 0.02, AABB [-0.55, -0.55, 0.005]..[0.55, 0.55, 0.6])')"}
+{"t": 1793220265.007, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2856, "3": 1368, "4": 2734}, "duration": 1.45, "id": "994ea939ca2044a99fa8667da57c2ff9"}
+{"t": 1793220371.339, "mark": "phase perceive2"}
+{"t": 1793220371.339, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793220371.35, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2005, "2": 1428, "3": 3058, "4": 1660, "5": 1891}, "duration": 1.45, "id": "872e05bdb8574abeb11eecf0a3604bcb"}
+{"t": 1793220373.329, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.45, "id": "1afa5825199d421fa46bade5f0408b02"}
+{"t": 1793220375.313, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1352}, "duration": 1.0, "id": "e0672227cdcc434394d4eeb8b1e79eb3"}
+{"t": 1793220379.533, "mark": "phase pregrasp6"}
+{"t": 1793220379.533, "mark": "pregrasp6: vertical tool, jaws across the lever, standing off along the camera ray through the finger centre"}
+{"t": 1793220382.838, "mark": "abort: ValueError('no IK solution for [0.3608447566550385, 0.04923301332372735, -0.057979940993118484] pitch=1.45')"}
+{"t": 1793220398.052, "mark": "phase align"}
+{"t": 1793220398.052, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793220398.063, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.46, "id": "4b4d5ad91d1f4167bc7a7cb2bc7ec615"}
+{"t": 1793220401.355, "label": "recentre 0.065", "kind": "velocity", "velocity": [0.024039719687992216, 0.04384166827713972, 0.0], "duration": 1.2978520716938424, "id": "ac76a79a10a5481cac2aa974d3b0a34f"}
+{"t": 1793220403.148, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "335fc9b9f24c4f13a3f39227fe42d9af"}
+{"t": 1793220405.24, "label": "recentre 0.100", "kind": "velocity", "velocity": [0.01723366619171661, 0.04693613479604477, 0.0], "duration": 2.0, "id": "2e9252536ff147b2bf44a0e10beeb374"}
+{"t": 1793220407.782, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "1483c0c189664f108ac123ff52fb361c"}
+{"t": 1793220409.881, "label": "recentre 0.100", "kind": "velocity", "velocity": [0.010768177323362325, 0.04882669717616199, 0.0], "duration": 2.0, "id": "dcf2784a6b844bccb997d366f0cac85a"}
+{"t": 1793220412.392, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "32167c5284434df4817b79ec11dbe62b"}
+{"t": 1793220414.559, "label": "recentre 0.100", "kind": "velocity", "velocity": [0.006825947165883437, 0.04953187302423126, 0.0], "duration": 2.0, "id": "b870a07b2b094366ad3c93fe2ff17253"}
+{"t": 1793220417.016, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "fc4df777237c46d59b79bd9ec2f5fd92"}
+{"t": 1793220419.124, "label": "recentre 0.100", "kind": "velocity", "velocity": [0.004489610443875246, 0.04979802604584088, 0.0], "duration": 2.0, "id": "f30f02ab5663459bb7eee38f25f77d07"}
+{"t": 1793220421.667, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.473477790591605, "id": "b84f2c5892844fa886197d927aee9c98"}
+{"t": 1793220423.73, "label": "base step 0.080", "kind": "velocity", "velocity": [0.011181727313894352, 0.03840532481671922, 0.0], "duration": 2.0, "id": "a6dc938f3fc146eca5a31f22dc6408ea"}
+{"t": 1793220426.287, "label": "base step 0.049", "kind": "velocity", "velocity": [0.005291881521885595, 0.03964840463320468, 0.0], "duration": 1.2282965847058271, "id": "d433c346041d4f8ab4781f3188ff21a6"}
+{"t": 1793220427.998, "label": "yaw -11deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.1626238451687783, "id": "805d16dbb4744969ab72261eded1648c"}
+{"t": 1793220429.845, "label": "base step 0.068", "kind": "velocity", "velocity": [0.004975798609146784, 0.03968931125884163, 0.0], "duration": 1.7082684947045061, "id": "7ae92bcd54304b4d80cba594fb6ee3a3"}
+{"t": 1793220431.813, "mark": "abort: RuntimeError('align did not converge')"}
+{"t": 1793220447.184, "mark": "phase align"}
+{"t": 1793220447.185, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793220447.196, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "5": 1861}, "duration": 0.42, "id": "e5f646f5d28748e7a77ba6f4e881326a"}
+{"t": 1793220450.356, "mark": "phase perceive2"}
+{"t": 1793220450.356, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793220450.378, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "5": 1861}, "duration": 0.42, "id": "770eda34e6f94832bc2bf46ee410f193"}
+{"t": 1793220451.146, "mark": "phase pregrasp6"}
+{"t": 1793220451.146, "mark": "pregrasp6: vertical tool, jaws across the lever, standing off along the camera ray through the finger centre"}
+{"t": 1793220452.342, "label": "above standoff 1/4", "kind": "joints", "targets": {"1": 2053, "2": 1673, "3": 2760, "4": 2015, "5": 1872}, "duration": 1.81, "id": "ef8fdf58a6a24d05a8f8a25aef513c9f"}
+{"t": 1793220454.696, "label": "above standoff 2/4", "kind": "joints", "targets": {"1": 2032, "2": 1952, "3": 2452, "4": 2180, "5": 1876}, "duration": 1.95, "id": "5894e85f43444025b4c68fd9261f3d0d"}
+{"t": 1793220457.333, "label": "above standoff 3/4", "kind": "joints", "targets": {"1": 2011, "2": 2232, "3": 2145, "4": 2345, "5": 1880}, "duration": 1.95, "id": "0c60f6c8377a468e8cca36992972de28"}
+{"t": 1793220459.953, "label": "above standoff 4/4", "kind": "joints", "targets": {"1": 1990, "2": 2512, "3": 1838, "4": 2510, "5": 1885}, "duration": 1.96, "id": "f038ec111f7f452da81c32ac98cb0ba1"}
+{"t": 1793220462.445, "label": "above standoff sag-correct", "kind": "joints", "targets": {"2": 2484, "3": 1782}, "duration": 1.0, "id": "302cd0f31adb4cbe83d4b0a409815426"}
+{"t": 1793220463.861, "label": "above standoff sag-correct", "kind": "joints", "targets": {"2": 2484}, "duration": 1.0, "id": "9570c6b228d94f63ae737180c0a60c3e"}
+{"t": 1793220465.593, "label": "standoff 1/1", "kind": "joints", "targets": {"1": 1990, "2": 2629, "3": 1786, "4": 2445}, "duration": 1.04, "id": "aceecf768f734919822c3478317e5148"}
+{"t": 1793220467.255, "label": "standoff sag-correct", "kind": "joints", "targets": {"3": 1747}, "duration": 1.0, "id": "fbf678855a804d03b30b444e03efdf0c"}
+{"t": 1793220468.742, "label": "standoff sag-correct", "kind": "joints", "targets": {"2": 2610}, "duration": 1.0, "id": "ccad28c65bbf46d4aca79e8cc8887f1e"}
+{"t": 1793220470.252, "mark": "phase grasp6"}
+{"t": 1793220470.252, "mark": "grasp6: measure the lever in the camera frame at standoff, one relative move puts it at the finger centre, close"}
+{"t": 1793220470.312, "mark": "abort: RuntimeError('too little lever depth at standoff (0)')"}
+{"t": 1793220470.496, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2475, "3": 1839, "4": 2599}, "duration": 1.4, "id": "50bc48e194214b3299d13f1bb7a8e716"}
+{"t": 1793220577.064, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2038, "2": 1428, "3": 3058, "4": 1660, "5": 1870}, "duration": 1.45, "id": "50dd4453166e4922a5f522c756f5aecc"}
+{"t": 1793220579.083, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.45, "id": "41717277bf3547138604335a3e573a3d"}
+{"t": 1793220581.036, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1351}, "duration": 1.0, "id": "6c2b18a7942542f9a56543cc8defcfbe"}
+{"t": 1793220585.908, "label": "fit pose 0 1/4", "kind": "joints", "targets": {"1": 2058, "2": 1601, "3": 2812, "4": 2026, "5": 1876}, "duration": 1.65, "id": "0796d95811964c2a8da9aa54d0b3c877"}
+{"t": 1793220588.106, "label": "fit pose 0 2/4", "kind": "joints", "targets": {"1": 2046, "2": 1815, "3": 2562, "4": 2203, "5": 1884}, "duration": 1.82, "id": "6f297befaf654b2c818b75d26d72696c"}
+{"t": 1793220590.506, "label": "fit pose 0 3/4", "kind": "joints", "targets": {"1": 2033, "2": 2029, "3": 2312, "4": 2380, "5": 1892}, "duration": 1.81, "id": "0939a4053d0c4507b35757b59275a505"}
+{"t": 1793220592.928, "label": "fit pose 0 4/4", "kind": "joints", "targets": {"1": 2020, "2": 2243, "3": 2061, "4": 2556, "5": 1901}, "duration": 1.82, "id": "2b22333b2fe14d729486e0605e65d2c0"}
+{"t": 1793220595.357, "label": "fit pose 0 sag-correct", "kind": "joints", "targets": {"2": 2221, "3": 2008}, "duration": 1.0, "id": "9b2860c9ee1c407f9edc799b6774d3b7"}
+{"t": 1793220596.783, "label": "fit pose 0 sag-correct", "kind": "joints", "targets": {"2": 2221}, "duration": 1.0, "id": "8a41decbd8444391adff5f2b72c20d48"}
+{"t": 1793220599.147, "label": "fit pose 1 1/1", "kind": "joints", "targets": {"1": 1995, "2": 2062, "3": 2337, "4": 2461}, "duration": 1.71, "id": "188ed5147d9e4dd78c366461af070274"}
+{"t": 1793220601.524, "label": "fit pose 1 sag-correct", "kind": "joints", "targets": {"2": 1983}, "duration": 1.0, "id": "1b1762bbe6574c61a108e69d288a263a"}
+{"t": 1793220603.756, "label": "fit pose 2 1/1", "kind": "joints", "targets": {"1": 2020, "2": 2342, "3": 2071, "4": 2448}, "duration": 1.75, "id": "feb29fcd90ef4763ab0954cdf9568c21"}
+{"t": 1793220606.115, "label": "fit pose 2 sag-correct", "kind": "joints", "targets": {"2": 2317, "3": 2022}, "duration": 1.0, "id": "8e4031ec13ef4cb6ab02175a126f1002"}
+{"t": 1793220607.572, "label": "fit pose 2 sag-correct", "kind": "joints", "targets": {"2": 2317}, "duration": 1.0, "id": "ffc1de58a81f41aab2d0d4b2fb3f5b07"}
+{"t": 1793220609.915, "label": "fit pose 3 1/1", "kind": "joints", "targets": {"1": 1995, "2": 2187, "3": 2347, "4": 2326}, "duration": 1.71, "id": "d6b9d840b92b4dedbe573aa817e65f1d"}
+{"t": 1793220612.279, "label": "fit pose 3 sag-correct", "kind": "joints", "targets": {"2": 2103}, "duration": 1.0, "id": "c9c33398a0c34a719a11e6a6d1113610"}
+{"t": 1793220615.711, "label": "fit pose 4 1/1", "kind": "joints", "targets": {"1": 2020, "2": 2105, "3": 2324, "4": 2236}, "duration": 1.37, "id": "5f316e8d120f400ea93786dff7942b95"}
+{"t": 1793220617.569, "label": "fit pose 4 sag-correct", "kind": "joints", "targets": {"2": 2016, "3": 2297}, "duration": 1.0, "id": "26b326b0f5624ab4b77c1a75afe0b674"}
+{"t": 1793220618.495, "label": "fit pose 5 1/1", "kind": "joints", "targets": {"1": 1995, "2": 1929, "3": 2564, "4": 2171}, "duration": 1.69, "id": "2e3cfe2fbfd64fffba3cd4e8fe8de18b"}
+{"t": 1793220620.865, "label": "fit pose 5 sag-correct", "kind": "joints", "targets": {"2": 1853}, "duration": 1.0, "id": "6d2e25fc7a314053b6ce3835a2db2892"}
+{"t": 1793220623.136, "label": "fit pose 6 1/1", "kind": "joints", "targets": {"1": 2020, "2": 2234, "3": 2324, "4": 2107}, "duration": 1.83, "id": "4bed4682102848198472b9fc28f40296"}
+{"t": 1793220625.505, "label": "fit pose 6 sag-correct", "kind": "joints", "targets": {"2": 2212, "3": 2276}, "duration": 1.0, "id": "dcd57df9b3834c4380c93c5d1fdb5413"}
+{"t": 1793220626.924, "label": "fit pose 6 sag-correct", "kind": "joints", "targets": {"2": 2211}, "duration": 1.0, "id": "c4854719a85f4670b7b8bab880dabef8"}
+{"t": 1793220629.234, "label": "fit pose 7 1/1", "kind": "joints", "targets": {"1": 1995, "2": 2103, "3": 2564, "4": 1997}, "duration": 1.62, "id": "2d5fec35b1d2444598e8dc696c92c394"}
+{"t": 1793220631.426, "label": "fit pose 7 sag-correct", "kind": "joints", "targets": {"2": 2030}, "duration": 1.0, "id": "65855b559c364a8dbc838b4539d24143"}
+{"t": 1793220632.946, "label": "view2 1/3", "kind": "joints", "targets": {"1": 2032, "2": 1867, "3": 2736, "4": 1957, "5": 1884}, "duration": 1.61, "id": "871d12f2c3c84b7087c1041ec282b5a4"}
+{"t": 1793220635.205, "label": "view2 2/3", "kind": "joints", "targets": {"1": 2054, "2": 1628, "3": 2905, "4": 1903, "5": 1872}, "duration": 1.8, "id": "3a0246241a5f486eac0fe57b2bfbc156"}
+{"t": 1793220637.638, "label": "view2 3/3", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.74, "id": "da0d2e03da5c4a83ab358556df88ef83"}
+{"t": 1793220640.045, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1353, "4": 1825}, "duration": 1.0, "id": "ef940f3d5f1b4b8598ecce52e7d2be49"}
+{"t": 1793220875.497, "mark": "phase perceive2"}
+{"t": 1793220875.497, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793220875.51, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 0.4, "id": "4f99b8451728401fa5aad357e1aed8e8"}
+{"t": 1793220878.618, "mark": "phase grasp7"}
+{"t": 1793220878.618, "mark": "grasp7: camera-relative servo: roll until the lever is vertical in the image, lateral, then advance into the jaws"}
+{"t": 1793220879.703, "label": "above 1/3", "kind": "joints", "targets": {"1": 2047, "2": 1694, "3": 2865, "4": 1884, "5": 1881}, "duration": 1.79, "id": "169f671ff1e44b26a699e96891b10146"}
+{"t": 1793220881.994, "label": "above 2/3", "kind": "joints", "targets": {"1": 2022, "2": 1993, "3": 2660, "4": 1917, "5": 1895}, "duration": 1.78, "id": "0f689838c93d4d03a67c138ae810d857"}
+{"t": 1793220884.424, "label": "above 3/3", "kind": "joints", "targets": {"1": 1997, "2": 2293, "3": 2456, "4": 1949, "5": 1909}, "duration": 1.77, "id": "8b96783ae63f42769264e96d6b7f3e76"}
+{"t": 1793220886.872, "label": "above sag-correct", "kind": "joints", "targets": {"2": 2277, "3": 2424}, "duration": 1.0, "id": "f978dfbde51f41b08e600ff06c79e7fa"}
+{"t": 1793220888.263, "label": "above sag-correct", "kind": "joints", "targets": {"2": 2276}, "duration": 1.0, "id": "d34e42f1575947c281adc2baa88d4066"}
+{"t": 1793220890.553, "label": "near 1/1", "kind": "joints", "targets": {"1": 1997, "2": 2518, "3": 2353, "4": 1826}, "duration": 1.52, "id": "752ee434c152402a8eb222da56febfab"}
+{"t": 1793220892.585, "label": "near sag-correct", "kind": "joints", "targets": {"2": 2501, "3": 2327}, "duration": 1.0, "id": "1d50243d3ada4686bc691433195be876"}
+{"t": 1793220894.011, "label": "near sag-correct", "kind": "joints", "targets": {"2": 2501}, "duration": 1.0, "id": "ea71c129ac9b4790a638126b700360b7"}
+{"t": 1793220895.627, "label": "roll -60", "kind": "joints", "targets": {"5": 1843}, "duration": 0.88, "id": "bedaf0541f38479691dd12a22857aafa"}
+{"t": 1793220897.234, "label": "servo step [0.002, 0.01, 0.0] 1/1", "kind": "joints", "targets": {"1": 1977, "2": 2546, "3": 2387, "4": 1763, "5": 1857}, "duration": 0.97, "id": "4596b7ee77774e0b8cb72c72653b8276"}
+{"t": 1793220898.525, "label": "servo step [0.002, 0.01, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2530, "4": 1747}, "duration": 1.0, "id": "76708ae3bb754f6eb1c20808a20c192a"}
+{"t": 1793220900.154, "label": "servo step [0.002, 0.01, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2530}, "duration": 1.0, "id": "8eea7a7240df46519014bafc47cc708f"}
+{"t": 1793220901.947, "label": "servo step [0.002, 0.012, 0.0] 1/1", "kind": "joints", "targets": {"1": 1939, "2": 2545, "3": 2371, "4": 1781}, "duration": 0.82, "id": "bc080d21664b4a178c902f3b55e0ec15"}
+{"t": 1793220902.937, "label": "servo step [0.002, 0.012, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2528}, "duration": 1.0, "id": "4904556fc1544836b88164393234112c"}
+{"t": 1793220904.531, "label": "servo step [0.002, 0.012, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2528}, "duration": 1.0, "id": "61f7f2b83c0742859927a1ecbcb5a768"}
+{"t": 1793220906.423, "label": "servo step [0.001, 0.007, 0.0] 1/1", "kind": "joints", "targets": {"1": 1918, "2": 2545, "3": 2362, "4": 1790}, "duration": 0.7, "id": "b53af739bce846319ce5352593418892"}
+{"t": 1793220907.32, "label": "servo step [0.001, 0.007, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2528, "3": 2343}, "duration": 1.0, "id": "ce978e080d874faf80b4e85e9f2256df"}
+{"t": 1793220908.948, "label": "servo step [0.001, 0.007, 0.0] sag-correct", "kind": "joints", "targets": {"2": 2528}, "duration": 1.0, "id": "9523150145d94f6281b4da39def3681b"}
+{"t": 1793220910.797, "label": "servo step [0.005, 0.002, -0.002] 1/1", "kind": "joints", "targets": {"1": 1915, "2": 2558, "3": 2329, "4": 1810}, "duration": 0.77, "id": "0acb80fc773047d087e097945a2202b3"}
+{"t": 1793220912.134, "label": "servo step [0.005, 0.002, -0.002] sag-correct", "kind": "joints", "targets": {"3": 2302}, "duration": 1.0, "id": "83cbf638cda041e68f112b4f3f8b41a1"}
+{"t": 1793220913.883, "label": "servo step [0.001, 0.008, 0.0] 1/1", "kind": "joints", "targets": {"1": 1889, "2": 2559, "3": 2317, "4": 1821}, "duration": 0.74, "id": "9fecb47ec0514d1ab2693c9c1752503c"}
+{"t": 1793220914.812, "label": "servo step [0.001, 0.008, 0.0] sag-correct", "kind": "joints", "targets": {"3": 2299}, "duration": 1.0, "id": "8ad2a1bd853c4e2a8e3101a301e5e3dc"}
+{"t": 1793220916.748, "label": "servo step [0.005, 0.003, -0.002] 1/1", "kind": "joints", "targets": {"1": 1884, "2": 2573, "3": 2281, "4": 1843}, "duration": 0.79, "id": "c34c10a3d77d420998982ea85ef79126"}
+{"t": 1793220918.06, "label": "servo step [0.005, 0.003, -0.002] sag-correct", "kind": "joints", "targets": {"1": 1868, "3": 2254}, "duration": 1.0, "id": "38e356b0a84f4d6e908b1bf159e8000d"}
+{"t": 1793220919.494, "label": "servo step [0.005, 0.003, -0.002] sag-correct", "kind": "joints", "targets": {"2": 2556}, "duration": 1.0, "id": "860f12ff6fa94778a7e4d807e4a4909d"}
+{"t": 1793220921.407, "label": "servo step [0.005, 0.006, -0.001] 1/1", "kind": "joints", "targets": {"1": 1871, "2": 2588, "3": 2241, "4": 1867}, "duration": 0.79, "id": "8d684ca633634d2290de3708ea52beeb"}
+{"t": 1793220922.917, "label": "servo step [0.005, 0.006, -0.001] sag-correct", "kind": "joints", "targets": {"3": 2213}, "duration": 1.0, "id": "580331bafd604ee99463dca614c92df5"}
+{"t": 1793220924.348, "label": "servo step [0.005, 0.006, -0.001] sag-correct", "kind": "joints", "targets": {"2": 2572}, "duration": 1.0, "id": "e17dcdb705d1494bad0d4f1987b46821"}
+{"t": 1793220926.156, "label": "servo step [0.005, 0.005, -0.001] 1/1", "kind": "joints", "targets": {"1": 1859, "3": 2200, "4": 1892}, "duration": 0.81, "id": "cc7af4cf655e4c9e9f16495e67523a3c"}
+{"t": 1793220927.518, "label": "servo step [0.005, 0.005, -0.001] sag-correct", "kind": "joints", "targets": {"1": 1842, "3": 2168}, "duration": 1.0, "id": "b4a0e10c60904a7cb2298919dc2b1ea0"}
+{"t": 1793220929.267, "label": "servo step [0.005, 0.002, -0.001] 1/1", "kind": "joints", "targets": {"1": 1856, "2": 2621, "3": 2163, "4": 1913}, "duration": 0.79, "id": "f81a08bbf4ee436cb564cfb242e08ef2"}
+{"t": 1793220930.606, "label": "servo step [0.005, 0.002, -0.001] sag-correct", "kind": "joints", "targets": {"3": 2134}, "duration": 1.0, "id": "135ce9ba004a43e292bac097ba9bd774"}
+{"t": 1793220932.345, "label": "servo step [0.005, 0.002, -0.002] 1/1", "kind": "joints", "targets": {"1": 1854, "2": 2638, "3": 2125, "4": 1934}, "duration": 0.79, "id": "eeeaf803f38c42caa45a04ed11e7cfd1"}
+{"t": 1793220933.719, "label": "servo step [0.005, 0.002, -0.002] sag-correct", "kind": "joints", "targets": {"3": 2096}, "duration": 1.0, "id": "b5dddf9258aa477697df1e66cbe69224"}
+{"t": 1793220935.501, "label": "servo step [0.005, 0.0, -0.002] 1/1", "kind": "joints", "targets": {"1": 1857, "2": 2655, "3": 2089, "4": 1953}, "duration": 0.76, "id": "a94e2cc6d5764c93b7c39a928688975a"}
+{"t": 1793220936.794, "label": "servo step [0.005, 0.0, -0.002] sag-correct", "kind": "joints", "targets": {"3": 2059}, "duration": 1.0, "id": "e8c71029b91c4c27b7c1569c5be87eca"}
+{"t": 1793220938.551, "label": "servo step [0.005, 0.0, -0.002] 1/1", "kind": "joints", "targets": {"1": 1860, "2": 2673, "3": 2051, "4": 1973}, "duration": 0.79, "id": "bfb4115dbb514849ad2fd15f31a5d9b0"}
+{"t": 1793220939.888, "label": "servo step [0.005, 0.0, -0.002] sag-correct", "kind": "joints", "targets": {"3": 2021}, "duration": 1.0, "id": "caf1dad5f2f347c8bdc3ce4111b6944d"}
+{"t": 1793220941.624, "label": "servo step [0.005, 0.0, -0.002] 1/1", "kind": "joints", "targets": {"1": 1862, "2": 2692, "3": 2012, "4": 1993}, "duration": 0.79, "id": "f335a618e26b4979b7a78db1dd81b776"}
+{"t": 1793220942.955, "label": "servo step [0.005, 0.0, -0.002] sag-correct", "kind": "joints", "targets": {"3": 1983}, "duration": 1.0, "id": "777c516ee73140669209054c542fced9"}
+{"t": 1793220944.51, "label": "close", "kind": "joints", "targets": {"6": 2629}, "duration": 0.6, "id": "e4fb4f762a1f47aeb796411a48788b70"}
+{"t": 1793220945.47, "label": "close", "kind": "joints", "targets": {"6": 2509}, "duration": 0.6, "id": "8e519395044e43cd98e964494b7b6b27"}
+{"t": 1793220946.339, "label": "close", "kind": "joints", "targets": {"6": 2389}, "duration": 0.6, "id": "cb24ec09a5e341639f11d0748a994b64"}
+{"t": 1793220947.206, "label": "close", "kind": "joints", "targets": {"6": 2270}, "duration": 0.6, "id": "6894249e7bf046e39bfbbb03f07c4371"}
+{"t": 1793220948.103, "label": "close", "kind": "joints", "targets": {"6": 2150}, "duration": 0.6, "id": "b0ab1d26a5854833935645cb4ef7c275"}
+{"t": 1793220948.978, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "8ad361945c4e418ab07f8822bf239573"}
+{"t": 1793220949.845, "mark": "abort: RuntimeError('jaw closed on nothing')"}
+{"t": 1793220949.858, "label": "abort: open", "kind": "joints", "targets": {"6": 2446}, "duration": 0.8, "id": "3c78587b403246cca4dfb7238ee8fed5"}
+{"t": 1793220950.958, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "020af08abacb4ed593fe632df1679a3e"}
+{"t": 1793220952.245, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2458, "3": 2143, "4": 2130}, "duration": 1.63, "id": "66334ea7c7f94578815f5579dbec252d"}
+{"t": 1793221060.964, "mark": "phase perceive2"}
+{"t": 1793221060.965, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793221060.977, "label": "view2 1/2", "kind": "joints", "targets": {"1": 1969, "2": 1428, "3": 3057, "4": 1660, "5": 1858}, "duration": 1.45, "id": "f89389aab53a4a259da0acac028cdb89"}
+{"t": 1793221063.132, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "97d95fd7cb4540c0ba419c6782de177d"}
+{"t": 1793221065.125, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1352}, "duration": 1.0, "id": "a4f0b38f7d514c0986b252aa81121998"}
+{"t": 1793221069.122, "mark": "phase pregrasp6"}
+{"t": 1793221069.122, "mark": "pregrasp6: vertical tool, jaws across the lever, standing off along the camera ray through the finger centre"}
+{"t": 1793221070.274, "label": "above standoff 1/5", "kind": "joints", "targets": {"1": 2045, "2": 1620, "3": 2783, "4": 2009, "5": 1807}, "duration": 1.74, "id": "fb25174d6ae042f0a9d6a3e6f320bc54"}
+{"t": 1793221072.59, "label": "above standoff 2/5", "kind": "joints", "targets": {"1": 2019, "2": 1852, "3": 2502, "4": 2170, "5": 1759}, "duration": 1.9, "id": "1130aee27ac845ef8e8ff61e6918338e"}
+{"t": 1793221075.024, "label": "above standoff 3/5", "kind": "joints", "targets": {"1": 1992, "2": 2084, "3": 2222, "4": 2330, "5": 1710}, "duration": 1.9, "id": "0c8fd87c62f7489380ccf4e07ccbcc07"}
+{"t": 1793221077.452, "label": "above standoff 4/5", "kind": "joints", "targets": {"1": 1966, "2": 2316, "3": 1941, "4": 2491, "5": 1662}, "duration": 1.9, "id": "fe071b7222954e83953c09c62c484ca6"}
+{"t": 1793221079.869, "label": "above standoff 5/5", "kind": "joints", "targets": {"1": 1940, "2": 2548, "3": 1660, "4": 2651, "5": 1613}, "duration": 1.9, "id": "b004b6cf3ca4419489d939f06c6bd6a9"}
+{"t": 1793221082.279, "label": "above standoff sag-correct", "kind": "joints", "targets": {"2": 2522, "3": 1594}, "duration": 1.0, "id": "0406c4fdb4ee4e0e92497ca29cb3dad3"}
+{"t": 1793221083.718, "label": "above standoff sag-correct", "kind": "joints", "targets": {"2": 2522}, "duration": 1.0, "id": "664782209b3e44c2977c04175f990a13"}
+{"t": 1793221085.432, "label": "standoff 1/1", "kind": "joints", "targets": {"1": 1940, "2": 2649, "3": 1631, "4": 2580}, "duration": 0.97, "id": "cb1b52bfa7e349afbd542fbc4ae8f64e"}
+{"t": 1793221087.106, "label": "standoff sag-correct", "kind": "joints", "targets": {"2": 2623, "3": 1600}, "duration": 1.0, "id": "996758eab2e242b6bb2fe61299339fad"}
+{"t": 1793221088.547, "label": "standoff sag-correct", "kind": "joints", "targets": {"2": 2623, "3": 1600}, "duration": 1.0, "id": "7eeb961ebffa4f0180fbfdb195f24173"}
+{"t": 1793221090.085, "mark": "phase grasp6"}
+{"t": 1793221090.085, "mark": "grasp6: measure the lever in the camera frame at standoff, one relative move puts it at the finger centre, close"}
+{"t": 1793221092.819, "mark": "abort: ValueError('no IK solution for [0.3426260374171966, 0.06957770656325774, -0.1359612236496576] pitch=1.45')"}
+{"t": 1793221093.027, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2519, "3": 1686, "4": 2727}, "duration": 1.33, "id": "c9c098cdd4ae490b90c05e1821a9b527"}
+{"t": 1793221135.968, "mark": "phase align"}
+{"t": 1793221135.969, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793221135.981, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2012, "2": 1429, "3": 3056, "4": 1660, "5": 1739}, "duration": 1.45, "id": "c252aa9f5a3840d9a0e7847b34e68f2e"}
+{"t": 1793221138.143, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "0e684595d08349ecaf65a8943cf204c1"}
+{"t": 1793221140.14, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1350}, "duration": 1.0, "id": "9668961432894ea7a53168e9e8f349f7"}
+{"t": 1793221144.176, "label": "search pan +300 1/1", "kind": "joints", "targets": {"1": 2377}, "duration": 1.81, "id": "d8dcf6cffeef46e58c9269eb7f0944c7"}
+{"t": 1793221146.496, "mark": "abort: RuntimeError(\"search pan +300: tracking error {'1': -183} (stall/obstacle?)\")"}
+{"t": 1793221294.741, "label": "pan -150 1/2", "kind": "joints", "targets": {"1": 2147, "2": 1388, "3": 3072, "5": 1857}, "duration": 1.56, "id": "db08d1b9503d4c8ab73794f1dbdc6f07"}
+{"t": 1793221296.602, "label": "pan -150 2/2", "kind": "joints", "targets": {"1": 1927, "3": 3075, "5": 1861}, "duration": 1.57, "id": "2bb3dc41e90345418b1b261ae3809ba7"}
+{"t": 1793221301.075, "label": "pan +150 1/1", "kind": "joints", "targets": {"1": 2227, "2": 1390, "3": 3075, "5": 1861}, "duration": 1.77, "id": "b9608d9eee5346278a3ecd4bf9afe31c"}
+{"t": 1793221303.349, "label": "pan +0 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "5": 1861}, "duration": 1.29, "id": "e41835092ad6406c813e30710aca8eb3"}
+{"t": 1793221573.271, "mark": "phase align"}
+{"t": 1793221573.271, "mark": "align: base yaw so the lever points at the robot, then centre it"}
+{"t": 1793221573.281, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "5": 1861}, "duration": 0.42, "id": "941d9f426f24467b9b107769fa880359"}
+{"t": 1793221576.368, "label": "recentre 0.076", "kind": "velocity", "velocity": [0.006914308050419727, 0.04951961575157769, 0.0], "duration": 1.5185901356192195, "id": "450ec7103502425f8ee86269e3f56702"}
+{"t": 1793221578.366, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "68562a37a8204a09a31b490f2c9d9b5a"}
+{"t": 1793221580.361, "label": "recentre 0.096", "kind": "velocity", "velocity": [0.005612832562000917, 0.0496839623080823, 0.0], "duration": 1.9241621553289108, "id": "b2f13131d0ab4e2d8c05b3aa90cffce9"}
+{"t": 1793221582.799, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "1a0becf42fdc47adb3e120f6c28f24b1"}
+{"t": 1793221584.826, "label": "recentre 0.100", "kind": "velocity", "velocity": [0.00411176264361365, 0.04983064727617517, 0.0], "duration": 2.0, "id": "e6af5f791ebf46e59dc29b29b5760727"}
+{"t": 1793221587.322, "label": "yaw -15deg", "kind": "velocity", "velocity": [0.0, 0.0, -0.25], "duration": 1.5176776104298517, "id": "bc6f1a35d3ba4573897222d5e08cfdcf"}
+{"t": 1793221589.386, "label": "base step 0.080", "kind": "velocity", "velocity": [0.02054877508757613, 0.034318330996716766, 0.0], "duration": 2.0, "id": "33c368f6635b47c6849f43ece6a47621"}
+{"t": 1793221591.901, "label": "base step 0.080", "kind": "velocity", "velocity": [0.01888667721309477, 0.035260366189935784, 0.0], "duration": 2.0, "id": "a0cb13e4ec034e9b9374ad07e50b92af"}
+{"t": 1793221594.344, "mark": "phase perceive2"}
+{"t": 1793221594.344, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793221594.377, "label": "view2 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "5": 1861}, "duration": 0.4, "id": "ac1d932ef89241519195c81f14180696"}
+{"t": 1793221595.096, "mark": "phase grasp8v"}
+{"t": 1793221595.097, "mark": "grasp8: finger centre to the grip point (refitted model) in measured steps, close to stall, cage"}
+{"t": 1793221596.077, "label": "above 1/4", "kind": "joints", "targets": {"1": 2065, "2": 1685, "3": 2825, "4": 1921, "5": 1876}, "duration": 1.77, "id": "5019cc0b1c5b46b3b1c2abd863aceecf"}
+{"t": 1793221598.341, "label": "above 2/4", "kind": "joints", "targets": {"1": 2050, "2": 1976, "3": 2580, "4": 1992, "5": 1898}, "duration": 1.78, "id": "17673abc070b4c7fb7de7fb92914b6f4"}
+{"t": 1793221600.628, "label": "above 3/4", "kind": "joints", "targets": {"1": 2036, "2": 2268, "3": 2336, "4": 2064, "5": 1919}, "duration": 1.77, "id": "1531f9b6c93f438a9d75c53572770be0"}
+{"t": 1793221602.896, "label": "above 4/4", "kind": "joints", "targets": {"1": 2021, "2": 2560, "3": 2091, "4": 2135, "5": 1941}, "duration": 1.76, "id": "5a87d158d0004859993bc67914efc667"}
+{"t": 1793221605.156, "label": "above sag-correct", "kind": "joints", "targets": {"3": 2063}, "duration": 1.0, "id": "239125abea534efe9eae535ef3df027a"}
+{"t": 1793221607.311, "label": "centre +0.025 1/1", "kind": "joints", "targets": {"1": 2021, "2": 2696, "3": 1966, "4": 2124}, "duration": 1.25, "id": "f44c5a75f6634d6e9077e5a73de092a2"}
+{"t": 1793221609.386, "label": "centre +0.010 1/1", "kind": "joints", "targets": {"1": 2021, "2": 2784, "3": 1870, "4": 2132}, "duration": 1.07, "id": "313697a66e84443fabd2b343adaf7e35"}
+{"t": 1793221611.29, "label": "centre +0.000 1/1", "kind": "joints", "targets": {"1": 2021, "2": 2849, "3": 1793, "4": 2144}, "duration": 1.01, "id": "933fb3ccfaaf4810a59c5bbfa6299cbf"}
+{"t": 1793221612.408, "label": "centre +0.000 sag-correct", "kind": "joints", "targets": {"2": 2866}, "duration": 1.0, "id": "68993affa14c42f5bd9f964d34e726b7"}
+{"t": 1793221613.862, "label": "close", "kind": "joints", "targets": {"6": 2631}, "duration": 0.6, "id": "7325aca036d94b14894d2e6a52186ee7"}
+{"t": 1793221614.583, "label": "close", "kind": "joints", "targets": {"6": 2512}, "duration": 0.6, "id": "1323cfdee4254513a9a9197590429e02"}
+{"t": 1793221615.281, "label": "close", "kind": "joints", "targets": {"6": 2393}, "duration": 0.6, "id": "c013516506314767b249f6c1ee031ee1"}
+{"t": 1793221615.971, "label": "close", "kind": "joints", "targets": {"6": 2274}, "duration": 0.6, "id": "95904407a0ab4c0cbad3389cff63341a"}
+{"t": 1793221616.656, "label": "close", "kind": "joints", "targets": {"6": 2153}, "duration": 0.6, "id": "545a0b0a49c34c25ba7b023eebba0aa8"}
+{"t": 1793221617.386, "label": "close", "kind": "joints", "targets": {"6": 2095}, "duration": 0.6, "id": "cf530cb66bd74cfe97d02902e6a46737"}
+{"t": 1793221618.107, "mark": "abort: RuntimeError('jaw closed on nothing')"}
+{"t": 1793221618.114, "label": "abort: open", "kind": "joints", "targets": {"6": 2445}, "duration": 0.8, "id": "360c3538b4ec46d584b4f69711ca5c14"}
+{"t": 1793221619.003, "label": "abort: open", "kind": "joints", "targets": {"6": 2750}, "duration": 0.8, "id": "d328583d041d442b908d57fe9db82dbe"}
+{"t": 1793221620.099, "label": "abort: lift 1/1", "kind": "joints", "targets": {"2": 2643, "3": 1898, "4": 2339}, "duration": 1.54, "id": "5f10a462387f4252b54bef50c1f12bf1"}
+{"t": 1793221622.125, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2593}, "duration": 1.0, "id": "3e01580775af4e2fb241efee99c11d7d"}
+{"t": 1793221623.506, "label": "abort: lift sag-correct", "kind": "joints", "targets": {"2": 2619}, "duration": 1.0, "id": "7ceedc26fb77488d978c8fbb1eea504d"}
+{"t": 1793221663.387, "mark": "phase perceive2"}
+{"t": 1793221663.387, "mark": "perceive2: lever line from the viewing pose"}
+{"t": 1793221663.396, "label": "view2 1/2", "kind": "joints", "targets": {"1": 2052, "2": 1426, "3": 3058, "4": 1658, "5": 1899}, "duration": 1.46, "id": "efe745d7623b4f21baa8e97294d6d15b"}
+{"t": 1793221665.379, "label": "view2 2/2", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1850, "5": 1861}, "duration": 1.46, "id": "c431d436094c4306b450c3492a967fbd"}
+{"t": 1793221667.331, "label": "view2 sag-correct", "kind": "joints", "targets": {"2": 1352}, "duration": 1.0, "id": "3283e72735fe42539954fe8be88ddd33"}
+{"t": 1793221671.233, "mark": "abort: AssertionError('lever not seen')"}
+{"t": 1793221697.424, "mark": "STOP: pipe found knocked over; folding to rest, no further manipulation"}
+{"t": 1793221697.433, "label": "rest 1/1", "kind": "joints", "targets": {"1": 2077, "2": 1390, "3": 3075, "4": 1660, "5": 1861}, "duration": 1.46, "id": "51210a2c777347339e1149c2f289d766"}
+{"t": 1793221699.416, "label": "rest sag-correct", "kind": "joints", "targets": {"4": 1632}, "duration": 1.0, "id": "fa4977857f3b4b609ac2227db1100cee"}
+{"t": 1793221700.818, "label": "close gripper part 1", "kind": "joints", "targets": {"6": 2100}, "duration": 0.8, "id": "ddbdfa9255fd4ddebc8cc1c657e8b03b"}

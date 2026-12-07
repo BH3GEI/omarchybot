@@ -1,0 +1,46 @@
+{
+ "asset": "food_can_tomatoSoup_a01",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_can_tomatoSoup_a01",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "food_can_tomatoSoup_a01_obj_01",
+   "pos": [
+    0.0,
+    0.0,
+    0.05392587184906006
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 0.4000000059604645,
+   "com": [
+    0.0001958550710696727,
+    4.7062523663043976e-05,
+    -0.0031256377696990967
+   ],
+   "parts": [
+    {
+     "mesh": "food_can_tomatoSoup_a01_mesh_01_0.obj",
+     "texture": "t_soup_can_tomatoSoup_a01_alb.png",
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

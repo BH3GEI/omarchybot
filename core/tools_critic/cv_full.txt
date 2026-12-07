@@ -1,0 +1,28 @@
+200 seeds, 2119 candidates, success rate 0.198; features 47
+candidate level (pooled out-of-fold):
+  logreg         AUC 0.764  Brier 0.138  train 1.3s
+  gbt            AUC 0.761  Brier 0.138  train 3.0s
+  mlp            AUC 0.724  Brier 0.165  train 7.7s
+  const          AUC 0.487  Brier 0.159
+  ik_frac        AUC 0.499  Brier nan
+  calib logreg: (pred, real, n) [(0.01, 0.01, 424), (0.06, 0.09, 424), (0.18, 0.21, 423), (0.28, 0.27, 424), (0.44, 0.42, 424)]
+  calib gbt: (pred, real, n) [(0.03, 0.01, 424), (0.08, 0.08, 424), (0.18, 0.22, 423), (0.27, 0.29, 424), (0.45, 0.4, 424)]
+  calib mlp: (pred, real, n) [(0.0, 0.02, 424), (0.02, 0.09, 424), (0.1, 0.23, 423), (0.26, 0.29, 424), (0.62, 0.35, 424)]
+decision (real success of the pick, per seed):
+  pick random         0.200  (+-0.06, n=200)
+  pick oracle         0.870  (+-0.05, n=200)
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.505  (+-0.07, n=200)
+  pick gbt            0.485  (+-0.07, n=200)
+  pick mlp            0.375  (+-0.07, n=200)
+  pick ik_frac        0.200  (+-0.06, n=200)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.804, gbt AUC 0.789, mlp AUC 0.737
+  pick random         0.187  (+-0.10, n=60)
+  pick oracle         0.883  (+-0.08, n=60)
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.617  (+-0.12, n=60)
+  pick gbt            0.633  (+-0.12, n=60)
+  pick mlp            0.400  (+-0.12, n=60)
+  imagination wall per decision: 115.2 s (1 process, 3 particles); critic features 3.79 s
+logreg weights (standardised): s_wide -0.96, q3 +0.56, ik_margin +0.50, t_axz +0.48, offset +0.46, c_n5 +0.43, q1 -0.32, c_above +0.31, q4 -0.31, ik_relax +0.30, p_y -0.24, t_z -0.23

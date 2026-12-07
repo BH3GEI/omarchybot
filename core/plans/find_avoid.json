@@ -1,0 +1,20 @@
+{
+ "find the purple rubber duck and drive the base to where the arm can reach it, without touching anything else.": {
+  "plan": {
+   "target": "5",
+   "steps": []
+  },
+  "desc": {
+   "color": "purple",
+   "kind": "part",
+   "ext_cm": [
+    5.9,
+    3.8,
+    1.5
+   ],
+   "top_cm": 4.3
+  },
+  "variant": null,
+  "t": 1794748877.090744
+ }
+}

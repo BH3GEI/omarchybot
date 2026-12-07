@@ -1,0 +1,90 @@
+=== drop []
+200 seeds, 2119 candidates, success rate 0.198; features 47
+  logreg         AUC 0.764  Brier 0.138  train 0.9s
+  gbt            AUC 0.761  Brier 0.138  train 3.4s
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.505  (+-0.07, n=200)
+  pick gbt            0.485  (+-0.07, n=200)
+  logreg - screen_first: +0.150 (+-0.07, paired)
+  logreg - random: +0.305 (+-0.06, paired)
+  gbt - screen_first: +0.130 (+-0.08, paired)
+  gbt - random: +0.285 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.804, gbt AUC 0.789, mlp AUC 0.737
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.617  (+-0.12, n=60)
+  pick gbt            0.633  (+-0.12, n=60)
+  logreg - imagine: +0.300 (+-0.13, paired)
+  gbt - imagine: +0.317 (+-0.14, paired)
+=== drop [q*,ik_margin,ik_ok,ik_pre]
+200 seeds, 2119 candidates, success rate 0.198; features 40
+  logreg         AUC 0.760  Brier 0.138  train 0.7s
+  gbt            AUC 0.756  Brier 0.139  train 2.2s
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.490  (+-0.07, n=200)
+  pick gbt            0.490  (+-0.07, n=200)
+  logreg - screen_first: +0.135 (+-0.07, paired)
+  logreg - random: +0.290 (+-0.06, paired)
+  gbt - screen_first: +0.135 (+-0.08, paired)
+  gbt - random: +0.290 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.801, gbt AUC 0.787, mlp AUC 0.762
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.583  (+-0.12, n=60)
+  pick gbt            0.600  (+-0.12, n=60)
+  logreg - imagine: +0.267 (+-0.14, paired)
+  gbt - imagine: +0.283 (+-0.13, paired)
+=== drop [s_rank,s_wide]
+200 seeds, 2119 candidates, success rate 0.198; features 45
+  logreg         AUC 0.690  Brier 0.150  train 0.8s
+  gbt            AUC 0.753  Brier 0.139  train 3.0s
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.265  (+-0.06, n=200)
+  pick gbt            0.470  (+-0.07, n=200)
+  logreg - screen_first: -0.090 (+-0.09, paired)
+  logreg - random: +0.065 (+-0.06, paired)
+  gbt - screen_first: +0.115 (+-0.08, paired)
+  gbt - random: +0.270 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.674, gbt AUC 0.784, mlp AUC 0.742
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.283  (+-0.11, n=60)
+  pick gbt            0.633  (+-0.12, n=60)
+  logreg - imagine: -0.033 (+-0.17, paired)
+  gbt - imagine: +0.317 (+-0.14, paired)
+=== drop [v_*]
+200 seeds, 2119 candidates, success rate 0.198; features 43
+  logreg         AUC 0.764  Brier 0.138  train 0.7s
+  gbt            AUC 0.761  Brier 0.138  train 2.9s
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.505  (+-0.07, n=200)
+  pick gbt            0.485  (+-0.07, n=200)
+  logreg - screen_first: +0.150 (+-0.07, paired)
+  logreg - random: +0.305 (+-0.06, paired)
+  gbt - screen_first: +0.130 (+-0.08, paired)
+  gbt - random: +0.285 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.804, gbt AUC 0.789, mlp AUC 0.747
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.617  (+-0.12, n=60)
+  pick gbt            0.633  (+-0.12, n=60)
+  logreg - imagine: +0.300 (+-0.13, paired)
+  gbt - imagine: +0.317 (+-0.14, paired)
+=== drop [c_*]
+200 seeds, 2119 candidates, success rate 0.198; features 42
+  logreg         AUC 0.760  Brier 0.138  train 2.2s
+  gbt            AUC 0.762  Brier 0.137  train 9.6s
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.495  (+-0.07, n=200)
+  pick gbt            0.475  (+-0.07, n=200)
+  logreg - screen_first: +0.140 (+-0.07, paired)
+  logreg - random: +0.295 (+-0.06, paired)
+  gbt - screen_first: +0.120 (+-0.08, paired)
+  gbt - random: +0.275 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.803, gbt AUC 0.785, mlp AUC 0.757
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.583  (+-0.12, n=60)
+  pick gbt            0.633  (+-0.12, n=60)
+  logreg - imagine: +0.267 (+-0.13, paired)
+  gbt - imagine: +0.317 (+-0.14, paired)

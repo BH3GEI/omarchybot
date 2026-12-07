@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""dora: the one command set for the planner (a person or a local Claude Code) to use on the new bots A and B.
+
+    dora A state                 compact state: mode, jaw xyz, joints (pos/load/temp), charger, grasp program, age
+    dora A look wrist|head|depth live image from the on-robot streamer -> evidence/live/<bot>-<cam>.jpg (prints the path)
+    dora A log [n]               last n grasp-program events (default 10)
+    dora A episodes              grasp episode counts by outcome / failure
+    dora A plan FILE|-           write a path or target plan (JSON) to ~/dora-loop/plan.json, atomically, with a new seq
+    dora A plan FILE|- --check   validate only; nothing is written
+    dora A home                  blend back into the robot's default survey path (removes plan.json)
+    dora A stop                  emergency: the daemon folds the arm and exits (touches ~/dora-loop/STOP)
+
+Rules built in (see nn-handwrite/HARNESS.md):
+  - only the on-robot daemon dora_motion.py touches the servos; this tool only reads state or writes plan.json;
+  - one owner per robot: plan/home/stop need ~/dora-loop/OWNER on the robot to equal $DORA_AS (no file -> refused);
+  - writes are refused while the on-robot grasp program runs (it owns plan.json then), unless --force;
+  - waypoints outside the EEPROM limits or the folded envelope are refused here as well as on the robot;
+  - there is no base command: A and B are tethered to their chargers.
+"""
+import sys, os, json, time, subprocess
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from remote import remote
+
+PY = '/home/HwHiAiUser/.conda/envs/gosim/bin/python'
+LOOP = '~/dora-loop'
+LIMITS = {'A': {'1': (1106, 2975), '2': (934, 3419), '3': (871, 3095), '4': (795, 3078), '5': (764, 3323), '6': (2009, 3167)},
+          'B': {'1': (1064, 2935), '2': (877, 3371), '3': (870, 3097), '4': (874, 3148), '5': (662, 3292), '6': (2027, 3207)}}
+# folded envelope for path plans: j2/j3 stay near the folded reference (centre of mass back), as on the robot
+REF = {'A': {'2': 960, '3': 3070}, 'B': {'2': 925, '3': 3077}}
+ENV = {'2': (-40, 120), '3': (-150, 10)}
+
+
+def sh(bot, cmd, data=None, timeout=60):
+    r = remote(bot, cmd, data=data, timeout=timeout)
+    if r.returncode != 0 and not r.stdout:
+        sys.exit(f'{bot}: remote error rc={r.returncode}: {r.stderr.decode(errors="ignore").strip()[-300:]}')
+    return r.stdout
+
+
+STATE_PY = r'''
+import json,time,os,glob
+o={}
+try:
+    d=json.load(open('/tmp/dora_motion_state.json'))
+    o.update(mode=d.get('mode'),seq=d.get('seq'),age_s=round(time.time()-d['t'],1),jaw=[round(x,3) for x in d.get('jaw') or []],
+             env_hold=d.get('env_hold'),grip_stalled=d.get('grip_stalled'),
+             joints={j:[v['pos'],v['load'],v['temp']] for j,v in d['joints'].items()})
+except Exception as e: o['motion_error']=str(e)
+def alive(p):
+    try: os.kill(int(open(os.path.expanduser(p)).read()),0); return True
+    except Exception: return False
+o['motion_daemon']=alive('~/dora-loop/motion.pid')
+o['grasp_program']=alive('~/dora-loop/grasp.pid')
+try: o['charger_online']='ONLINE=1' in open('/sys/class/power_supply/bq25700-charger/uevent').read()
+except Exception: o['charger_online']=None
+o['descend_allowed']=os.path.exists(os.path.expanduser('~/dora-loop/ALLOW_DESCEND'))
+print(json.dumps(o))
+'''
+
+
+def state(bot):
+    out = sh(bot, f'{PY} -', data=STATE_PY.encode())
+    print(out.decode().strip().splitlines()[-1])
+
+
+def look(bot, cam):
+    if cam not in ('wrist', 'head', 'depth'):
+        sys.exit('camera: wrist | head | depth')
+    img = sh(bot, f'curl -sf -m 10 http://127.0.0.1:8890/{cam}.jpg')
+    if not img.startswith(b'\xff\xd8'):
+        sys.exit(f'{bot}: no {cam} image from the streamer')
+    p = HERE / 'evidence' / 'live' / f'{bot}-{cam}.jpg'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(img)
+    print(p)
+
+
+def log(bot, n):
+    print(sh(bot, f'tail -n {int(n)} {LOOP}/grasp.log 2>/dev/null; true').decode().strip())
+
+
+EPI_PY = r'''
+import json,collections,os
+c=collections.Counter()
+for l in open(os.path.expanduser('~/dora-loop/grasp.log'),errors='ignore'):
+    try: e=json.loads(l)
+    except Exception: continue
+    if e.get('ev')=='episode': c[(e.get('outcome'),e.get('failure'))]+=1
+print(json.dumps({f'{o}/{f}':n for (o,f),n in c.most_common()}))
+'''
+
+
+def episodes(bot):
+    print(sh(bot, f'{PY} -', data=EPI_PY.encode()).decode().strip().splitlines()[-1])
+
+
+def check_plan(bot, p):
+    if not isinstance(p, dict):
+        return 'plan must be a JSON object'
+    lim = LIMITS[bot]
+    if p.get('mode') == 'target':
+        t = p.get('target')
+        if not (isinstance(t, list) and len(t) == 3 and all(isinstance(x, (int, float)) for x in t)):
+            return 'target plan needs "target": [x, y, z] in metres (arm frame)'
+        if not 0 < float(p.get('vmax', 0.02)) <= 0.05:
+            return 'vmax must be in (0, 0.05] m/s'
+    else:
+        wps = p.get('waypoints')
+        if not (isinstance(wps, list) and len(wps) >= 2):
+            return 'path plan needs at least 2 waypoints'
+        for i, w in enumerate(wps):
+            for j, v in w.items():
+                if j not in lim or not lim[j][0] <= v <= lim[j][1]:
+                    return f'waypoint {i}: joint {j}={v} outside EEPROM limits {lim.get(j)}'
+                if j in ENV:
+                    d = v - REF[bot][j]
+                    if not ENV[j][0] <= d <= ENV[j][1]:
+                        return f'waypoint {i}: joint {j}={v} leaves the folded envelope (ref {REF[bot][j]}, allowed {ENV[j]})'
+        if not 0 < float(p.get('speed', 50)) <= 120:
+            return 'speed must be in (0, 120] ticks/s'
+    for g, v in (p.get('grip') or {}).items():
+        if g not in ('5', '6') or not lim[g][0] <= v <= lim[g][1]:
+            return f'grip {g}={v} outside limits'
+    return None
+
+
+def owner_check(bot):
+    """One owner per robot: writes need ~/dora-loop/OWNER on the robot to name the caller ($DORA_AS)."""
+    me = os.environ.get('DORA_AS')
+    own = sh(bot, f'cat {LOOP}/OWNER 2>/dev/null; true').decode().strip()
+    if not me or not own or own != me:
+        sys.exit(f'refused: {bot} is owned by "{own or "nobody declared"}"; writes need DORA_AS to match ~/dora-loop/OWNER')
+
+
+def plan(bot, src, force=False, check_only=False):
+    p = json.loads(sys.stdin.read() if src == '-' else Path(src).read_text())
+    err = check_plan(bot, p)
+    if err:
+        sys.exit(f'refused: {err}')
+    if check_only:
+        print('ok (not written)')
+        return
+    owner_check(bot)
+    if not force:
+        busy = sh(bot, f'[ -f {LOOP}/grasp.pid ] && kill -0 $(cat {LOOP}/grasp.pid) 2>/dev/null && echo BUSY; true').decode()
+        if 'BUSY' in busy:
+            sys.exit('refused: the grasp program owns plan.json right now (use --force only if you own the robot)')
+    p['seq'] = int(time.time() * 1000)
+    body = json.dumps(p).encode()
+    sh(bot, f'cat > {LOOP}/.plan.tmp && mv {LOOP}/.plan.tmp {LOOP}/plan.json && echo ok', data=body)
+    print(json.dumps({'written_seq': p['seq']}))
+
+
+def main(a):
+    if len(a) < 2 or a[0] not in ('A', 'B'):
+        sys.exit(__doc__)
+    bot, verb, rest = a[0], a[1], a[2:]
+    if verb == 'state': state(bot)
+    elif verb == 'look': look(bot, rest[0] if rest else 'wrist')
+    elif verb == 'log': log(bot, rest[0] if rest else 10)
+    elif verb == 'episodes': episodes(bot)
+    elif verb == 'plan': plan(bot, rest[0] if rest else '-', force='--force' in rest, check_only='--check' in rest)
+    elif verb == 'home':
+        owner_check(bot)
+        if '--force' not in rest and 'BUSY' in sh(bot, f'[ -f {LOOP}/grasp.pid ] && kill -0 $(cat {LOOP}/grasp.pid) 2>/dev/null && echo BUSY; true').decode():
+            sys.exit('refused: the grasp program owns plan.json right now')
+        print(sh(bot, f'rm -f {LOOP}/plan.json && echo ok').decode().strip())
+    elif verb == 'stop':
+        owner_check(bot)
+        print(sh(bot, f'touch {LOOP}/STOP && echo "STOP set: the daemon folds the arm and exits"').decode().strip())
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

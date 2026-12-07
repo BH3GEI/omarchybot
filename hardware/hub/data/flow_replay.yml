@@ -1,0 +1,27 @@
+# Replay a recorded episode into a test flow (offline testing; no hardware).
+# EPISODE=latest picks the newest episode under DATA_ROOT. Swap `check` for real consumers (e.g. a
+# gateway/perception node) by wiring their inputs to replay/state, replay/image, replay/command.
+nodes:
+  - id: replay
+    path: ./py
+    args: replay.py
+    inputs:
+      tick: dora/timer/millis/5
+    outputs: [state, command, image, end]
+    env:
+      DATA_ROOT: /home/HwHiAiUser/dora-data
+      EPISODE: latest
+      SPEED: "1.0"
+      SKIP_IDLE: "0"                   # "1": jump over idle (LLM-wait) spans
+  - id: check
+    path: ./py
+    args: check_replay.py
+    inputs:
+      state:
+        source: replay/state
+        queue_size: 100
+      command: replay/command
+      image:
+        source: replay/image
+        queue_size: 100
+      end: replay/end

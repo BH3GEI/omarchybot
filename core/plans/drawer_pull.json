@@ -1,0 +1,49 @@
+{
+ "pull the drawer open by at least 8 cm.": {
+  "plan": {
+   "target": "5",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "grasp",
+     "approach": "auto"
+    },
+    {
+     "op": "move",
+     "dx": -0.13,
+     "dy": 0,
+     "dz": 0
+    },
+    {
+     "op": "release"
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "moved",
+    "min_cm": 3
+   },
+   "why": "grasp the orange handle tab and pull the drawer toward the robot"
+  },
+  "desc": {
+   "color": "orange-yellow",
+   "kind": "part",
+   "ext_cm": [
+    7.4,
+    2.9,
+    1.2
+   ],
+   "top_cm": 20.4
+  },
+  "variant": {
+   "approach": "steep",
+   "offset": 0.0,
+   "base_dx": -0.02
+  },
+  "t": 1795174918.966906
+ }
+}

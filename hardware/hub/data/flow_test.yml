@@ -1,0 +1,35 @@
+# Standalone recorder test: synthetic dora-control topics (no hardware) -> recorder + video.
+# Run on a bot:  cd ~/dora-control-hub-data && ~/.conda/envs/adora/bin/dora run flow_test.yml --stop-after 600s
+nodes:
+  - id: synth
+    path: ./py
+    args: synth.py
+    inputs:
+      tick_state: dora/timer/millis/33   # 30 Hz state (runtime.py today: 5 Hz)
+      tick_image: dora/timer/millis/33   # 30 Hz camera
+    outputs: [state, command, image]
+    env:
+      SEED_DIR: seed
+  - id: recorder
+    path: ./py
+    args: recorder.py
+    inputs:
+      tick: dora/timer/millis/1000
+      state: synth/state
+      command: synth/command
+    outputs: [segment]
+    env:
+      DATA_ROOT: /home/HwHiAiUser/dora-data
+      ROBOT: A-synth
+      TASK: synthetic recorder test
+      SEGMENT_S: "120"
+  - id: video
+    path: ./py
+    args: video.py
+    inputs:
+      segment: recorder/segment
+      image:
+        source: synth/image
+        queue_size: 30
+    env:
+      FPS: "30"

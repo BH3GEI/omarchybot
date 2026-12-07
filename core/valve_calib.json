@@ -1,0 +1,20 @@
+{
+ "source": "calib/B.json recommended_delta234_scale (copied for the valve skill; kin.DELTA/FLOOR hold the same values); depth scale/floor/kin.DELTA refit 2026-10-29 by valve_fk_fit3.py",
+ "rotvec": [
+  -0.4679,
+  0.5762,
+  -1.5639
+ ],
+ "t": [
+  -0.0607,
+  0.0271,
+  -0.0706
+ ],
+ "depth_scale": 1.04,
+ "floor_n": [
+  0.0039,
+  0.0157,
+  0.9999
+ ],
+ "floor_h": 0.2308
+}

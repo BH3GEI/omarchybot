@@ -1,0 +1,12 @@
+# perceive.py server (runs on the Mac, Apple Silicon MPS). The CLI client and tests need only numpy + Pillow.
+# Setup (isolated venv + weights live outside this repo, in $PERCEP_HOME, default ~/percep):
+#   uv venv -p 3.11 $PERCEP_HOME/.venv && VIRTUAL_ENV=$PERCEP_HOME/.venv uv pip install -r requirements-perceive.txt
+#   HF_HOME=$PERCEP_HOME/weights/hf $PERCEP_HOME/.venv/bin/python -c "from huggingface_hub import snapshot_download as s; \
+#     s('google/owlv2-base-patch16-ensemble', revision='cfd3195ba4ea9592eec887ded089f4c08eff231d', allow_patterns=['*.json','*.txt','*.safetensors'])"
+# Bots need nothing new: the frame helper runs in the existing ~/.venvs/orbbec-cam (B) and ~/.venvs/aisle (A) venvs.
+torch==2.15.0
+transformers==5.21.0
+huggingface_hub==2.3.0
+safetensors==0.8.0
+numpy==2.4.6
+pillow==13.0.0

@@ -1,0 +1,53 @@
+{
+ "pick up the purple block and stack it on the blue base.": {
+  "plan": {
+   "target": "2",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "grasp",
+     "approach": "auto"
+    },
+    {
+     "op": "lift",
+     "dz": 0.07
+    },
+    {
+     "op": "move",
+     "dx": 0.04,
+     "dy": 0.16,
+     "dz": -0.025
+    },
+    {
+     "op": "release"
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "placed",
+    "min_cm": 10
+   },
+   "why": "carry the purple slab onto the blue base and let go"
+  },
+  "desc": {
+   "color": "purple",
+   "kind": "object",
+   "ext_cm": [
+    7.4,
+    1.8,
+    0.1
+   ],
+   "top_cm": 9.2
+  },
+  "variant": {
+   "approach": "top",
+   "offset": 0.0,
+   "base_dx": 0.06
+  },
+  "t": 1795174892.6806772
+ }
+}

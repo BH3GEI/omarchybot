@@ -1,0 +1,31 @@
+{
+ "A": {
+  "closed": {
+   "n_frames": 121,
+   "left": [
+    666.0,
+    594.0
+   ],
+   "right": [
+    800.0,
+    575.0
+   ]
+  },
+  "open": null
+ },
+ "B": {
+  "closed": {
+   "n_frames": 40,
+   "right": [
+    736.6,
+    580.5
+   ],
+   "left": [
+    602.6,
+    599.5
+   ],
+   "synthetic_left": true
+  },
+  "open": null
+ }
+}

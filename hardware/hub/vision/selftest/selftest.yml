@@ -1,0 +1,17 @@
+# dora 1.0.1 (hub-vision venv) + dora-hub dora-object-to-pose 0.5.0 wheel: protocol compatibility + frame convention
+nodes:
+  - id: feed
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/python
+    args: feed.py
+    inputs:
+      tick: dora/timer/millis/500
+      pose: to_pose/pose
+    outputs: [depth, boxes2d]
+  - id: to_pose
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/dora-object-to-pose
+    inputs:
+      depth: feed/depth
+      boxes2d: feed/boxes2d
+    outputs: [pose]
+    env:
+      CAMERA_PITCH: "3.14159265"

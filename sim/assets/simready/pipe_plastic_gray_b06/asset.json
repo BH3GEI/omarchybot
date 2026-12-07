@@ -1,0 +1,46 @@
+{
+ "asset": "pipe_plastic_gray_b06",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/pipe_plastic_gray_b06",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "sm_pipe_plastic_gray_b06_obj_00",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 241.31683349609375,
+   "com": [
+    -0.002847709460183978,
+    -0.1629839986562729,
+    0.2314022034406662
+   ],
+   "parts": [
+    {
+     "mesh": "sm_pipe_plastic_gray_b06_mesh_00_0.obj",
+     "texture": null,
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

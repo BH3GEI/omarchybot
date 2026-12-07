@@ -1,0 +1,4 @@
+{"name": "GC", "frozen": "2026-11-06, before any held-out run of follow-up 3; chosen on training seeds 62000-62047 (sd 0.06) and 63000-63047 (sd 0.04)",
+ "eval": "followup3/eval4.py --policy weights/approach_policy_ap2.npy --servo-abort",
+ "kw": {"measure_turn": true, "range_regrasp": true, "lag_comp": true, "overcmd": 15, "regrasp_frac": 0.65, "max_near_shift": 0.02,
+        "tilt_max": 0.6, "retract": true, "regrasp_far_mm": 40, "fast_range": "coarse"}}

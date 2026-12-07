@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dora 孪生观战</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+<header class="top">
+  <div class="brand">Dora 孪生观战</div>
+  <nav>
+    <a href="#replay" id="tab-replay" class="tab">一局回放</a>
+    <a href="#board" id="tab-board" class="tab">战绩</a>
+    <a href="#play" id="tab-play" class="tab">开一局</a>
+  </nav>
+</header>
+
+<main id="replay" class="view">
+  <div id="eplist" class="eplist"></div>
+  <section class="epinfo" id="epinfo"></section>
+  <div class="replay">
+    <div class="col-video">
+      <div class="videobox">
+        <video id="vid" playsinline muted preload="auto"></video>
+        <div class="vlabel vl1">第三人称</div><div class="vlabel vl2">腕部相机（孪生渲染）</div>
+        <div id="overlay" class="overlay"></div>
+      </div>
+      <div class="controls">
+        <button id="playbtn" class="btn" aria-label="播放/暂停">▶</button>
+        <span id="clock" class="clock">0.0 s</span>
+        <div class="speeds" id="speeds"></div>
+        <label id="colbox" class="colbox" hidden title="第三人称画面改画物理实际用的碰撞体：机器人碰撞体红色，没有碰撞的部分（URDF 黄色夹爪网格等）淡化，无碰撞的场景物体青色半透明，橙点 = 接触"><input type="checkbox" id="showcol"> 显示碰撞体</label>
+      </div>
+      <div class="scrub">
+        <svg id="marks" class="marks" preserveAspectRatio="none"></svg>
+        <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="进度">
+      </div>
+      <div class="legend-row" id="markleg"></div>
+      <div class="chartcard">
+        <div class="ctitle" id="ctitle">阀门转角：真值 vs 机器人自己以为的</div>
+        <div class="legend"><span class="sw s1"></span>孪生真值<span class="sw s2"></span>机器人计数 / 估计（实心点）· 自检读数（空心圈）<span class="sw dash"></span><span id="critleg">成功判据 70°</span></div>
+        <div class="hint">注意时间对齐：机器人的点画在<b>那条日志写出的时刻</b>，也就是这一档转动指令<b>结束</b>时；"自己计数"是指令给的角度，指令一结束就记账，而真值曲线要等杠杆跟上（还有打滑），所以橙点常常先于、高于真值曲线。这正是误报的来源，不是画错。</div>
+        <div class="chartwrap"><svg id="angle" class="chart"></svg><div id="tip" class="tip"></div></div>
+      </div>
+    </div>
+    <div class="col-side">
+      <div class="nowcard" id="now"></div>
+      <div class="seen">
+        <figure><img id="img-wrist" alt=""><figcaption>机器人看到的腕部画面（含相机噪声）<span id="img-wrist-t"></span></figcaption></figure>
+        <figure><img id="img-som" alt=""><figcaption>巡视分割（Set-of-Mark）<span id="img-som-t"></span></figcaption></figure>
+      </div>
+      <div class="tlhead"><span>决策时间线</span><label><input type="checkbox" id="showservo"> 显示伺服细节</label></div>
+      <ol id="timeline" class="timeline"></ol>
+    </div>
+  </div>
+</main>
+
+<main id="board" class="view" hidden>
+  <div class="filters">
+    <label><input type="checkbox" id="onlystd" checked> 只看 v2 标准评测（L0.6，留出种子，the compute host）</label>
+    <label>任务 <select id="taskf"></select></label>
+  </div>
+  <p class="hint" id="boardhint"></p>
+  <div class="tablewrap"><table id="tbl" class="tbl"></table></div><div id="cards" class="cards"></div>
+  <h2>两个版本按种子配对比较</h2>
+  <div class="filters cmp">
+    <label>A <select id="ca"></select></label>
+    <label>B <select id="cb"></select></label>
+    <label>路径 <select id="cp"></select></label>
+  </div>
+  <div id="cmpout"></div>
+</main>
+
+<main id="play" class="view" hidden>
+  <div class="playgrid">
+    <section class="card playform">
+      <h2>开一局</h2>
+      <p class="hint">在 the compute host 上跑一局孪生回合（带 DORA_TRACE 录制），实时看决策流和画面；结束后自动渲染视频进回放列表。同一时刻只跑 1 局，其余排队。retry/memory 一局约 1–3 分钟墙钟，wm 路径要想象，约 4–6 分钟。</p>
+      <div class="formgrid">
+        <label>任务<select id="f-task"><option value="valve_turn">valve_turn（转阀门 ≥70°）</option><option value="door_push">door_push（推门 ≥40°）</option><option value="drawer_pull">drawer_pull（拉开抽屉 ≥8 cm）</option><option value="button_press">button_press（按下按钮 ≥10 mm）</option><option value="cup_push">cup_push（把杯子推进绿区）</option><option value="stack_blocks">stack_blocks（把木块叠到底座上）</option></select></label>
+        <label>种子<input id="f-seed" type="number" min="0" max="1199" value="1014" inputmode="numeric"></label>
+        <label>路径<select id="f-path"><option value="retry">retry（失败重试）</option><option value="memory">memory（记忆复用）</option><option value="wm">wm（世界模型想象，仅 valve_turn）</option></select></label>
+        <label>难度档<select id="f-level"><option value="0.6" selected>L0.6（v2 标准）</option><option value="0">L0（v1，无难度轴）</option><option value="0.3">L0.3</option><option value="1">L1.0（最难）</option></select></label>
+        <label class="f-valve">转角估计 DORA_TURN<select id="f-turn"><option value="default" selected>默认 = student（小网络读角度）</option><option value="off">关（棘轮按指令计数）</option></select></label>
+        <label class="f-valve">打分器排序 critic<select id="f-critic"><option value="default" selected>默认（retry 排尝试顺序；wm 不用）</option><option value="off">全关</option><option value="on">强开（wm 也开：前 3 名再想象）</option></select></label>
+      </div>
+      <div class="formrow"><button id="f-go" class="btn primary">开始</button><span id="f-msg" class="hint"></span></div>
+      <div class="hint f-gen" hidden>新任务（taskgen，SUITE_GEN=1）只有 memory / retry 两条路径，没有世界模型和转角估计；打分器模型只训过阀门，这里固定关闭，和 gen_c1 评测一致。</div>
+      <div id="f-std" class="hint"></div>
+      <h3>队列与历史</h3>
+      <ol id="joblist" class="joblist"></ol>
+    </section>
+    <section class="card playlive" id="playlive">
+      <div id="pl-head" class="plhead"><p class="hint">选左边参数点"开始"，或点队列里的一局查看。</p></div>
+      <div class="plimgs">
+        <figure><img id="pl-live" alt=""><figcaption>孪生实时画面（上：第三人称，下：腕部）<span id="pl-live-t"></span></figcaption></figure>
+        <figure><img id="pl-wrist" alt=""><figcaption>机器人最近一次看到的腕部画面<span id="pl-wrist-t"></span></figcaption></figure>
+      </div>
+      <div class="tlhead"><span>决策流（最新在下）</span><label><input type="checkbox" id="pl-servo"> 显示伺服细节</label></div>
+      <ol id="pl-tl" class="timeline live"></ol>
+    </section>
+  </div>
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

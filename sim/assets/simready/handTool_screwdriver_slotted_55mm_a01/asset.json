@@ -1,0 +1,46 @@
+{
+ "asset": "handTool_screwdriver_slotted_55mm_a01",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/handTool_screwdriver_slotted_55mm_a01",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "screwdriver_01_obj_00",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 0.058537598699331284,
+   "com": [
+    0.009845651686191559,
+    -1.2512539342424134e-06,
+    0.016322186216711998
+   ],
+   "parts": [
+    {
+     "mesh": "screwdriver_01_mesh_00_0.obj",
+     "texture": "handTool_screwdriver_slotted_55mm_a01_alb.png",
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

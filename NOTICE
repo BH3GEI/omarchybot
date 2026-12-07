@@ -1,0 +1,11 @@
+OMARCHYBOT
+Copyright 2026 BH3GEI
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material included in this repository:
+
+- sim/assets/so101/: SO-101 arm meshes and URDF-derived model, Apache License 2.0 (sim/assets/so101/LICENSE).
+- sim/assets/simready/: objects converted from NVIDIA SimReady assets, Creative Commons Attribution 4.0 (CC BY 4.0).
+  The raw USD sources and their license files are in the release archive omarchybot-simready-raw.tar.gz.
+
+Not included: AISLE (https://github.com/BH3GEI/AISLE), fetched by ops/setup.sh into third_party/aisle.

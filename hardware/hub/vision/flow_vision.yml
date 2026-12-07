@@ -1,0 +1,66 @@
+# Standalone on-robot vision test flow for B (all compute on B). Deployed copy lives in B:~/hub-vision/app/.
+#   orbbec (Gemini 335 wrist RGB-D, continuous) -> yolo (dora-hub dora-yolo) -> objects (glue) <-> to_pose (dora-hub
+#   dora-object-to-pose) -> objects JSON ; rerun (dora-hub dora-rerun) streams to a gRPC server on B:9876.
+# Run on B with the venv's dora 1.0.1 (NOT the adora 1.0.0-rc.4 that runs flow.yml):  ~/hub-vision/app/run.sh
+nodes:
+  - id: orbbec
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/python
+    args: orbbec_rgbd.py
+    inputs:
+      tick:
+        source: dora/timer/millis/33
+        queue_size: 1
+    outputs: [image, depth, image_jpeg]
+    env:
+      COLOR_SIZE: 848x480   # = depth.py / perceive.py wrist resolution
+      FPS: "30"
+      GAIN: "4"
+      VIZ_EVERY: "3"        # JPEG for rerun at ~10 Hz
+
+  - id: yolo
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/dora-yolo   # dora-hub dora-yolo 0.5.0, unmodified
+    args: --name yolo
+    inputs:
+      image:
+        source: orbbec/image
+        queue_size: 1       # always the newest frame; stale frames are dropped
+    outputs: [bbox]
+    env:
+      MODEL: /home/HwHiAiUser/hub-vision/weights/yolov8n_320.onnx
+      OMP_NUM_THREADS: "2"
+
+  - id: objects
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/python
+    args: objects.py
+    inputs:
+      depth:
+        source: orbbec/depth
+        queue_size: 2
+      bbox: yolo/bbox
+      pose: to_pose/pose
+    outputs: [depth_sync, boxes2d, objects, boxes3d, depth_viz]
+    env:
+      CONF_MIN: "0.35"
+      VIZ_EVERY: "6"        # half-res depth point cloud to rerun at ~5 Hz
+
+  - id: to_pose
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/dora-object-to-pose   # dora-hub dora-object-to-pose 0.5.0, unmodified
+    inputs:
+      depth: objects/depth_sync
+      boxes2d: objects/boxes2d
+    outputs: [pose]
+    env:
+      CAMERA_PITCH: "3.14159265"   # -> output frame (-y_down, -x_right, -z) of the camera; see objects.to_cam
+
+  - id: rerun
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/dora-rerun   # dora-hub dora-rerun 0.5.0 (rerun 0.24), unmodified
+    inputs:
+      image: orbbec/image_jpeg
+      boxes2d: yolo/bbox
+      depth: objects/depth_viz
+      boxes3d: objects/boxes3d
+      text: objects/objects
+    env:
+      OPERATING_MODE: CONNECT
+      RERUN_SERVER_ADDR: rerun+http://127.0.0.1:9876/proxy   # rerun --serve-grpc on B, started by run.sh
+      RERUN_MEMORY_LIMIT: 200MB

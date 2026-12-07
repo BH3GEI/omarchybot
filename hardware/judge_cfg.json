@@ -1,0 +1,15 @@
+{
+ "A": {
+  "j6_empty": 2043,
+  "j6_margin": 40,
+  "rgb_min": 0.02,
+  "dark_mean": 25
+ },
+ "B": {
+  "j6_empty": 2075,
+  "j6_margin": 40,
+  "rgb_min": 0.02,
+  "dark_mean": 25
+ },
+ "_note": "A j6_empty measured 2026-11-11 (Beijing night) from 5 empty closes: j6 2042-2044 (rolled wrist, j6 cmd 2040)"
+}

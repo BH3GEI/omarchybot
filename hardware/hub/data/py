@@ -1,0 +1,4 @@
+#!/bin/sh
+# dora canonicalizes `path:` symlinks, which turns ~/.venvs/hub-data/bin/python into the bare conda
+# interpreter (no venv site-packages). Exec through the venv path explicitly.
+exec "$HOME/.venvs/hub-data/bin/python" "$@"

@@ -1,0 +1,90 @@
+# Lidar mapping flow for robot A (room_20261028). Run on A from ~/mapping_room:
+#   ~/.conda/envs/adora/bin/dora run --stop-after 40m mapping_flow.yml
+# explorer.py is the only velocity source (guarded by lidar + karto SafetyStop).
+nodes:
+- id: explorer
+  path: /home/HwHiAiUser/.conda/envs/adora/bin/python
+  args: /home/HwHiAiUser/mapping_room/explorer.py
+  inputs:
+    tick: dora/timer/millis/50
+    LaserScan: ms200/LaserScan
+    Odometry: chassis/Odometry
+    CorrectedPose: karto_slam/CorrectedPose
+    SlamStatus: karto_slam/SlamStatus
+    SafetyStop: karto_slam/SafetyStop
+  outputs:
+  - CmdVelTwist
+  - SaveMap
+- id: ms200
+  path: /home/HwHiAiUser/adora_nano_dora_navigation/driver/ydlidar_tmini_dora_node/build/ydlidar_tmini_dora_node
+  inputs:
+    tick: dora/timer/millis/100
+  outputs:
+  - LaserScan
+  env:
+    SERIAL_PORT: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
+    SERIAL_BAUD: '230400'
+    FRAME_ID: lidar
+    OUTPUT_ID: LaserScan
+    ANGLE_MIN_DEG: '0.0'
+    ANGLE_MAX_DEG: '360.0'
+    RANGE_MIN: '0.10'
+    RANGE_MAX: '12.0'
+    CLOCKWISE: 'false'
+    MASK_ANGLE_RANGES_DEG: '133-297'
+    MOTOR_SPEED_HZ: '10'
+    TARGET_POINT_COUNT: '450'
+    CONNECT_RETRY_MS: '1000'
+    GRAB_TIMEOUT_MS: '500'
+- id: chassis
+  path: /home/HwHiAiUser/adora_nano_dora_navigation/chassis/feetech_kiwi_chassis_dora_node/sdk_node/target/release/feetech-kiwi-chassis-sdk-node
+  inputs:
+    tick: dora/timer/millis/50
+    CmdVelTwist: explorer/CmdVelTwist
+  outputs:
+  - Odometry
+  env:
+    SERIAL_PORT: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5B79015830-if00
+    SERIAL_BAUD: '1000000'
+    WHEEL_IDS: 9,8,7
+    WHEEL_ANGLES_DEG: 60,180,300
+    LINEAR_TICKS_PER_MPS: '13350'
+    ANGULAR_TICKS_PER_RADPS: '1660'
+    SPEED_LIMIT: '1500'
+    ODOM_SOURCE: feedback
+    CMD_VEL_TIMEOUT_SEC: '0.35'
+- id: karto_slam
+  path: /home/HwHiAiUser/adora_nano_dora_navigation/localization/karto_slam_dora_node/build/karto_slam_dora_node
+  inputs:
+    LaserScan: ms200/LaserScan
+    Odometry: chassis/Odometry
+    SaveMap: explorer/SaveMap
+  outputs:
+  - CorrectedPose
+  - SlamStatus
+  - SafetyStop
+  env:
+    SLAM_MODE: new_mapping
+    MAP_PREFIX: /home/HwHiAiUser/adora_nano_dora_navigation/mapping/maps/room_20261028
+    MINIMUM_TRAVEL_DISTANCE: '0.05'
+    MINIMUM_TRAVEL_HEADING: '0.05'
+    SCAN_BUFFER_SIZE: '10'
+    SCAN_BUFFER_MAXIMUM_SCAN_DISTANCE: '10.0'
+    CORRELATION_SEARCH_SPACE_DIMENSION: '0.5'
+    CORRELATION_SEARCH_SPACE_RESOLUTION: '0.01'
+    LOOP_SEARCH_MAXIMUM_DISTANCE: '1.2'
+    LOOP_SEARCH_SPACE_DIMENSION: '2.4'
+    MAX_LASER_RANGE: '8.0'
+    MIN_LASER_RANGE: '0.30'   # drop the robot's own structure (~0.23 m at ~100 deg)
+    EXPECTED_LASER_BEAMS: '450'
+    DISTANCE_VARIANCE_PENALTY: '0.20'
+    ANGLE_VARIANCE_PENALTY: '0.174533'
+    MINIMUM_DISTANCE_PENALTY: '0.10'
+    MINIMUM_ANGLE_PENALTY: '0.10'
+    MAX_SYNC_WAIT: '0.20'
+    ODOM_BUFFER_DURATION: '3.0'
+    MAP_RESOLUTION: '0.05'
+    MAP_CROP_MARGIN: '0.50'
+    LIDAR_X: '0.14'
+    LIDAR_Y: '0.0'
+    LIDAR_YAW: '0.0'

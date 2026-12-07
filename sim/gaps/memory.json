@@ -1,0 +1,49 @@
+{
+ "turn the orange valve lever up by 90 degrees.": {
+  "plan": {
+   "target": "11",
+   "object": {
+    "motion": "hinge",
+    "pivot": "far_end",
+    "direction": "up"
+   },
+   "steps": [
+    {
+     "op": "grasp",
+     "approach": "auto"
+    },
+    {
+     "op": "turn",
+     "deg": 90
+    },
+    {
+     "op": "release"
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "rotated",
+    "min_deg": 70
+   },
+   "why": "Grasp the free end of the orange valve lever and swing it upward 90 degrees about its attached end."
+  },
+  "desc": {
+   "color": "orange-yellow",
+   "kind": "object",
+   "ext_cm": [
+    6.2,
+    1.2,
+    0.7
+   ],
+   "top_cm": 32.2
+  },
+  "variant": {
+   "approach": "side",
+   "offset": 0.0,
+   "base_dx": 0.0
+  },
+  "t": 1794746458.425335
+ }
+}

@@ -1,0 +1,33 @@
+# Vendored port of dora-hub node-hub/dora-mcp-server (dora-rs/dora-hub @ deb4f52, Apache-2.0).
+# Upstream pins dora-node-api 0.5 (bincode wire format); a 1.x daemon rejects it at register time,
+# so this copy is re-pinned to the dora 1.0.1 node API that ~/.venvs/hub-control runs.
+# Local changes (all marked "hub-control:" in src/):
+#   - dora-node-api =1.0.1 (arrow via the `arrow-v59` re-export, DoraArray inputs)
+#   - no panics on bad requests: unknown method -> JSON-RPC -32601, tool failure -> CallToolResult isError
+#   - per-call timeout (TOOL_TIMEOUT_S, default 60 s) so a dead tool node cannot hang the MCP client
+#   - a reply carrying an unknown/expired __dora_call_id is logged and dropped (upstream exits the node)
+#   - initialize advertises `instructions` from the config file (optional)
+[package]
+name = "dora-mcp-server"
+version = "0.5.0-hubctl.1"
+edition = "2024"
+rust-version = "1.85.0"
+license = "Apache-2.0"
+
+[dependencies]
+dora-node-api = { version = "=1.0.1", features = ["tracing", "arrow-v59"] }
+eyre = "0.6.8"
+futures = "0.3.31"
+rmcp = { version = "0.12.0", features = ["server"] }
+salvo = { version = "0.86.0", default-features = false, features = ["affix-state", "server", "http1"] }
+serde = { version = "1.0.130", features = ["derive"] }
+serde_json = "1.0.68"
+thiserror = "2.0.12"
+tokio = { version = "1.46.1", features = ["full"] }
+tokio-stream = "0.1.11"
+tracing = "0.1.27"
+uuid = { version = "1.10", features = ["v4"] }
+figment = { version = "0.10.0", features = ["env", "json", "toml", "yaml"] }
+
+[profile.release]
+codegen-units = 4

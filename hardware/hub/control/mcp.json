@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "dora-bot-a": { "type": "http", "url": "http://127.0.0.1:8818/mcp" },
+    "dora-bot-b": { "type": "http", "url": "http://127.0.0.1:8828/mcp" }
+  }
+}

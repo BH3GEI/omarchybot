@@ -1,0 +1,44 @@
+{
+ "push the door open by at least 40 degrees.": {
+  "plan": {
+   "target": "6",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "push",
+     "dir": [
+      1,
+      0
+     ],
+     "dist": 0.06
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "moved",
+    "min_cm": 3
+   },
+   "why": "push the brown door away from the robot with closed jaws"
+  },
+  "desc": {
+   "color": "orange-yellow",
+   "kind": "object",
+   "ext_cm": [
+    8.7,
+    4.4,
+    1.3
+   ],
+   "top_cm": 15.7
+  },
+  "variant": {
+   "approach": "steep",
+   "offset": 0.0,
+   "base_dx": -0.02
+  },
+  "t": 1795174864.9963908
+ }
+}

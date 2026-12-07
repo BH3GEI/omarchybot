@@ -1,0 +1,28 @@
+nodes:
+  - id: gateway
+    path: /home/HwHiAiUser/.conda/envs/gosim/bin/python
+    args: gateway.py
+    inputs:
+      tick:
+        source: dora/timer/millis/50
+        queue_size: 1
+      state: controller/state
+      image: camera/image
+    outputs: [command]
+  - id: controller
+    path: /home/HwHiAiUser/.conda/envs/gosim/bin/python
+    args: runtime.py
+    inputs:
+      tick:
+        source: dora/timer/millis/20
+        queue_size: 1
+      command: gateway/command
+    outputs: [state]
+  - id: camera
+    path: /home/HwHiAiUser/.conda/envs/gosim/bin/python
+    args: camera.py
+    inputs:
+      tick:
+        source: dora/timer/millis/50
+        queue_size: 10
+    outputs: [image]

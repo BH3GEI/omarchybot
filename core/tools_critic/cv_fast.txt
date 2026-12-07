@@ -1,0 +1,36 @@
+saved tools_critic/out/models/valve_logreg_fast.json: 200 seeds 2119 rows; numpy export max |dp| = 3.89e-16
+saved tools_critic/out/models/valve_logreg_full.json: 200 seeds 2119 rows; numpy export max |dp| = 3.33e-16
+saved tools_critic/out/models/valve_gbt_fast.json: 200 seeds 2119 rows; numpy export max |dp| = 2.22e-16
+=== cv fast
+  const          AUC 0.487  Brier 0.159
+  ik_frac        AUC 0.499  Brier nan
+  calib logreg: (pred, real, n) [(0.02, 0.02, 424), (0.06, 0.09, 424), (0.19, 0.19, 423), (0.29, 0.27, 424), (0.43, 0.42, 424)]
+  calib gbt: (pred, real, n) [(0.03, 0.01, 424), (0.09, 0.08, 424), (0.19, 0.21, 423), (0.27, 0.31, 424), (0.42, 0.38, 424)]
+  calib mlp: (pred, real, n) [(0.0, 0.02, 424), (0.03, 0.11, 424), (0.11, 0.19, 423), (0.27, 0.27, 424), (0.61, 0.4, 424)]
+decision (real success of the pick, per seed):
+  pick random         0.200  (+-0.06, n=200)
+  pick oracle         0.870  (+-0.05, n=200)
+  pick screen_first   0.355  (+-0.07, n=200)
+  pick logreg         0.490  (+-0.07, n=200)
+  pick gbt            0.490  (+-0.07, n=200)
+  pick mlp            0.460  (+-0.07, n=200)
+  pick ik_frac        0.200  (+-0.06, n=200)
+  logreg - screen_first: +0.135 (+-0.07, paired)
+  logreg - random: +0.290 (+-0.06, paired)
+  gbt - screen_first: +0.135 (+-0.08, paired)
+  gbt - random: +0.290 (+-0.06, paired)
+  mlp - screen_first: +0.105 (+-0.08, paired)
+  mlp - random: +0.260 (+-0.06, paired)
+subset with physics imagination (60 seeds, 636 candidates): imagine p AUC 0.500 Brier 0.195; logreg AUC 0.801, gbt AUC 0.788, mlp AUC 0.755
+  pick random         0.187  (+-0.10, n=60)
+  pick oracle         0.883  (+-0.08, n=60)
+  pick screen_first   0.400  (+-0.12, n=60)
+  pick imagine        0.317  (+-0.12, n=60)
+  pick logreg         0.583  (+-0.12, n=60)
+  pick gbt            0.600  (+-0.12, n=60)
+  pick mlp            0.517  (+-0.13, n=60)
+  logreg - imagine: +0.267 (+-0.14, paired)
+  gbt - imagine: +0.283 (+-0.13, paired)
+  mlp - imagine: +0.200 (+-0.15, paired)
+  imagination wall per decision: 115.2 s (1 process, 3 particles); critic features 3.79 s
+logreg weights (standardised): s_wide -1.02, offset +0.73, a_steep -0.44, t_axz +0.43, c_n5 +0.41, reach_r -0.40, pitch -0.38, c_above +0.31, t_z -0.26, a_side +0.23, c_near_side -0.22, c_n10 -0.20

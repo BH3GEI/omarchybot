@@ -1,0 +1,46 @@
+{
+ "asset": "kitchenware_mug_a01",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_mug_a01",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "sm_kitchenware_mug_a01_obj_00",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 1.333577275276184,
+   "com": [
+    -7.723789167357609e-05,
+    0.01690574362874031,
+    0.03271646797657013
+   ],
+   "parts": [
+    {
+     "mesh": "sm_kitchenware_mug_a01_mesh_00_0.obj",
+     "texture": "t_mug_black_a01_alb.png",
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

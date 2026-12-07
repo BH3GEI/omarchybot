@@ -1,0 +1,44 @@
+{
+ "press the red button all the way in.": {
+  "plan": {
+   "target": "6",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "push",
+     "dir": [
+      1,
+      0
+     ],
+     "dist": 0.014
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "moved",
+    "min_cm": 1
+   },
+   "why": "push the red button straight in with closed jaws"
+  },
+  "desc": {
+   "color": "red",
+   "kind": "object",
+   "ext_cm": [
+    16.8,
+    5.1,
+    1.6
+   ],
+   "top_cm": 19.7
+  },
+  "variant": {
+   "approach": "steep",
+   "offset": 0.0,
+   "base_dx": -0.02
+  },
+  "t": 1795174864.867719
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "closure_distance_m": 0.08953142756924332,
+  "closure_heading_deg": 27.37698300516673,
+  "config_hash": "reference-v1",
+  "constraints": 501,
+  "final_cost": 0.0,
+  "height": 269,
+  "initial_cost": 0.0,
+  "loop_candidate_checks": 470,
+  "loop_closures": 0,
+  "loop_fine_checks": 0,
+  "loop_rejections": 0,
+  "near_chain_constraints": 0,
+  "resolution": 0.05,
+  "scans": 393,
+  "sequential_constraints": 501,
+  "solver_iterations": 0,
+  "solver_status": "not_run",
+  "source_tag": "slam_toolbox-2.6.9",
+  "width": 325
+}

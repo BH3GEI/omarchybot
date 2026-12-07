@@ -1,0 +1,3 @@
+#!/bin/sh
+# real-robot CLI (bot.py); shared modules (kin, core, remote, valve_bot) live in ../core
+cd "$(dirname "$0")" && PYTHONPATH="$PWD/../core:$PWD${PYTHONPATH:+:$PYTHONPATH}" exec python3 bot.py "$@"

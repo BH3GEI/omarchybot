@@ -1,0 +1,31 @@
+nodes:
+- id: ms200
+  path: /home/HwHiAiUser/adora_nano_dora_navigation/driver/ydlidar_tmini_dora_node/build/ydlidar_tmini_dora_node
+  inputs:
+    tick:
+      source: dora/timer/millis/100
+  outputs:
+  - LaserScan
+  env:
+    SERIAL_PORT: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
+    SERIAL_BAUD: '230400'
+    FRAME_ID: lidar
+    OUTPUT_ID: LaserScan
+    ANGLE_MIN_DEG: '0.0'
+    ANGLE_MAX_DEG: '360.0'
+    RANGE_MIN: '0.05'
+    RANGE_MAX: '12.0'
+    CLOCKWISE: 'false'
+    MASK_ANGLE_RANGES_DEG: ''
+    TARGET_POINT_COUNT: '450'
+    CONNECT_RETRY_MS: '1000'
+    SCAN_FREQUENCY_HZ: '10.0'
+- id: dump
+  path: /home/HwHiAiUser/.conda/envs/gosim/bin/python
+  args: /home/HwHiAiUser/dora-loop/lidar/scan_dump.py
+  inputs:
+    LaserScan:
+      source: ms200/LaserScan
+  env:
+    N: '30'
+    OUT: /home/HwHiAiUser/dora-loop/lidar/scan_now.jsonl

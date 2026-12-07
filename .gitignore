@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.venv*/
+.assets/
+third_party/
+MUJOCO_LOG.TXT
+*.log
+*.pid
+.DS_Store
+# large files come from the GitHub Release (ops/fetch_assets.sh)
+core/data/
+core/evidence/
+sim/simready_raw/
+viz/site/ep/
+results/
+# run outputs
+out/
+core/evalsuite/out/
+core/tools_critic/out/
+core/plans/*.bak*
+sim/twin_*.xml
+!sim/twin_valve.xml
+!sim/twin_faucet.xml
+!sim/twin_tabletop.xml
+hardware/dash/.secrets
+.robot_ssh_pass

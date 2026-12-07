@@ -1,0 +1,46 @@
+{
+ "asset": "primitives_block_wood_a01",
+ "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/primitives_block_wood_a01",
+ "license": "CC-BY-4.0",
+ "bodies": [
+  {
+   "name": "primitive_wood_block_a01_obj_00",
+   "pos": [
+    0.0,
+    0.0,
+    0.045708976686000824
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mass": 0.8402458429336548,
+   "com": [
+    -0.0008944139117375016,
+    -0.00037904042983427644,
+    -0.00020200569997541606
+   ],
+   "parts": [
+    {
+     "mesh": "primitive_wood_block_a01_mesh_00_0.obj",
+     "texture": "t_primitive_woodblock_a01_alb.png",
+     "rgb": null
+    }
+   ]
+  }
+ ],
+ "joints": []
+}

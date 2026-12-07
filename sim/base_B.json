@@ -1,0 +1,21 @@
+{
+ "nominal": {
+  "sx": 1.0,
+  "sy": 1.0,
+  "sw": 0.7904618874715635,
+  "kx": 0.0,
+  "ky": 0.0,
+  "sig": 0.22567046587062883,
+  "sig_w": 0.1538888276598212
+ },
+ "drag": {
+  "sx": 0.7885304659498207,
+  "sy": 1.0,
+  "sw": 0.7904618874715635,
+  "kx": 1.1572971742614728,
+  "ky": 2.5210311417695874,
+  "sig": 0.22567046587062883,
+  "sig_w": 0.1538888276598212
+ },
+ "note": "fit_base.py: true = (sx dx, sy dy, sw dyaw + kx dx + ky dy + e d), e ~ N(0, sig) rad/m per segment; turns x (1 + N(0, sig_w)). nominal = 2026-11-09 lidar ICP (patrol_B.log), drag = 2026-11-06 sill-face depth"
+}

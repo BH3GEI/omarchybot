@@ -1,0 +1,79 @@
+# dora-mcp-server config (hub-control). Loopback only: reach it through `ssh -J jump-host -L`.
+name: dora-bot
+version: 0.1.0
+title: Dora bot (SO-101 arm on kiwi base)
+listen_addr: 127.0.0.1:8808
+endpoint: mcp
+tool_timeout_s: 60
+allowed_origins: []
+instructions: >-
+  Controls ONE robot (see `state.bot`). Every motion is a bounded command (<= 3 s) checked by the on-robot
+  controller (joint limits, <= 400 ticks/step, 1 rad/s cap, floor/workspace keep-out, base <= 0.1 m/s, 0.3 rad/s);
+  a refusal comes back as status 'rejected' with the reason - adjust, do not retry blindly. Arm frame: x forward,
+  z up, metres, origin on the arm mount. Joints are raw servo ticks (1 tick = 0.088 deg); 6 = gripper.
+  The arm auto-retracts if left extended (8 s idle / 30 s total). A human e-stop (keyboard Esc/Space, touchscreen)
+  latches; while `estop.latched` is set every motion is refused and only a human can release it.
+mcp_tools:
+  - name: state
+    description: Robot state - raw joints, gripper TCP xyz/pitch/reach, wheel speeds, active command, fault, e-stop, watchdog events.
+    input_schema: {type: object, properties: {}}
+    annotations: {readOnlyHint: true}
+    output: call
+  - name: fk
+    description: Forward kinematics of the current arm pose (TCP xyz in m, pitch rad (+ = pointing down), reach, joint angles q in rad).
+    input_schema: {type: object, properties: {}}
+    annotations: {readOnlyHint: true}
+    output: call
+  - name: goto
+    description: Move the gripper TCP in a straight line to x,y,z (m, arm base frame), optional tool pitch (rad, + down). Split into pose segments of <= 350 ticks; each segment is IK-solved and safety-checked by the controller. Stops at the first segment that is not done.
+    input_schema:
+      type: object
+      properties:
+        x: {type: number}
+        y: {type: number}
+        z: {type: number}
+        pitch: {type: number, description: tool pitch in rad, + = pointing down}
+        seconds_per_segment: {type: number, description: 'default: speed cap (<= 3)'}
+      required: [x, y, z]
+    output: call
+  - name: joints
+    description: Move arm joints by raw servo ticks - `targets` absolute {"2":1500} and/or `delta` relative {"4":-120}. <= 400 ticks per joint per call, duration 0..3 s.
+    input_schema:
+      type: object
+      properties:
+        targets: {type: object, additionalProperties: {type: integer}}
+        delta: {type: object, additionalProperties: {type: integer}}
+        duration: {type: number, default: 2}
+    output: call
+  - name: base_velocity
+    description: Drive the base at body velocity vx, vy (m/s, |v| <= 0.1) and wz (rad/s, <= 0.3) for duration s (<= 3), then stop.
+    input_schema:
+      type: object
+      properties:
+        vx: {type: number, default: 0}
+        vy: {type: number, default: 0}
+        wz: {type: number, default: 0}
+        duration: {type: number, default: 1}
+    output: call
+  - name: gripper
+    description: Gripper - open (one 350-tick step), close (steps until the jaw stalls on an object), or set an absolute raw position.
+    input_schema:
+      type: object
+      properties:
+        action: {type: string, enum: [open, close, set]}
+        position: {type: integer}
+      required: [action]
+    output: call
+  - name: stop
+    description: Stop now - wheels to zero, arm holds its current position, queued tool calls are cancelled. Always allowed.
+    input_schema: {type: object, properties: {}}
+    annotations: {destructiveHint: false, idempotentHint: true}
+    output: call
+  - name: camera_snapshot
+    description: Latest head-camera frame - saved on the robot (path returned), with a cheap on-robot summary (brightness, blank, purple-duck pixel blob) and optionally the JPEG itself.
+    input_schema:
+      type: object
+      properties:
+        include_image: {type: boolean, default: true}
+    annotations: {readOnlyHint: true}
+    output: call

@@ -1,0 +1,7 @@
+# twin + framework (MuJoCo itself is pinned by ops/setup.sh)
+numpy
+scipy
+pillow
+opencv-python-headless
+trimesh
+usd-core

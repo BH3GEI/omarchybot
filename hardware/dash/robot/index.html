@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dora 机器人监控</title>
+<style>
+  :root { --bg:#111418; --panel:#1b2027; --line:#2a313b; --text:#e6e9ee; --dim:#8b95a3; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  .badge { display:inline-flex; align-items:center; gap:6px; color:var(--dim); font-size:13px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--dim); display:inline-block; }
+  .dot.ok { background:var(--ok); } .dot.warn { background:var(--warn); } .dot.bad { background:var(--bad); }
+  main { padding:12px 16px 24px; }
+  .row { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+  @media (max-width: 900px) { .row { grid-template-columns:1fr; } }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .tile .cap { display:flex; justify-content:space-between; padding:6px 10px; font-size:13px; }
+  .tile .cap .meta { color:var(--dim); font-variant-numeric:tabular-nums; }
+  .frame { position:relative; aspect-ratio:4/3; background:#000; display:flex; align-items:center; justify-content:center; }
+  .frame img { width:100%; height:100%; object-fit:contain; display:block; }
+  .frame .msg { position:absolute; color:var(--dim); font-size:13px; text-align:center; padding:8px; }
+  .states { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  @media (max-width: 900px) { .states { grid-template-columns:1fr; } }
+  .state { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-width:0; }
+  .state h2 { font-size:15px; margin:0 0 6px; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-variant-numeric:tabular-nums; margin-bottom:8px; }
+  .kv span:nth-child(odd) { color:var(--dim); }
+  pre { margin:0; max-height:360px; overflow:auto; background:#0c0f13; border-radius:6px; padding:8px; font:12px/1.4 ui-monospace, Menlo, monospace; color:#c9d1d9; white-space:pre-wrap; word-break:break-all; }
+  details summary { cursor:pointer; color:var(--dim); margin-bottom:6px; }
+  label.pause { margin-left:auto; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dora 机器人实时监控</h1>
+  <span class="badge"><span class="dot" id="tun-A"></span>A <span id="tunt-A">—</span></span>
+  <span class="badge"><span class="dot" id="tun-B"></span>B <span id="tunt-B">—</span></span>
+  <button id="logout" style="background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:2px 8px;cursor:pointer">换口令</button>
+  <label class="pause"><input type="checkbox" id="pause"> 暂停画面</label>
+</header>
+<main>
+  <div id="grid"></div>
+  <div class="states" id="states"></div>
+</main>
+<script>
+const BOTS = ['A', 'B'];
+const VIEWS = [['head', '头部相机'], ['wrist', '腕部 RGB'], ['depth', '腕部深度（0–3 米）']];
+const PERIOD_MS = 300;               // via frp straight from the robots
+const BASE = { A: `http://${location.hostname}:40197`, B: `http://${location.hostname}:40165` };
+let KEY = new URLSearchParams(location.search).get('k') || '';
+try { if (KEY) localStorage.setItem('dora-key', KEY); else KEY = localStorage.getItem('dora-key') || ''; } catch (_) {}
+function askKey() { KEY = prompt('访问口令') || ''; try { localStorage.setItem('dora-key', KEY); } catch (_) {} }
+if (!KEY) askKey();
+const api = (bot, p) => fetch(`${BASE[bot]}/${p}?k=${encodeURIComponent(KEY)}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+const STATUS_ZH = { up: '已连接', connecting: '连接中', down: '已断开', starting: '启动中' };
+let enabled = { A: true, B: true };
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function build() {
+  const grid = $('grid'), states = $('states');
+  for (const bot of BOTS) {
+    const row = document.createElement('div'); row.className = 'row';
+    for (const [v, name] of VIEWS) {
+      row.insertAdjacentHTML('beforeend',
+        `<div class="tile"><div class="cap"><span>${bot} · ${name}</span><span class="meta" id="m-${bot}-${v}">—</span></div>
+         <div class="frame"><img id="i-${bot}-${v}" alt=""><div class="msg" id="x-${bot}-${v}">等待画面…</div></div></div>`);
+    }
+    grid.appendChild(row);
+    states.insertAdjacentHTML('beforeend',
+      `<div class="state"><h2>机器人 ${bot} 状态</h2><div class="kv" id="kv-${bot}"><span>状态</span><span>等待数据…</span></div>
+       <details open><summary>原始 state.json（每 2 秒刷新）</summary><pre id="s-${bot}">—</pre></details></div>`);
+  }
+}
+
+async function frameLoop(bot, v) {
+  const img = $(`i-${bot}-${v}`), msg = $(`x-${bot}-${v}`), meta = $(`m-${bot}-${v}`);
+  let url = null, times = [];
+  for (;;) {
+    if (!enabled[bot]) { msg.textContent = '该机器人未启用（--bots）'; msg.style.display = ''; await sleep(2000); continue; }
+    if (document.hidden || $('pause').checked) { await sleep(500); continue; }
+    const t0 = performance.now();
+    try {
+      const r = await api(bot, `${v}.jpg`);
+      if (r.status === 403) throw new Error('口令错误，点右上角“换口令”');
+      if (!r.ok) {
+        let e = ''; try { e = (await r.json()).error || ''; } catch (_) {}
+        throw new Error(e || `HTTP ${r.status}`);
+      }
+      const blob = await r.blob();
+      const nu = URL.createObjectURL(blob);
+      img.src = nu; if (url) URL.revokeObjectURL(url); url = nu;
+      msg.style.display = 'none';
+      const now = performance.now(); times.push(now); times = times.filter((t) => now - t < 3000);
+      const fps = times.length > 1 ? ((times.length - 1) * 1000 / (times[times.length - 1] - times[0])).toFixed(1) : '—';
+      meta.textContent = `${fps} 帧/秒 · ${(blob.size / 1024).toFixed(0)} KB`;
+    } catch (e) {
+      msg.textContent = `离线：${e.message}`; msg.style.display = ''; meta.textContent = '—'; times = [];
+      await sleep(2000); continue;
+    }
+    await sleep(Math.max(0, PERIOD_MS - (performance.now() - t0)));
+  }
+}
+
+const f1 = (x) => (x === null || x === undefined) ? '—' : (typeof x === 'number' ? x.toFixed(1) : x);
+function summary(bot, s) {
+  const kv = $(`kv-${bot}`);
+  const rows = [];
+  if (s.error) { rows.push(['状态', `离线：${s.error}`]); }
+  else {
+    const c = s.cpu_pct || {};
+    rows.push(['主机', s.host]);
+    rows.push(['CPU 总占用', `${f1(c.cpu)} %（推流进程 ${f1(c.streamer_pct_of_one_core)} % 单核）`]);
+    rows.push(['负载', (s.loadavg || []).map((x) => x.toFixed(1)).join(' / ')]);
+    const tc = s.temps_c || {};
+    rows.push(['温度', Object.entries(tc).map(([k, v]) => `${k === 'npu_soc_c' ? 'SoC' : k} ${v} °C`).join('，') || '—']);
+    const h = s.head || {}, w = s.wrist || {};
+    rows.push(['头部相机', h.error ? `错误：${h.error}` : `${h.dev || '—'} 采集 ${f1(h.capture_fps)} 帧/秒，最新帧 ${f1(h.last_frame_age_s)} 秒前`]);
+    rows.push(['腕部相机', w.error ? `错误：${w.error}` : `采集 ${f1(w.capture_fps)} 帧/秒，最新帧 ${f1(w.last_frame_age_s)} 秒前`]);
+    const st = s.streams || {};
+    rows.push(['推流帧率', ['head', 'wrist', 'depth'].map((k) => `${k} ${f1((st[k] || {}).out_fps)}`).join('，')]);
+    rows.push(['舵机状态', s.newbot ? `有（${f1(s.newbot_age_s)} 秒前更新）` : '无 /tmp/newbot_state.json']);
+  }
+  kv.innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${String(v).replace(/</g, '&lt;')}</span>`).join('');
+}
+
+async function stateLoop() {
+  for (;;) {
+    if (!document.hidden && !$('pause').checked) await Promise.all(BOTS.map(async (bot) => {
+      let s;
+      try { const r = await api(bot, 'state.json'); s = await r.json(); if (!r.ok && !s.error) s = { error: `HTTP ${r.status}` }; }
+      catch (e) { s = { error: e.message }; }
+      $(`tun-${bot}`).className = 'dot ' + (s.error ? 'bad' : 'ok');
+      $(`tunt-${bot}`).textContent = s.error ? '离线' : '在线';
+      summary(bot, s);
+      $(`s-${bot}`).textContent = JSON.stringify(s, null, 2);
+    }));
+    await sleep(2000);
+  }
+}
+$('logout').onclick = () => { askKey(); };
+
+build();
+stateLoop();
+for (const bot of BOTS) for (const [v] of VIEWS) frameLoop(bot, v);
+</script>
+</body>
+</html>

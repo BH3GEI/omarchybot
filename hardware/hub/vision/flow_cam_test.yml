@@ -1,0 +1,25 @@
+# Stage test (no Rust nodes): Orbbec stream + dora-yolo, measured by probe. Run on B with the hub-vision dora 1.0.1.
+nodes:
+  - id: orbbec
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/python
+    args: orbbec_rgbd.py
+    inputs:
+      tick:
+        source: dora/timer/millis/33
+        queue_size: 1
+    outputs: [image, depth, image_jpeg]
+    env: {COLOR_SIZE: 848x480, FPS: "30", GAIN: "4"}
+  - id: yolo
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/dora-yolo
+    args: --name yolo
+    inputs:
+      image: {source: orbbec/image, queue_size: 1}
+    outputs: [bbox]
+    env: {MODEL: /home/HwHiAiUser/hub-vision/weights/yolov8n_320.onnx, OMP_NUM_THREADS: "2"}
+  - id: probe
+    path: /home/HwHiAiUser/.venvs/hub-vision/bin/python
+    args: probe.py
+    inputs:
+      image: {source: orbbec/image, queue_size: 1}
+      depth: {source: orbbec/depth, queue_size: 1}
+      bbox: yolo/bbox

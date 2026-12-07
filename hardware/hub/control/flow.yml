@@ -1,0 +1,64 @@
+# hub-control, REAL HARDWARE (opens the arm+base serial ports and /dev/video0). Only one flow may own a bot:
+#   stop the legacy dora-control flow first, then  ./ctl.sh start real <A|B>
+nodes:
+  - id: mcp
+    path: mcp-server/target/release/dora-mcp-server
+    inputs:
+      reply: tools/reply
+    outputs: [call, response]
+    env: {CONFIG: mcp.yml}
+  - id: tools
+    path: /home/HwHiAiUser/.venvs/hub-control/bin/python
+    args: tools.py
+    inputs:
+      tick: {source: dora/timer/millis/50, queue_size: 1}
+      call: mcp/call
+      state: {source: controller/state, queue_size: 2}
+      image: {source: camera/image, queue_size: 1}
+    outputs: [command, alive, reply]
+    env: {SNAP_DIR: /home/HwHiAiUser/hub-control/snapshots}
+  - id: controller
+    path: /home/HwHiAiUser/.venvs/hub-control/bin/python
+    args: controller.py
+    inputs:
+      tick: {source: dora/timer/millis/20, queue_size: 1}
+      command_tools: tools/command
+      alive_tools: {source: tools/alive, queue_size: 1}
+      command_gateway: gateway/command
+      command_script: script/command
+      alive_script: {source: script/alive, queue_size: 1}
+      estop: estop/estop
+    outputs: [state]
+    env: {HW: real, EVENTS: /home/HwHiAiUser/hub-control/events.jsonl, WATCHDOG_S: '0.6', DEMO_DIR: /home/HwHiAiUser/codex-dora-control-20261028/demos}
+  - id: estop
+    path: /home/HwHiAiUser/.venvs/hub-control/bin/python
+    args: estop.py
+    inputs:
+      tick: {source: dora/timer/millis/50, queue_size: 1}
+      cli: estop-cli/cmd
+    outputs: [estop]
+    env: {ESTOP_DEVICES: auto}
+  - id: camera
+    path: /home/HwHiAiUser/.venvs/hub-control/bin/python
+    args: camera.py
+    inputs:
+      tick: {source: dora/timer/millis/100, queue_size: 1}
+    outputs: [image]
+  # legacy loopback HTTP API (127.0.0.1:8877) so ./b, pump.py, dance.py keep working during migration
+  - id: gateway
+    path: /home/HwHiAiUser/.venvs/hub-control/bin/python
+    args: gateway.py
+    inputs:
+      tick: {source: dora/timer/millis/50, queue_size: 1}
+      state: controller/state
+      image: camera/image
+    outputs: [command]
+  # dynamic nodes: started by hand, attach to the running dataflow (hub_client.py / estop_cli.py)
+  - id: script
+    path: dynamic
+    inputs:
+      state: {source: controller/state, queue_size: 2}
+    outputs: [command, alive]
+  - id: estop-cli
+    path: dynamic
+    outputs: [cmd]

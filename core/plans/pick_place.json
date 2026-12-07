@@ -1,0 +1,53 @@
+{
+ "pick up the purple block and put it on the green square.": {
+  "plan": {
+   "target": "4",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "grasp",
+     "approach": "auto"
+    },
+    {
+     "op": "lift",
+     "dz": 0.06
+    },
+    {
+     "op": "move",
+     "dx": 0.04,
+     "dy": 0.16,
+     "dz": -0.04
+    },
+    {
+     "op": "release"
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "placed",
+    "min_cm": 10
+   },
+   "why": "Grasp the purple slab, lift it clear of the floor, carry it 16 cm left (4 cm forward) over the green square, lower it to just above the square and release."
+  },
+  "desc": {
+   "color": "purple",
+   "kind": "object",
+   "ext_cm": [
+    8.1,
+    5.3,
+    1.9
+   ],
+   "top_cm": 8.5
+  },
+  "variant": {
+   "approach": "top",
+   "offset": 0.0,
+   "base_dx": 0.0
+  },
+  "t": 1794748762.5426471
+ }
+}

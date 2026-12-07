@@ -1,0 +1,15 @@
+# second frpc, user-level: exposes ONLY the keyed streamer port 8891. The system frpc (ssh) is untouched.
+serverAddr = "frp.example.com"
+serverPort = 7777
+auth.token = "__FRP_TOKEN__"
+loginFailExit = false
+log.to = "/home/HwHiAiUser/dora-stream/frpc.log"
+log.level = "warn"
+log.maxDays = 2
+
+[[proxies]]
+name = "__NAME__"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 8891
+remotePort = __PORT__

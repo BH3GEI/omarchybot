@@ -1,0 +1,29 @@
+# Nodes to append under `nodes:` of dora-control/flow.yml (no other change needed; inputs are passive taps).
+# Deployed copy of hub/data lives in ~/dora-control-hub-data on the bot (./deploy.sh A).
+  - id: recorder
+    path: /home/HwHiAiUser/dora-control-hub-data/py
+    args: /home/HwHiAiUser/dora-control-hub-data/recorder.py
+    inputs:
+      tick: dora/timer/millis/1000        # segment heartbeat for video
+      state: controller/state             # every state message -> state.parquet (+ idle marks, auto labels)
+      command: gateway/command            # every command -> command.parquet
+    outputs: [segment]
+    env:
+      DATA_ROOT: /home/HwHiAiUser/dora-data
+      ROBOT: A                            # B on robot B
+      TASK: autonomous
+      SEGMENT_S: "600"                    # Parquet footer every 10 min bounds crash loss
+      IDLE_AFTER_S: "2"
+  - id: video
+    path: /home/HwHiAiUser/dora-control-hub-data/py
+    args: /home/HwHiAiUser/dora-control-hub-data/video.py
+    inputs:
+      segment: recorder/segment
+      image:
+        source: camera/image              # JPEG -> H.264 fMP4 + frames.csv
+        queue_size: 30
+    env:
+      FPS: "30"
+      CRF: "28"
+      PRESET: veryfast
+      THREADS: "2"

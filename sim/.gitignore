@@ -1,0 +1,8 @@
+.venv/
+simready_raw/
+out/
+__pycache__/
+twin_*.xml
+!twin_valve.xml
+!twin_faucet.xml
+!twin_tabletop.xml

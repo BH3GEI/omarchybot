@@ -1,0 +1,44 @@
+{
+ "push the teal cup into the green zone.": {
+  "plan": {
+   "target": "2",
+   "object": {
+    "motion": "free"
+   },
+   "steps": [
+    {
+     "op": "push",
+     "dir": [
+      1,
+      0
+     ],
+     "dist": 0.06
+    },
+    {
+     "op": "retreat"
+    }
+   ],
+   "success": {
+    "kind": "moved",
+    "min_cm": 3
+   },
+   "why": "push the cup 8 cm ahead over the green zone"
+  },
+  "desc": {
+   "color": "cyan",
+   "kind": "object",
+   "ext_cm": [
+    6.6,
+    5.9,
+    3.1
+   ],
+   "top_cm": 14.6
+  },
+  "variant": {
+   "approach": "steep",
+   "offset": 0.0,
+   "base_dx": 0.02
+  },
+  "t": 1795174926.523965
+ }
+}

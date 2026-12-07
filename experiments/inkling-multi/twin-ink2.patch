@@ -1,0 +1,120 @@
+diff --git a/core/evalsuite/worker.py b/core/evalsuite/worker.py
+index 7a1cee1..6ae25be 100644
+--- a/core/evalsuite/worker.py
++++ b/core/evalsuite/worker.py
+@@ -88,6 +88,7 @@ def run_harness(job):
+              llm_calls=rec['llm_calls'],llm_ok=STATS['calls']-llm0,llm_s=rec['llm_s'],wm_rollouts=rec['wm_rollouts'],wm_s=rec['wm_s'],sim_s=rec['sim_s'],wall_s=rec['wall_s'],limit=env.hit,
+              cmds=env.cmds,errs=[(a.get('err') or {}).get('what') for a in rec['attempts']],evidence=[a.get('evidence') for a in rec['attempts']][-1:] )
+     if STATS['calls']>llm0:row.update(llm_in=STATS['in']-tin0,llm_out=STATS['out']-tout0,llm_model=__import__('llm').MODEL,llm_cache=sum(c[2] for c in STATS.get('log',[])[-(STATS['calls']-llm0):]),llm_call_s=[c[0] for c in STATS.get('log',[])][-(STATS['calls']-llm0):])
++    if STATS['calls']>llm0 and STATS.get('qlog'):q=STATS['qlog'][-(STATS['calls']-llm0):];row.update(llm_t0=[a for a,_ in q],llm_queue_s=[b for _,b in q])
+     if path=='react':row.update({k:rec.get(k) for k in ('moves','move_fail','end','turns','done_note','llm_error')})
+     if path.startswith('codepol'):row.update({k:rec.get(k) for k in ('end','cells','note','verified','debrief','llm_error')})
+     for k in ('rt','stall_s','eq_s','move_frac','pipe','marks'):   # twin-pipe: equivalent real-robot time (harness/rtime.py), DORA_PIPE trace
+diff --git a/core/harness/llm.py b/core/harness/llm.py
+index 478e8c2..fc253a5 100644
+--- a/core/harness/llm.py
++++ b/core/harness/llm.py
+@@ -1,6 +1,6 @@
+ """Slow-layer model client: Anthropic Messages API, key taken at run time from the pi agent config
+ (pi's default provider "relay": ~/.pi/agent/relay.json; fallback provider "mine" in models.json). The key is never copied into this repo or logs.
+-Override: DORA_LLM_BASE / DORA_LLM_KEY / DORA_LLM_MODEL.
++Override: DORA_LLM_BASE / DORA_LLM_KEY / DORA_LLM_MODEL (e.g. inkling/inkling-2-mini on the relay: text only, see TEXT_ONLY).
+ Relay down (SSL/connection error, 5xx)? Direct Kimi: export DORA_LLM_PROVIDER=mine DORA_LLM_MODEL=kimi-for-coding-highspeed.
+ With the default provider the client also falls back to that by itself after the relay fails (key still read from pi's config at run time)."""
+ import json,os,time,base64,io,urllib.request,urllib.error
+@@ -37,6 +37,22 @@ def image_block(rgb):
+         from PIL import Image
+         b=io.BytesIO();Image.fromarray(rgb).save(b,'JPEG',quality=85);rgb=b.getvalue()
+     return {'type':'image','source':{'type':'base64','media_type':'image/jpeg','data':base64.b64encode(rgb).decode()}}
++# Text-only models (relay "inkling/inkling-2-mini" answers HTTP 400 "not a multimodal model" to any image block):
++# image blocks are replaced by a short note and the agent plans from the segment table alone.
++# DORA_LLM_TEXT=1 forces this for any model, 0 disables it; default: on for model names in TEXT_ONLY.
++TEXT_ONLY=('inkling/',)
++NO_IMAGE='[image omitted: this model reads text only; use the segment table]'
++def text_only(model=None):
++    v=os.environ.get('DORA_LLM_TEXT','')
++    return v=='1' if v in('0','1') else (model or MODEL).startswith(TEXT_ONLY)
++def _strip(content):
++    if not isinstance(content,list):return content
++    out=[]
++    for b in content:
++        if isinstance(b,dict) and b.get('type')=='image':b={'type':'text','text':NO_IMAGE}
++        elif isinstance(b,dict) and b.get('type')=='tool_result' and isinstance(b.get('content'),list):b=dict(b,content=_strip(b['content']))
++        out.append(b)
++    return out
+ def chat(content,system=None,max_tokens=4000,model=None,retries=3,thinking=None):
+     """content: str or list of blocks. Returns the text answer."""
+     tape=os.environ.get('DORA_LLM_TAPE')
+@@ -47,10 +63,12 @@ def chat(content,system=None,max_tokens=4000,model=None,retries=3,thinking=None)
+         out=_chat(content,system,max_tokens,model,retries,thinking);T[key]=out;json.dump(T,open(tape,'w'),indent=1);return out
+     return _chat(content,system,max_tokens,model,retries,thinking)
+ def _chat(content,system=None,max_tokens=4000,model=None,retries=3,thinking=None):
++    if text_only(model):content=_strip(content)
+     msg={'model':model or MODEL,'max_tokens':max_tokens,'messages':[{'role':'user','content':content}]}
+     if system:msg['system']=system
+     if thinking:msg['thinking']={'type':'enabled','budget_tokens':thinking}
+     r=_request(msg,retries,model)
++    _dump(msg,r)
+     return ''.join(b.get('text','') for b in r['content'] if b['type']=='text')
+ def _request(msg,retries=3,model=None):
+     """POST one Messages request (with retries / relay fallback), update STATS, return the response dict"""
+@@ -70,10 +88,18 @@ def _request(msg,retries=3,model=None):
+     STATS['calls']+=1;STATS['s']+=time.time()-t0;u=r.get('usage',{})
+     STATS['in']+=(u.get('input_tokens') or 0)+(u.get('cache_read_input_tokens') or 0)+(u.get('cache_creation_input_tokens') or 0);STATS['out']+=u.get('output_tokens') or 0
+     STATS.setdefault('log',[]).append((round(time.time()-t0,2),u.get('input_tokens') or 0,u.get('cache_read_input_tokens') or 0,u.get('output_tokens') or 0))
++    STATS.setdefault('qlog',[]).append((round(t0,1),round((u.get('timings') or {}).get('queue_s') or 0,2)))   # start epoch, server queue s (Inkling reports usage.timings)
+     return r
+-def messages(msgs,system=None,tools=None,max_tokens=2000,model=None,retries=3):
++# DORA_LLM_DUMP=dir: also write each chat() request + reply to dir/<scope>-<n>.json (offline replay / load tests). Off by default.
++def _dump(msg,r):
++    d=os.environ.get('DORA_LLM_DUMP')
++    if not d:return
++    os.makedirs(d,exist_ok=True);n=STATS['calls']
++    json.dump({'request':msg,'reply':r},open(os.path.join(d,f"{TAPE_SCOPE or 'call'}-{os.getpid()}-{n}.json"),'w'))
++def messages(system=None,tools=None,max_tokens=2000,model=None,retries=3):
+     """multi-turn call with tools (harness/react.py): msgs = Anthropic messages list; returns the response dict
+     (content blocks: text / tool_use, stop_reason, usage)"""
++    if text_only(model):msgs=[dict(m,content=_strip(m['content'])) for m in msgs]
+     msg={'model':model or MODEL,'max_tokens':max_tokens,'messages':msgs}
+     if system:msg['system']=system
+     if tools:msg['tools']=tools
+@@ -82,6 +108,8 @@ def messages(msgs,system=None,tools=None,max_tokens=2000,model=None,retries=3):
+ # refused LAN routes -- "No route to host" to the LAN proxy -- by local-network privacy; curl is not). The key goes to
+ # curl on stdin (config), never on the command line; the body through a temp file.
+ CURL=os.environ.get('DORA_LLM_CURL','')
++# DORA_LLM_CONNECT_TO=host:443:127.0.0.1:PORT (curl mode only): reach the LAN relay through an ssh -R tunnel, TLS/SNI unchanged
++CONNECT_TO=os.environ.get('DORA_LLM_CONNECT_TO','')
+ def _post(msg):
+     import subprocess,tempfile
+     with tempfile.NamedTemporaryFile('w',suffix='.json',delete=False) as f:json.dump(msg,f);fn=f.name
+@@ -89,7 +117,7 @@ def _post(msg):
+         cfg=f'header = "x-api-key: {KEY}"\nheader = "authorization: Bearer {KEY}"\n'
+         px=os.environ.get('https_proxy') or os.environ.get('HTTPS_PROXY')
+         cmd=['curl','-sS','-m',str(int(TIMEOUT)),'-A','curl/8','-H','content-type: application/json','-H','anthropic-version: 2023-06-01','-K','-',
+-             '--data-binary','@'+fn,'-w','\n%{http_code}',BASE+'/v1/messages']+(['-x',px] if px else [])
++             '--data-binary','@'+fn,'-w','\n%{http_code}',BASE+'/v1/messages']+(['-x',px] if px else [])+(['--connect-to',CONNECT_TO] if CONNECT_TO else [])
+         p=subprocess.run(cmd,input=cfg,capture_output=True,text=True,timeout=TIMEOUT+20)
+     finally:os.unlink(fn)
+     if p.returncode:raise urllib.error.URLError(f'curl exit {p.returncode}: {p.stderr[:200]}')
+diff --git a/core/suite.py b/core/suite.py
+index 860c661..0a8afea 100755
+--- a/core/suite.py
++++ b/core/suite.py
+@@ -49,6 +49,8 @@ def valid_paths(task,paths):
+     return [p for p in paths if p!='native']
+ def seeds_for(split,n):
+     base=T.HELDOUT if split=='heldout' else T.TRAIN;return list(base)[:n]
++# DORA_LLM_PAR: max LLM-path episodes at once (default 2, protects the shared Kimi quota; the relay Inkling is unmetered)
++LLM_PAR=int(os.environ.get('DORA_LLM_PAR') or 2)
+ def weight(task,path):
+     k=T.TASKS[task]['kind']
+     if k=='newbot':return 2
+@@ -124,7 +126,7 @@ def run(a):
+                 print(f"[{nrows}/{len(jobs)}] {row['task']:12s} {row['path']:6s} {row['split']} seed {row['seed']:<5d} {'OK  ' if row['ok'] else 'FAIL'} {row.get('failure') or '':18s} llm {row['llm_ok']} wall {row['wall_s']}s",flush=True)
+             for j in list(queue):
+                 w=min(weight(j['task'],j['path']),a.jobs);isllm=P.PATHS.get(j['path'],{}).get('llm',0)>0 and T.TASKS[j['task']]['kind']!='newbot'
+-                if w<=free and not (isllm and llm_run>=2):
++                if w<=free and not (isllm and llm_run>=LLM_PAR):
+                     queue.remove(j);r=start(j);running.append(r);free-=w;llm_run+=r['llm']
+                 if free<=0:break
+             time.sleep(1.0)

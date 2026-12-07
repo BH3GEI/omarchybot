@@ -1,0 +1,100 @@
+diff -ru a/bot.py b/bot.py
+--- a/bot.py	2026-10-28 14:42:42
++++ b/bot.py	2026-10-28 14:42:42
+@@ -8,7 +8,8 @@
+   bot.py fk AB                  gripper TCP xyz (m, arm base frame: x fwd, z up from arm mount), pitch, reach
+   bot.py goto B x y z [p=.6] [t=1.5]  TCP to xyz (m, arm base frame), optional tool pitch (rad, +down);
+                                 split into pose commands of <=350 ticks; t = seconds per segment (default: speed cap)
+-  bot.py up AB [seconds]        (re)start flow
++  bot.py up AB                  start the hub-control flow (dora start --detach, name hubctl-real)
++  bot.py down AB                stop it (dora stop hubctl-real)      bot.py ls AB   dora list
+   bot.py p 300,400 380,440      depth xyz at pixels of last B depth snapshot
+   bot.py z AB [n]               squeeze n times around current grip (tighten 120, release)
+   bot.py grab B [off=.06]       one shot: aim wrist at duck, drive in, close, squeeze 3x
+@@ -27,7 +28,7 @@
+ from pathlib import Path
+ import numpy as np
+ from PIL import Image
+-from client import api,command,camera,start
++from client import api,command,camera,start,stop,status
+ import depth
+ 
+ def short(s):return {k:v['pos'] for k,v in s['hardware']['joints'].items()}
+@@ -234,5 +235,7 @@
+     elif op=='cmp':print(cmp(demo_file(a[1]),a[2],float(kv(a).get('speed',1)),[float(kv(a).get(k,0)) for k in 'xyz']))
+     elif op=='fromlog':print(fromlog(a[1],a[2],float(a[3]),float(a[4]),json.loads(kv(a).get('meta','{}'))))
+     elif op=='stop':print(submit(a[1],'stop')[0])
+-    elif op=='up':each(a[1],lambda b:f"{b} pid {start(b,int(a[2]) if len(a)>2 else 1800).strip()}")
++    elif op=='up':each(a[1],lambda b:f"{b} {start(b).strip()}")
++    elif op=='down':each(a[1],lambda b:f"{b} {stop(b).strip()}")
++    elif op=='ls':each(a[1],lambda b:f"{b}\n{status(b).strip()}")
+     if then and op!='d':print(duck())
+diff -ru a/client.py b/client.py
+--- a/client.py	2026-10-28 14:42:42
++++ b/client.py	2026-10-28 14:42:42
+@@ -10,11 +10,17 @@
+     r=remote(bot,PYTHON+' -c '+shlex.quote(code),timeout=15)
+     if r.returncode:raise RuntimeError(bot+': '+r.stderr.decode()[-1500:])
+     return json.loads(r.stdout)
+-def start(bot,seconds=180):
+-    arm,base=PORTS[bot]
+-    import shlex
+-    code="import subprocess,os;os.chdir(os.path.expanduser('~/"+DEST+"'));env=os.environ.copy();env.update(ARM_PORT='/dev/serial/by-id/usb-1a86_USB_Single_Serial_"+arm+"-if00',BASE_PORT='/dev/serial/by-id/usb-1a86_USB_Single_Serial_"+base+"-if00');p=subprocess.Popen(['/home/HwHiAiUser/.conda/envs/adora/bin/dora','run','--stop-after','"+str(seconds)+"s','flow.yml'],stdin=subprocess.DEVNULL,stdout=open('run.log','a'),stderr=subprocess.STDOUT,env=env,start_new_session=True);print(p.pid)"
+-    r=remote(bot,PYTHON+' -c '+shlex.quote(code));return r.stdout.decode()
++HUB='~/hub-control/ctl.sh'
++def start(bot,seconds=None):
++    """hub-control: private dora 1.0.1 coordinator+daemon (ctl.sh up, idempotent), then the real-hardware flow
++    detached under a fixed name (dora start --detach). No --stop-after: the flow lives until stop()."""
++    r=remote(bot,f'{HUB} up >/dev/null && {HUB} start real {bot}',timeout=60)
++    if r.returncode:raise RuntimeError(bot+': '+r.stderr.decode()[-800:]+r.stdout.decode()[-800:])
++    return r.stdout.decode()
++def stop(bot):
++    """graceful: STOP event -> controller.stop() (wheels 0, arm hold) -> ports closed; SIGTERM after 5 s."""
++    return remote(bot,f'{HUB} stop real',timeout=30).stdout.decode()
++def status(bot):return remote(bot,f'{HUB} list').stdout.decode()
+ 
+ def command(bot,kind,**kw):
+     payload={'id':uuid.uuid4().hex,'kind':kind,**kw}
+diff -ru a/dance.py b/dance.py
+--- a/dance.py	2026-10-28 14:42:42
++++ b/dance.py	2026-10-28 14:42:42
+@@ -1,15 +1,13 @@
+ """Runs ON the robot: grip, lift clear, back off, dance. Every step goes through the loopback gateway."""
+-import json,time,uuid,urllib.request
+-U='http://127.0.0.1:8877/'
+-def api(c=None):return json.load(urllib.request.urlopen(urllib.request.Request(U,data=json.dumps(c).encode() if c else None,headers={'Content-Type':'application/json'}),timeout=2))
+-def pos():return {k:v['pos'] for k,v in api()['hardware']['joints'].items()}
++import os,sys
++sys.path.insert(0,os.path.expanduser('~/hub-control'))
++from hub_client import Robot,Rejected
++R=Robot()   # dora dynamic node `script`: commands -> controller/command_script, heartbeat-watched (no HTTP)
++def pos():return R.joints()
+ def go(c,label):
+-    c=dict(c,id=uuid.uuid4().hex);api(c)
+-    while True:
+-        s=api();r=s['results'].get(c['id']);l=s.get('last_command') or {}
+-        if l.get('id')==c['id'] and l.get('status')=='rejected':raise SystemExit(label+' REJECTED '+l['error'])
+-        if r and r['status']!='running':print(label,r['status'],{k:v['pos'] for k,v in s['hardware']['joints'].items()},flush=True);return
+-        time.sleep(.02)
++    try:r=R.go(c)
++    except Rejected as e:raise SystemExit(label+' REJECTED '+str(e))
++    print(label,r['status'],R.joints(),flush=True)
+ def J(d,t,label,**rel):
+     p=pos();go({'kind':'joints','targets':{k:p[k]+v for k,v in rel.items()},'duration':t},label)
+ def V(v,t,label):go({'kind':'velocity','velocity':v,'duration':t},label)
+diff -ru a/deploy.py b/deploy.py
+--- a/deploy.py	2026-10-28 14:42:42
++++ b/deploy.py	2026-10-28 14:42:42
+@@ -13,6 +13,11 @@
+     if r.returncode:raise RuntimeError(r.stderr.decode())
+     r=remote(bot,f'cd ~/{DEST} && /home/HwHiAiUser/.conda/envs/adora/bin/dora validate flow.yml')
+     print(bot,r.returncode,r.stdout.decode(),r.stderr.decode())
++def deploy_hub(bot):
++    """hub-control files -> ~/hub-control (+ builds the MCP server on the bot: heavy, only on an idle bot)"""
++    import importlib.util
++    spec=importlib.util.spec_from_file_location('hubdeploy',ROOT/'hub/control/deploy.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
++    m.deploy(bot,build=True)
+ if __name__=='__main__':
+     import sys   # python3 deploy.py [A|B|AB]  (default AB) - deploy only to a bot that is free
+-    list(concurrent.futures.ThreadPoolExecutor().map(deploy,list(sys.argv[1] if len(sys.argv)>1 else 'AB')))
++    list(concurrent.futures.ThreadPoolExecutor().map(deploy_hub if '--hub' in sys.argv else deploy,list(sys.argv[1] if len(sys.argv)>1 else 'AB')))
