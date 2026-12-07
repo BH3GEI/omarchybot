@@ -1,0 +1,570 @@
+{
+ "args": {
+  "train": "tools_critic/out/v2_train",
+  "heldout": "tools_critic/out/v2_heldout",
+  "task": "valve_turn",
+  "rounds": 7,
+  "per": 20,
+  "val": 50,
+  "model": "mlp5",
+  "splits": "0,1,2",
+  "modes": "tries,rehearse",
+  "accept": "retry",
+  "prod": "/Users/yao/dora/wt/critic2/tools_critic/models/valve_v2_mlp5.json",
+  "out": "tools_critic/out/rsi/r1.json"
+ },
+ "baselines": {
+  "screen": {
+   "first": 0.359,
+   "retry": 0.641,
+   "tries": 2.115
+  },
+  "prod": {
+   "first": 0.423,
+   "retry": 0.731,
+   "tries": 1.923
+  }
+ },
+ "runs": {
+  "tries/0": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.74,
+    "val_new": 0.74,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 46,
+    "val_cur": 0.74,
+    "val_new": 0.76,
+    "accepted": true,
+    "held_first": 0.299,
+    "held_retry": 0.628,
+    "held_tries": 2.17
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 89,
+    "val_cur": 0.76,
+    "val_new": 0.74,
+    "accepted": false,
+    "held_first": 0.299,
+    "held_retry": 0.628,
+    "held_tries": 2.17
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 124,
+    "val_cur": 0.76,
+    "val_new": 0.78,
+    "accepted": true,
+    "held_first": 0.491,
+    "held_retry": 0.769,
+    "held_tries": 1.83
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 160,
+    "val_cur": 0.78,
+    "val_new": 0.78,
+    "accepted": true,
+    "held_first": 0.5,
+    "held_retry": 0.782,
+    "held_tries": 1.83
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 209,
+    "val_cur": 0.78,
+    "val_new": 0.8,
+    "accepted": true,
+    "held_first": 0.423,
+    "held_retry": 0.731,
+    "held_tries": 1.96
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 247,
+    "val_cur": 0.8,
+    "val_new": 0.76,
+    "accepted": false,
+    "held_first": 0.423,
+    "held_retry": 0.731,
+    "held_tries": 1.96
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 284,
+    "val_cur": 0.8,
+    "val_new": 0.78,
+    "accepted": false,
+    "held_first": 0.423,
+    "held_retry": 0.731,
+    "held_tries": 1.96
+   }
+  ],
+  "tries/1": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.74,
+    "val_new": 0.74,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 44,
+    "val_cur": 0.74,
+    "val_new": 0.8,
+    "accepted": true,
+    "held_first": 0.261,
+    "held_retry": 0.577,
+    "held_tries": 2.32
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 89,
+    "val_cur": 0.8,
+    "val_new": 0.8,
+    "accepted": true,
+    "held_first": 0.415,
+    "held_retry": 0.718,
+    "held_tries": 1.96
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 127,
+    "val_cur": 0.8,
+    "val_new": 0.78,
+    "accepted": false,
+    "held_first": 0.415,
+    "held_retry": 0.718,
+    "held_tries": 1.96
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 162,
+    "val_cur": 0.8,
+    "val_new": 0.82,
+    "accepted": true,
+    "held_first": 0.427,
+    "held_retry": 0.667,
+    "held_tries": 1.96
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 201,
+    "val_cur": 0.82,
+    "val_new": 0.76,
+    "accepted": false,
+    "held_first": 0.427,
+    "held_retry": 0.667,
+    "held_tries": 1.96
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 244,
+    "val_cur": 0.82,
+    "val_new": 0.86,
+    "accepted": true,
+    "held_first": 0.449,
+    "held_retry": 0.705,
+    "held_tries": 1.91
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 284,
+    "val_cur": 0.86,
+    "val_new": 0.82,
+    "accepted": false,
+    "held_first": 0.449,
+    "held_retry": 0.705,
+    "held_tries": 1.91
+   }
+  ],
+  "tries/2": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.52,
+    "val_new": 0.52,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 44,
+    "val_cur": 0.52,
+    "val_new": 0.52,
+    "accepted": true,
+    "held_first": 0.248,
+    "held_retry": 0.564,
+    "held_tries": 2.29
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 89,
+    "val_cur": 0.52,
+    "val_new": 0.58,
+    "accepted": true,
+    "held_first": 0.423,
+    "held_retry": 0.654,
+    "held_tries": 1.99
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 126,
+    "val_cur": 0.58,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.372,
+    "held_retry": 0.667,
+    "held_tries": 2.08
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 164,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.1
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 199,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.295,
+    "held_retry": 0.654,
+    "held_tries": 2.19
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 241,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.372,
+    "held_retry": 0.628,
+    "held_tries": 2.09
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 277,
+    "val_cur": 0.6,
+    "val_new": 0.58,
+    "accepted": false,
+    "held_first": 0.372,
+    "held_retry": 0.628,
+    "held_tries": 2.09
+   }
+  ],
+  "rehearse/0": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.74,
+    "val_new": 0.74,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 213,
+    "val_cur": 0.74,
+    "val_new": 0.74,
+    "accepted": true,
+    "held_first": 0.325,
+    "held_retry": 0.692,
+    "held_tries": 2.12
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 424,
+    "val_cur": 0.74,
+    "val_new": 0.7,
+    "accepted": false,
+    "held_first": 0.325,
+    "held_retry": 0.692,
+    "held_tries": 2.12
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 630,
+    "val_cur": 0.74,
+    "val_new": 0.82,
+    "accepted": true,
+    "held_first": 0.453,
+    "held_retry": 0.756,
+    "held_tries": 1.92
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 840,
+    "val_cur": 0.82,
+    "val_new": 0.8,
+    "accepted": false,
+    "held_first": 0.453,
+    "held_retry": 0.756,
+    "held_tries": 1.92
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 1044,
+    "val_cur": 0.82,
+    "val_new": 0.78,
+    "accepted": false,
+    "held_first": 0.453,
+    "held_retry": 0.756,
+    "held_tries": 1.92
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 1264,
+    "val_cur": 0.82,
+    "val_new": 0.8,
+    "accepted": false,
+    "held_first": 0.453,
+    "held_retry": 0.756,
+    "held_tries": 1.92
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 1480,
+    "val_cur": 0.82,
+    "val_new": 0.8,
+    "accepted": false,
+    "held_first": 0.453,
+    "held_retry": 0.756,
+    "held_tries": 1.92
+   }
+  ],
+  "rehearse/1": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.74,
+    "val_new": 0.74,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 212,
+    "val_cur": 0.74,
+    "val_new": 0.72,
+    "accepted": false,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 427,
+    "val_cur": 0.74,
+    "val_new": 0.76,
+    "accepted": true,
+    "held_first": 0.479,
+    "held_retry": 0.731,
+    "held_tries": 1.86
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 641,
+    "val_cur": 0.76,
+    "val_new": 0.74,
+    "accepted": false,
+    "held_first": 0.479,
+    "held_retry": 0.731,
+    "held_tries": 1.86
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 851,
+    "val_cur": 0.76,
+    "val_new": 0.72,
+    "accepted": false,
+    "held_first": 0.479,
+    "held_retry": 0.731,
+    "held_tries": 1.86
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 1061,
+    "val_cur": 0.76,
+    "val_new": 0.76,
+    "accepted": true,
+    "held_first": 0.44,
+    "held_retry": 0.718,
+    "held_tries": 1.94
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 1272,
+    "val_cur": 0.76,
+    "val_new": 0.78,
+    "accepted": true,
+    "held_first": 0.449,
+    "held_retry": 0.692,
+    "held_tries": 1.94
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 1486,
+    "val_cur": 0.78,
+    "val_new": 0.78,
+    "accepted": true,
+    "held_first": 0.397,
+    "held_retry": 0.667,
+    "held_tries": 2.0
+   }
+  ],
+  "rehearse/2": [
+   {
+    "round": 0,
+    "seeds": 0,
+    "labels": 0,
+    "val_cur": 0.52,
+    "val_new": 0.52,
+    "accepted": true,
+    "held_first": 0.359,
+    "held_retry": 0.641,
+    "held_tries": 2.12
+   },
+   {
+    "round": 1,
+    "seeds": 20,
+    "labels": 215,
+    "val_cur": 0.52,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.402,
+    "held_retry": 0.692,
+    "held_tries": 1.99
+   },
+   {
+    "round": 2,
+    "seeds": 40,
+    "labels": 429,
+    "val_cur": 0.6,
+    "val_new": 0.58,
+    "accepted": false,
+    "held_first": 0.402,
+    "held_retry": 0.692,
+    "held_tries": 1.99
+   },
+   {
+    "round": 3,
+    "seeds": 60,
+    "labels": 639,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.462,
+    "held_retry": 0.679,
+    "held_tries": 1.9
+   },
+   {
+    "round": 4,
+    "seeds": 80,
+    "labels": 857,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.449,
+    "held_retry": 0.756,
+    "held_tries": 1.9
+   },
+   {
+    "round": 5,
+    "seeds": 100,
+    "labels": 1067,
+    "val_cur": 0.6,
+    "val_new": 0.6,
+    "accepted": true,
+    "held_first": 0.436,
+    "held_retry": 0.744,
+    "held_tries": 1.95
+   },
+   {
+    "round": 6,
+    "seeds": 120,
+    "labels": 1281,
+    "val_cur": 0.6,
+    "val_new": 0.62,
+    "accepted": true,
+    "held_first": 0.423,
+    "held_retry": 0.744,
+    "held_tries": 1.94
+   },
+   {
+    "round": 7,
+    "seeds": 140,
+    "labels": 1495,
+    "val_cur": 0.62,
+    "val_new": 0.68,
+    "accepted": true,
+    "held_first": 0.449,
+    "held_retry": 0.769,
+    "held_tries": 1.86
+   }
+  ]
+ }
+}
