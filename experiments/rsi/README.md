@@ -33,4 +33,18 @@ cd core
 python tools_critic/rsi.py --train tools_critic/out/v2_train --heldout tools_critic/out/v2_heldout --rounds 7 --per 20 --val 50 --splits 0,1,2
 ```
 
-下一步：把收下的模型放回闭环（`suite.py run --paths retry`，`DORA_WM_CRITIC=<模型>`）在留出集上和现役模型配对比较；加入在线系统辨识（接触后阻力）作为特征。
+## 闭环检验
+
+把回路最后收下的模型（划分 0，`rsi.py --save`，存在 `models/`）放回机器人的 retry 路径，在阀门留出种子 1000–1079 上与现役模型配对比较（同一台构建机、同一份代码，`DORA_WM_CRITIC=<模型>`，`--hard 0.6`，各 80 局）：
+
+| 打分器 | 成功 | 首次即成功 | 平均尝试次数 | 误报 | 与现役比（好 / 差，McNemar p） |
+|---|---:|---:|---:|---:|---|
+| 现役 `valve_v2_mlp5`（190 个种子全部预演） | 67 | 48 | 1.32 | 1 | — |
+| 回路 `rehearse`（60 个种子） | 71 | 48 | 1.25 | 0 | 4 / 0，p = 0.13 |
+| 回路 `tries`（140 个种子，只用试过的结果） | 71 | 45 | 1.38 | 0 | 6 / 2，p = 0.29 |
+
+回路从零学出的两个模型在闭环里都不比现役差（+4 局，不显著），`rehearse` 只用了现役模型三分之一的种子。这说明回路的"不退步才收下"在闭环里成立；要证明它更好，需要更多局数。现役模型暂不替换。
+
+逐局记录：`results/cl-prod`、`results/cl-reh`、`results/cl-tries`。复现：上面的命令加 `--save tools_critic/out/rsi`，然后在 `core/` 下运行 `DORA_WM_CRITIC=../experiments/rsi/models/rsi_rehearse_s0.json python suite.py run --tasks valve_turn --paths retry --split heldout --n 80 --hard 0.6`。
+
+下一步：加入在线系统辨识（接触后阻力）作为特征。

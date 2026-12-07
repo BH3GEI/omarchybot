@@ -66,14 +66,19 @@ def run(S,H,feats,a,split_seed,mode,log=print):
                      'held_first':round(float(e['first'].mean()),3),'held_retry':round(float(e['retry'].mean()),3),'held_tries':round(float(e['tries'].mean()),2)})
         log(f"  [{mode} split {split_seed}] round {k}: {k*a.per:3d} seeds {len(data):4d} labels | validation {vo:.3f} -> {vc:.3f} {'accept' if acc else 'roll back'}"
             f" | held-out first {rows[-1]['held_first']:.3f} retry {rows[-1]['held_retry']:.3f} tries {rows[-1]['held_tries']:.2f}")
-    return rows,e
+    return rows,e,cur
+
+def save(cur,a,feats,path,S):
+    """the loop's final model in the critic format (harness/critic.py), for the closed-loop check"""
+    d=T.export(cur.m,a.model,feats);d.update(task=a.task,source='rsi.py',trained=time.strftime('%Y-%m-%d %H:%M'))
+    Path(path).parent.mkdir(parents=True,exist_ok=True);json.dump(d,open(path,'w'));print('saved',path)
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--train',required=True);ap.add_argument('--heldout',required=True);ap.add_argument('--task',default='valve_turn')
     ap.add_argument('--rounds',type=int,default=8);ap.add_argument('--per',type=int,default=20);ap.add_argument('--val',type=int,default=30)
     ap.add_argument('--model',default='mlp5');ap.add_argument('--splits',default='0');ap.add_argument('--modes',default='tries,rehearse')
     ap.add_argument('--accept',default='retry',choices=['retry','first']);ap.add_argument('--prod',default=str(Path(__file__).resolve().parent/'models'/'valve_v2_mlp5.json'))
-    ap.add_argument('--out');a=ap.parse_args()
+    ap.add_argument('--out');ap.add_argument('--save',help='write each final model as <SAVE>_<mode>_s<split>.json (critic format, DORA_WM_CRITIC)');a=ap.parse_args()
     S=T.load(a.train,a.task);H=T.load(a.heldout,a.task);_,_,_,feats=T.table(S)
     print(f'train {len(S)} seeds (validation {a.val} per split), held-out {len(H)} seeds; {len(feats)} features; model {a.model}; accept on validation {a.accept}')
     base={'screen':evaluate(H,lambda r:-np.arange(len(r['cands']),dtype=float))}
@@ -86,7 +91,8 @@ def main():
     for mode in a.modes.split(','):
         finals=[];curves=[]
         for sp in [int(x) for x in a.splits.split(',')]:
-            rows,e=run(S,H,feats,a,sp,mode);finals.append(e);curves.append(rows);out['runs'][f'{mode}/{sp}']=rows
+            rows,e,cur=run(S,H,feats,a,sp,mode);finals.append(e)
+            if a.save and cur.m is not None:save(cur,a,feats,f'{a.save}_{mode}_s{sp}.json',S);curves.append(rows);out['runs'][f'{mode}/{sp}']=rows
         n=min(len(c) for c in curves)
         print(f'{mode}: mean over {len(curves)} splits, held-out retry by round: '+' '.join(f"{np.mean([c[i]['held_retry'] for c in curves]):.3f}" for i in range(n))
               +' | first: '+' '.join(f"{np.mean([c[i]['held_first'] for c in curves]):.3f}" for i in range(n)))
