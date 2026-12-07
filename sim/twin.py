@@ -25,7 +25,7 @@ X_t=CALIB['t']
 DEPTH_SCALE=CALIB['depth_scale']   # true metres = Orbbec depth * DEPTH_SCALE; the twin reports true/DEPTH_SCALE
 INTR=dict(w=848,h=480,fx=461.44140625,fy=461.46185302734375,cx=427.87847900390625,cy=241.0487823486328)
 JOINTS=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper']
-# twin-clip (穿模 audit, clip_results/): collisions the twin used to leave out. DORA_TWIN_COLL=off restores the old model
+# twin-clip (几何穿透 audit, clip_results/): collisions the twin used to leave out. DORA_TWIN_COLL=off restores the old model
 #   cam      the wrist camera's case (cam_box) gets a collision box (it went 4 cm into the button / 3 cm into the cup)
 #   chassis  the arm collides with the chassis box (a finger went 2 cm into it in stack_blocks)
 #   cup      cup_push's cup: plain free body (the free joint inherited the arm joints' frictionloss 0.03 N m and armature,

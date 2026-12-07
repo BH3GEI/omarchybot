@@ -1,4 +1,4 @@
-"""Live frames for "开一局": follow a running recorded episode (DORA_TRACE + DORA_TRACE_LIVE) and keep TRACE_DIR/live.jpg
+"""Live frames for "在线运行": follow a running recorded episode (DORA_TRACE + DORA_TRACE_LIVE) and keep TRACE_DIR/live.jpg
 = third-person view on top, wrist camera below, rendered from the latest live.npy qpos sample.
   $PY viz/tools/liverender.py TRACE_DIR [period_s]      (on a mini; a separate process, so the episode itself is untouched)
 Stops when TRACE_DIR/row.json appears (the worker finished) or after 2 h."""

@@ -1,4 +1,4 @@
-"""Round-2 screenshots (real-time headless Chrome over CDP, on a mini), including a live "开一局":
+"""Round-2 screenshots (real-time headless Chrome over CDP, on a mini), including a live "在线运行":
   ~/dora/vizvenv/bin/python viz/tools/shot_play.py BASE_URL OUTDIR '<job json>'
 Posts the job, shoots the play page while it runs and again when it is done, plus the board cards and two replays.
 Prints page JS exceptions / console errors (there is no other JS check: node is not usable on the MBP)."""

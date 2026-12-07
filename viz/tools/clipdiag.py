@@ -1,4 +1,4 @@
-"""Clipping ("穿模") diagnosis of a recorded episode (evalsuite/trace.py: model.mjb + qpos.npz). Runs on a mini.
+"""Clipping (geometric penetration) diagnosis of a recorded episode (evalsuite/trace.py: model.mjb + qpos.npz). Runs on a mini.
   $PY viz/tools/clipdiag.py TRACE_DIR OUT_DIR [--grid GRID.jpg] [--t 12.3,45.6] [--auto N]
 For every recorded sample (0.1 s) it replays qpos (mj_forward, same state the video shows) and measures
   phys    real contacts (d.contact): geom pair, dist (<0 = penetration)

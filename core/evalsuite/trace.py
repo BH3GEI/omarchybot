@@ -16,7 +16,7 @@ import numpy as np
 SAMPLE=int(os.environ.get('DORA_TRACE_SAMPLE','5'))
 LIVE=int(os.environ.get('DORA_TRACE_LIVE','0'))
 FRC=os.environ.get('DORA_TRACE_FRC','')=='1'      # also record ctrl + actuator_force per sample (diagnosis of turns; read only)
-NOIMG=os.environ.get('DORA_TRACE_NOIMG','')=='1'  # skip the jpg frames (bulk runs)   # >0: also overwrite live.npy (t + qpos) every LIVE samples, for the "开一局" live view
+NOIMG=os.environ.get('DORA_TRACE_NOIMG','')=='1'  # skip the jpg frames (bulk runs)   # >0: also overwrite live.npy (t + qpos) every LIVE samples, for the "在线运行" live view
 
 def wanted():return bool(os.environ.get('DORA_TRACE'))
 

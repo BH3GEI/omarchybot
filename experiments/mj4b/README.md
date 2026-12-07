@@ -1,8 +1,7 @@
-# MuJoCo 3.17 → 4.0.1 and speculative contacts
+# MuJoCo 3.17 → 4.0.1 与推测接触
 
-Drivers for the four-group comparison (3.17; 4.0.1; 4.0.1 + speculative contacts; 4.0.1 + speculative + extra collision
-bodies), standard evaluation `--hard 0.6`, held-out seeds from 1000.
-- `ev.sh` one group, `chain.sh` all groups in sequence, `table.py` result table, `same.py` row-by-row identity check, `fig.py` figure.
+四组对比：3.17；4.0.1；4.0.1 + 推测接触；4.0.1 + 推测接触 + 额外碰撞体。标准评测 `--hard 0.6`，留出种子从 1000 起。
 
-Result: 4.0.1 matches 3.17 in success and false claims (p = 1) at about 3 % slower physics steps; speculative contacts never
-triggered in this scene. The default is now 4.0.1 without speculative contacts.
+- `ev.sh` 跑一组，`chain.sh` 依次跑全部，`table.py` 出表，`same.py` 逐行比对，`fig.py` 出图。
+
+结果：4.0.1 与 3.17 的成功率和误报相同（p = 1），物理步慢约 3%；本场景从未触发推测接触。默认版本已改为 4.0.1，不开推测接触。

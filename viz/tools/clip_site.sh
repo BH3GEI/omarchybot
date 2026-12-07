@@ -1,7 +1,7 @@
 #!/bin/bash
 # twin-clip trial viewer on the compute host :8791 (the main :8790 service is not touched; the coordinator redeploys after merge).
 #   nohup bash viz/tools/clip_site.sh STAGE... > viz/out/clip_site.log 2>&1 &        stages: rec render site serve
-#   rec    record the 6 穿模 episodes again with DORA_TWIN_COLL on (code default), same jobs as cliprun.sh -> viz/out/clipon
+#   rec    record the 6 几何穿透 episodes again with DORA_TWIN_COLL on (code default), same jobs as cliprun.sh -> viz/out/clipon
 #   render new render.py (orbit: real jaws + mount; *_col.mp4 collision view) on the old (COLL off) and new traces, 2 at a time
 #   site   ~/dora/vizsite-clip = copy of ~/dora/vizsite (without play/) + this worktree's site code; the old episodes are
 #          rebuilt in place from the re-rendered traces (same id/title/note), the COLL-on recordings added as <id>-coll

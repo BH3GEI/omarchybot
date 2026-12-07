@@ -1,4 +1,4 @@
-"""Per-episode penetration ("穿模") and step-speed statistics (twin-mj4b). Off unless DORA_PEN=1; then the worker adds
+"""Per-episode penetration (geometric penetration) and step-speed statistics (twin-mj4b). Off unless DORA_PEN=1; then the worker adds
 row['pen']. Reads state only (contact list, mj_geomDistance, geom velocities): episodes are unchanged.
 Categories (depth = -dist in mm, max over the episode; n1/n5 = controller ticks (20 ms) deeper than 1 / 5 mm):
   robot    real contacts robot collision geom <-> world (includes the real jaws, and the camera case when COLL has cam)

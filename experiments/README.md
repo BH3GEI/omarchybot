@@ -1,12 +1,12 @@
-# Experiments
+# 实验
 
-| Directory | Topic | State |
+| 目录 | 内容 | 状态 |
 |---|---|---|
-| `phase3/` | learned controllers (CEM / ES) against memory baselines | finished |
-| `wm_demo/` | world-model imagination demo | finished |
-| `mj4b/` | MuJoCo 3.17 → 4.0.1, speculative contacts | finished, merged |
-| `diag/` | evaluation diagnostics drivers | tools |
-| `push-fix/` | push skill with full collision bodies | **WIP**, not merged |
-| `wall-api/` | hosted VLA (WALL-X) zero-shot probe | finished, not continued |
-| `inkling-multi/` | local-model decision layer, multi-robot allocation | finished, patch not merged |
-| `atlas-scenes/` | generated scenes for generalisation tests | exploratory |
+| `phase3/` | CEM / ES 学习控制器与计划库基线对比 | 已完成 |
+| `wm_demo/` | 世界模型想象演示 | 已完成 |
+| `mj4b/` | MuJoCo 3.17 升级到 4.0.1、推测接触 | 已完成，已合入 |
+| `diag/` | 评测诊断脚本 | 工具 |
+| `push-fix/` | 打开全部碰撞体后的推动作修复 | **未完成**，未合入 |
+| `wall-api/` | 云端 VLA（WALL-X）零样本测试 | 已完成，不再继续 |
+| `inkling-multi/` | 本地模型做决策层、多机器人任务分配 | 已完成，补丁未合入 |
+| `atlas-scenes/` | 生成场景，用于泛化测试 | 探索中 |

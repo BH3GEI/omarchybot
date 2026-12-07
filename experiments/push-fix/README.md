@@ -1,13 +1,8 @@
-# push-fix (WIP, not merged)
+# 推动作修复（未完成）
 
-Goal: make the `push` skill work with the camera housing and cup collision bodies enabled (`DORA_TWIN_COLL=cam,cup`),
-so that the physically correct collision model can become the default.
+目标：打开相机壳和杯子的碰撞体（`DORA_TWIN_COLL=cam,cup`）后，`push` 技能仍能用，从而把这套更准确的碰撞模型设为默认。
 
-State: unfinished. Two development rounds scored 0/36: at the low contact point (x ≈ 0.21–0.29 m) the arm has no IK
-solution. Next idea: move the base forward, or change the contact height / pitch.
+现状：两轮开发 0/36。低接触点（x ≈ 0.21–0.29 m）处机械臂没有 IK 解。下一步考虑底盘前移，或改接触高度和俯角。
 
-Contents
-- `twin-push.patch`: changes to `core/harness/{executor,router,skills,watcher}.py` (low push with the camera housing trailing,
-  push-travel check in verify, watcher passes `release` when the object is not re-found). Apply from the repo root:
-  `git apply experiments/push-fix/twin-push.patch`
-- `pushx/ev.sh`, `pushx/ikprobe.py`: evaluation driver and IK reachability probe used during development.
+- `twin-push.patch`：改动 `core/harness/` 下的 executor、router、skills、watcher（低位推、相机壳后置、verify 检查推进量、物体找不到时 watcher 放行 release）。在仓库根目录执行 `git apply experiments/push-fix/twin-push.patch`。
+- `pushx/ev.sh`、`pushx/ikprobe.py`：开发时用的评测脚本和 IK 可达性探测。

@@ -1,8 +1,7 @@
-# Generated scenes (World Labs Atlas API)
+# 生成场景（World Labs Atlas API）
 
-Scripts used to turn one reference image of a tabletop lab into posed views, a refined Gaussian splat and a collision mesh,
-as candidate background/clutter for twin generalisation tests.
+把一张桌面实验室参考图生成为多视角图像、精修高斯点云和带碰撞盒的网格，作为孪生泛化测试的背景和杂物候选。
 
-- `wl.py`: minimal API client (key from `WLT_API_KEY`).
-- `cams.py`: camera poses for the multi-view generation.
-- `run_lab.py`: refine splats → mesh with collider boxes; writes into `../out/`.
+- `wl.py`：API 客户端，密钥从 `WLT_API_KEY` 读取。
+- `cams.py`：多视角生成用的相机位姿。
+- `run_lab.py`：点云精修 → 带碰撞盒的网格，输出到 `../out/`。

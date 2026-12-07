@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Deploy the viewer + "开一局" server to the compute host (run on the workstation):  viz/tools/deploy_play.sh [PLAY_TREE=this worktree]
+# Deploy the viewer + "在线运行" server to the compute host (run on the workstation):  viz/tools/deploy_play.sh [PLAY_TREE=this worktree]
 #   code  : PLAY_TREE (round 3: the viz3 worktree itself = twin-v2 + integ4 defaults + taskgen) -> the compute host:~/dora/vizplay/code
 #   site  : this worktree's viz/site/ -> the compute host:~/dora/vizsite/ (play/ = runs made from the page, never overwritten)
 #   server: play.py on :8790, PID in ~/dora/vizserve.pid (the previous viewer server, if any, is stopped by that PID only)

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dora 孪生观战</title>
+<title>Dora 孪生轨迹回放界面</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="viz-root">
 <header class="top">
-  <div class="brand">Dora 孪生观战</div>
+  <div class="brand">Dora 孪生轨迹回放界面</div>
   <nav>
     <a href="#replay" id="tab-replay" class="tab">一局回放</a>
-    <a href="#board" id="tab-board" class="tab">战绩</a>
-    <a href="#play" id="tab-play" class="tab">开一局</a>
+    <a href="#board" id="tab-board" class="tab">评测结果</a>
+    <a href="#play" id="tab-play" class="tab">在线运行</a>
   </nav>
 </header>
 
@@ -76,7 +76,7 @@
 <main id="play" class="view" hidden>
   <div class="playgrid">
     <section class="card playform">
-      <h2>开一局</h2>
+      <h2>在线运行</h2>
       <p class="hint">在 the compute host 上跑一局孪生回合（带 DORA_TRACE 录制），实时看决策流和画面；结束后自动渲染视频进回放列表。同一时刻只跑 1 局，其余排队。retry/memory 一局约 1–3 分钟墙钟，wm 路径要想象，约 4–6 分钟。</p>
       <div class="formgrid">
         <label>任务<select id="f-task"><option value="valve_turn">valve_turn（转阀门 ≥70°）</option><option value="door_push">door_push（推门 ≥40°）</option><option value="drawer_pull">drawer_pull（拉开抽屉 ≥8 cm）</option><option value="button_press">button_press（按下按钮 ≥10 mm）</option><option value="cup_push">cup_push（把杯子推进绿区）</option><option value="stack_blocks">stack_blocks（把木块叠到底座上）</option></select></label>

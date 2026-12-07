@@ -41,7 +41,7 @@ async function loadEps(){
   EPS=[...a,...b.reverse()];
 }
 function renderEpList(){
-  $('#eplist').innerHTML=EPS.map(e=>`<div class="epc" data-id="${e.id}"><b>${e.play?'<span class="pl">开一局</span> ':''}${esc(e.title)}</b>
+  $('#eplist').innerHTML=EPS.map(e=>`<div class="epc" data-id="${e.id}"><b>${e.play?'<span class="pl">在线运行</span> ':''}${esc(e.title)}</b>
     <span class="badge ${e.ok?'good':'bad'}">${e.task&&e.task!=='valve_turn'?e.task+' · ':''}${degTxt(e.task,e.deg)}</span><span class="badge ${e.claim&&!e.ok?'warn':e.claim?'good':'bad'}">自称${e.claim?'成功':'失败'}</span><span class="badge">${e.n_attempts} 次尝试</span></div>`).join('');
   document.querySelectorAll('.epc').forEach(el=>el.onclick=()=>{location.hash='#replay/'+el.dataset.id});
 }
@@ -246,7 +246,7 @@ function renderCmp(){
     <div class="legend"><span class="sd both" style="width:28px">&nbsp;</span>都成功<span class="sd a" style="width:28px">&nbsp;</span>只 A 成功<span class="sd b" style="width:28px">&nbsp;</span>只 B 成功<span class="sd none" style="width:28px">&nbsp;</span>都失败<span class="sd none fc" style="width:28px">&nbsp;</span>黄框 = 有误报 · 数字 = 种子 − 1000（悬停看细节）</div>
     <div class="seedgrid">${common.map(cell).join('')}</div>`;
 }
-// ------------------------------------------------------------------------------------------------ play (开一局)
+// ------------------------------------------------------------------------------------------------ play (在线运行)
 const PL={id:null,timer:null,listTimer:null,n:0,ev:[],job:null,servo:false,init:false,jobs:[]};
 async function api(path,opt){const r=await fetch(path,Object.assign({cache:'no-store'},opt||{}));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
 function stopPlay(){clearTimeout(PL.timer);clearTimeout(PL.listTimer);PL.timer=PL.listTimer=null;}

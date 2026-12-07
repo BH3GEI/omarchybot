@@ -1,4 +1,4 @@
-"""Viewer server with "开一局": static site (Range support, as serve.py) + a one-at-a-time queue that runs a recorded twin
+"""Viewer server with "在线运行": static site (Range support, as serve.py) + a one-at-a-time queue that runs a recorded twin
 episode on this machine, follows it live, then renders and files it as a replay.
   $PY viz/tools/play.py SITE_DIR PORT CODE_DIR          (on the compute host only; $PY = the suite venv, it needs mujoco for liverender)
 CODE_DIR is a synced copy of the twin-v2 tree (switch defaults of twin-integ4: DORA_TURN=student, critic ranking on retry). Everything a run writes is under
@@ -94,7 +94,7 @@ def run(j):
     vid=d/'video.mp4';r=spawn(j,[PY,str(HERE/'render.py'),str(td),str(vid),FF],d/'render.log',env).wait()
     if r!=0:raise RuntimeError('渲染失败（看 render.log）')
     with lock:j['stage']='整理回放';save()
-    BE.build(td,vid,j['id'],f"开一局 #{j['n']}：{label(c)}",
+    BE.build(td,vid,j['id'],f"在线运行 #{j['n']}：{label(c)}",
              f"页面上开的一局（{time.strftime('%m-%d %H:%M',time.localtime(j['started']))}，the compute host，mujoco 3.17，DORA_TRACE 录制）。开关："+(', '.join(f'{k}={v}' for k,v in j['env'].items() if k not in('DORA_TRACE','DORA_TRACE_LIVE','DORA_WM_WORKERS') and not k.startswith('DORA_LLM')) or 'twin-v2 默认'),
              dest=PLAY,sub='ep',index='index.json',extra=dict(cfg=c,play=True))
     for f in ('model.mjb','qpos.npz'):(td/f).unlink(missing_ok=True)   # big; the video has it all
