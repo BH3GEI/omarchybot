@@ -51,7 +51,7 @@ def _run(sk,plan,variant,ref,base,segs,pause=False,cont=None,at_dx=0.0):
     if cont is not None:
         mot,ref,i0=cont['mot'],cont['ref'],cont['i']
     else:
-        mot=motion_model(plan,ref,segs);sk.state.pop('turned',None);i0=0
+        mot=motion_model(plan,ref,segs);sk.state.pop('turned',None);sk.state.pop('push',None);i0=0
         dx=float(variant.get('base_dx',0.0))
         if base and abs(dx)>1e-3:
             if abs(dx-at_dx)>1e-3:sk.mo.base(0.04*np.sign(dx-at_dx),0,0,abs(dx-at_dx)/0.04);sk.env.wait(0.3)

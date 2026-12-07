@@ -186,7 +186,7 @@ python viz/tools/serve.py viz/site 8790
 | `sim/` | 按实机数据标定的 MuJoCo 数字孪生（`twin.py`、`server.py`、`newbot_twin.py`）、场景资产及夹爪/打滑/下垂标定与蒸馏数据脚本 |
 | `hardware/` | Orange Pi + `dora` 实体机驱动栈（`runtime.py`、`gateway.py`、`hardware.py`、`flow.yml`、`bot.py`、`calib.py`）、`hub/`、`dash/` 与激光建图配置 `mapping/` |
 | `viz/` | 仿真可视化回放与评测结果页面（`viz/site/`）及离屏渲染、时间线构建与本地服务工具（`viz/tools/`） |
-| `experiments/` | 专题对照与排查目录：`phase3/`、`wm_demo/`、`mj4b/`、`diag/`、`push-fix/`（进行中）、`wall-api/`、`inkling-multi/`、`atlas-scenes/` |
+| `experiments/` | 专题对照与排查目录：`phase3/`、`wm_demo/`、`mj4b/`、`diag/`、`push-fix/`、`rsi/`、`sysid/`、`wall-api/`、`inkling-multi/`、`atlas-scenes/` |
 | `ops/` | 环境配置（`setup.sh`）与 Release 资产拉取（`fetch_assets.sh`） |
 | `docs/` | 架构说明、实验记录、硬件标定笔记与本页图文资源（`docs/assets/`） |
 
@@ -194,8 +194,8 @@ python viz/tools/serve.py viz/site 8790
 
 ## 当前局限与后续计划
 
-- **推动作修复与碰撞体默认开启（`experiments/push-fix`，进行中）**：补齐腕部相机壳（`cam`）与杯子（`cup`）碰撞后，既有 `push` 技能在陡俯角下发生相机壳撞门且推杯高度超过倾倒极限，低接触点在 `x ≈ 0.21–0.29 m` 处 IK 无解。计划加入底盘自动补距与低俯角避让，修复后默认开启 `cam,cup` 并对齐 `pick_place` 判据。
-- **孪生内自动迭代回路**：将训练种子的执行轨迹持续回流至打分器与计划库，重训后经留出集配对 `compare` 自动准入或回滚，并补充接触后阻力观测的在线参数更新。
+- **推动作修复（`experiments/push-fix`）**：补齐腕部相机壳与杯子碰撞后，旧 `push` 技能靠穿模成功。新推法改为可达范围内的最低推点、外壳与相机壳落后于指垫、底盘前移补推程、同帧参照物自检；碰撞开启时三类推任务留出集成功 `33 -> 61/120`（`p = 2e-6`），误报 `36 -> 13`，推门 `14 -> 37/40`。杯子仍是难点，碰撞模型在完成阀门回归后设为默认。
+- **孪生内自动迭代回路（`experiments/rsi`）**：打分器从零开始，每轮 20 个训练种子、按验证集收下或回滚。孪生预演模式下留出集 retry 成功率 `0.641 -> 0.748`（80 个种子时），之后与现役模型持平；只用实际尝试的反馈为 `0.688`。下一步是闭环验证和接触后阻力的在线辨识。
 - **硬件升级与浏览器遥操作**：原型实体机（A / B）已完成早期数据采集并拆解；后续复装优先评估换用 SO-ARM102（碳纤维臂、STS3250 舵机、85 mm 平行夹爪），并在 `viz/` 轨迹回放界面增加浏览器拖拽遥操作以采集人类对照基线与单次示教。
 - **多机同场景物理协调**：将 `experiments/inkling-multi/` 从按工位隔离的独立 MuJoCo 实例扩展至单场景多臂仿真与统一 HTTP 网关调度。
 

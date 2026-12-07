@@ -11,7 +11,7 @@ Skills take a Perceiver (perceiver.locate(ref) -> fresh segment or None) so the 
 import math
 import numpy as np
 import kin
-from geom import GRIPPER,FLOOR_Z
+from geom import GRIPPER,FLOOR_Z,X_R,X_t
 from motion import Motion,Stall
 from env import Rejected
 
@@ -73,6 +73,32 @@ FWD_STEP,FWD_MAX=0.04,0.08   # fwd: base step toward the part (m) per no-progres
 ALT_ORDER=('steep','oblique','top','side')
 ENOUGH_K,ENOUGH_MARGIN=6,2.0   # enough: after the default 6 re-grasps, extra ones only while the estimate is below claim + this
 TURN_MEASURE=__import__('os').environ.get('DORA_TURN','')=='measure'   # off by default: the ratchet counts commanded degrees
+# twin-push: push contact and hand pose (see Skills.push). DORA_PUSH=legacy = the twin-v2 push (steep, mid-height)
+PUSH_MODE=__import__('os').environ.get('DORA_PUSH','').strip().lower()
+PUSH_Z=0.035          # m above the object's floor: lowest contact tried (a cup r/mu = 3.5/0.8 = 4.4 cm tips over when pushed higher)
+PUSH_TIP_AHEAD=0.01   # m: closed tips ahead of the grasp point along the fingers
+PUSH_CASE_CLEAR=0.008 # m: every camera-case / servo-housing corner (below the object's top) this far behind the pads' front
+PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False),(0.8,False),(1.05,False),(1.25,False),(1.45,False))   # (tool pitch, case up), preferred first
+PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
+PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
+PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
+PUSH_V=0.03           # m/s: base speed while it pushes
+PUSH_PRESS=0.008      # m: base push: the tips this far past the seen back face before the base drives
+PUSH_BACK,PUSH_UP=0.0,0.05    # m: the hand comes down this far behind the start (0: straight above it; further back the case met the deck front) and this far above it
+PUSH_ROLLS=8          # wrist rolls tried per pitch and height (best first)
+PUSH_DECK=0.010       # m: case/housing clearance from the robot's deck (above its surface or ahead of its front)
+PUSH_SHIFTS=(0.0,-0.02,0.02,-0.04,0.04,-0.06)   # m: base steps tried when no contact is reachable from where it stands
+PUSH_DZ=0.005         # m: contact heights tried from the wanted one upward in these steps, up to the object's mid-height
+import itertools as _it
+CASE_CTR=np.asarray(X_t)+X_R@[0,0,-0.012]   # tcp frame: the wrist camera case (sim/twin.py cam_box / cam_col)
+CASE=np.array([CASE_CTR+X_R@(np.array(sg)*[0.045,0.012,0.012]) for sg in _it.product((-1,1),repeat=3)])
+# tcp frame bounds of the hand parts that collide in the twin (sim/twin.py with DORA_TWIN_COLL=cam: read from the
+# model, experiments/push-fix/pushx): the gripper's servo housing (mesh) and the finger pads (jaws closed). At a steep
+# pitch the housing, not the tips, touched a tall object first and pressed it into the floor (cupdiag.py)
+def _box(lo,hi):return [np.where(np.array(sg)>0,hi,lo) for sg in _it.product((-1,1),repeat=3)]
+HOUSING=np.array(_box((-0.0383,-0.0191,-0.0871),(0.0071,0.0205,-0.0623)))
+PADS=np.array(_box((-0.0020,0.0051,-0.0868),(0.0153,0.0188,-0.0268))+_box((-0.0042,-0.0144,-0.0871),(0.0131,-0.0001,-0.0270)))
+HULL=np.vstack([CASE,HOUSING])   # must trail the pads (the part that pushes) unless above the object's top
 
 class Skills:
     def __init__(s,env,model,perceiver,log=print):
@@ -339,7 +365,109 @@ class Skills:
         except (Stall,Rejected) as e:raise SkillError('blocked',stage='move',detail=str(e))
         st['grasp']=g+np.asarray(d,float)
     def push(s,ref,direction,dist,standoff=0.05):
-        """closed jaws behind the object (opposite the push direction), mid-height, slide dist along direction"""
+        """closed jaws behind the object (opposite the push direction), slide dist along direction.
+        twin-push: the contact is low (below the height at which a free object of this footprint tips over, ~2.5 cm
+        above its floor) and the hand pose is chosen so the wrist camera's case trails the finger tips (low tool pitch
+        with the case rolled up, or a steep pitch with it rolled back). The old push (steep pitch, mid-height) led
+        with the camera case: it only worked while the case had no collision (twin-clip). The hand's travel past the
+        contact is kept in state['push'] for verification (a push stopped early did not move the object far)."""
+        if PUSH_MODE=='legacy':return s._push_legacy(ref,direction,dist,standoff)
+        s.mo.lease(90);seg=s.observe(ref);P=np.asarray(seg['P']);c=np.asarray(seg['ctr'],float)
+        dvec=unit(np.r_[direction[:2],0]);back=float(((P-c)@dvec).min())
+        fz=seg.get('floor_z');fz=FLOOR_Z if fz is None else fz;top=float(np.percentile(P[:,2],90));h=top-fz
+        zc=fz+min(PUSH_Z,0.5*h);zt=fz+max(0.5*h,0.015)   # wanted contact / highest one tried (the old push's mid-height)
+        s.state['push']={'want':dist,'got':0.0,'blocked':True,'dir':dvec.tolist()}   # until the slide has run: a push that never started moved nothing
+        s.mo.close();why={}
+        # the lowest reachable contact wins (a free object tips over less), then the order of PUSH_CANDS. The arm gate
+        # keeps the TCP 2 cm above the floor, so with the fingers down the tips cannot get below ~5 cm (reachgrid.py)
+        found=None
+        for off in PUSH_SHIFTS:   # no pose from here: the base steps back or ahead first (it shifts the object in the arm frame)
+            if off and dvec[0]<0.95:break
+            co=c-np.array([off,0,0])
+            for zg in np.arange(zc,zt+1e-4,PUSH_DZ):
+                for pitch,up in PUSH_CANDS:
+                    r=s._push_pose(co,dvec,back,fz,top,zg,pitch,up,dist,standoff)
+                    if isinstance(r,str):why[f'{off:+.2f}{pitch:+.2f}{"u" if up else "d"}']=r;continue
+                    found=(off,pitch,up,r);break
+                if found:break
+            if found:break
+        if found is None:
+            if PUSH_DEBUG:s.log(f'  push unreachable: contact {(zc-fz)*100:.1f}..{(zt-fz)*100:.1f} cm, back face x {c[0]+back*dvec[0]:.3f}; '+'; '.join(f'{k}:{v}' for k,v in why.items() if k.startswith('+0.00')))
+            raise SkillError('unreachable',stage='push',detail='; '.join(f'{k}:{v}' for k,v in why.items() if k.startswith('+0.00'))[:300])
+        off,pitch,up,(start,end,roll,mode,hi)=found
+        if off:
+            s.log(f'  push: base {"ahead" if off>0 else "back"} {abs(off)*100:.0f} cm for a reachable contact')
+            s.mo.base(0.04*np.sign(off),0,0,abs(off)/0.04);s.env.wait(0.3);s.state['base_shift']=s.state.get('base_shift',0.0)+off
+        s.log(f'  push: pitch {pitch:+.2f} case {"up" if up else "back"}, contact {(start[2]-fz)*100:.1f} cm above the floor, '+('arm' if mode=='arm' else 'base drives')+f' {dist*100:.1f} cm')
+        contact=start+dvec*(standoff-PUSH_TIP_AHEAD);drove=[0.0]
+        def travel():
+            try:return float((s.m.grasp_point(s.env.raw())-contact)@dvec)+drove[0]
+            except Exception:return drove[0]
+        try:
+            s.mo.to(hi,pitch,roll=roll,label='push-above')
+            s.mo.line(hi,start,pitch,roll,label='push-down')
+            s.mo.line(start,end,pitch,roll,label='push')
+            if mode=='base':
+                # the arm holds the tips on the back face and the base drives the rest (the arm cannot reach the end
+                # of a low push: reachgrid.py); the drive is undone by the router like DORA_GRIP=fwd's (base_shift)
+                t=dist/PUSH_V;s.mo.base(PUSH_V,0,0,t);s.env.wait(0.3);drove[0]=dist
+                s.state['base_shift']=s.state.get('base_shift',0.0)+dist
+        except ValueError as e:s.state['push'].update(got=travel(),blocked=True);raise SkillError('unreachable',stage='push',detail=str(e))
+        except (Stall,Rejected) as e:s.state['push'].update(got=travel(),blocked=True);raise SkillError('blocked',stage='push',detail=str(e))
+        finally:s.state.update(grasp=s.m.grasp_point(s.env.raw()),pitch=pitch,roll=roll,approach=dvec,holding=False)   # retreat: straight back off the object first (rising along the fingers with them still on a tall object's back dragged it over: cupdiag.py)
+        s.state['push'].update(got=travel(),blocked=False)
+    def _push_pose(s,c,dvec,back,fz,top,zg,pitch,up,dist,standoff):
+        """(start, end, roll, mode) for one candidate tool pitch with the grasp point at height zg, or a reason string.
+        The wrist roll puts the camera case up (up=True) or back against the push (up=False); at the contact pose every
+        case corner must trail the object's back face by PUSH_CASE_CLEAR (or pass over its top) and stay above the floor.
+        mode 'arm': the arm slides the whole distance; 'base': the arm only puts the tips on the back face (end) and
+        the base drives the distance (a forward push whose far end the arm cannot reach)."""
+        start=c+dvec*(back-standoff);lo=s.floor_low(start,max(0.0,pitch))-abs(GRIPPER['grasp'][2])*math.sin(max(0.0,-pitch))   # fingers tilted up: the TCP (gated) is above the grasp point
+        if zg<lo+0.002:return f'below the floor gate ({(lo-fz)*100:.1f} cm)'
+        start[2]=zg;end=start+dvec*(dist+standoff);contact=start+dvec*(standoff-PUSH_TIP_AHEAD);press=start+dvec*(standoff-PUSH_TIP_AHEAD+PUSH_PRESS)
+        try:r0=s.mo.solve(contact,pitch)
+        except ValueError as e:return 'ik contact'
+        # wrist roll: the ones that keep the case and the housing furthest behind the pads come first (parts above the
+        # object's top cannot touch it); ties: the case up (up=True) or back against the push. The first whose whole
+        # approach also keeps them off the robot's own deck wins (rolled back, the case hit the deck on the way down)
+        lo,hi0=s.m.arm.rng['5'];ranked=[]
+        def lead_of(rr):   # how far the case/housing is ahead of the pads along the push (< 0: behind them)
+            p,R=s.m.tcp(rr);W=p+HULL@R.T;W=W[W[:,2]<top+0.01];pad=float(((p+PADS@R.T)@dvec).max())
+            return (float((W@dvec).max()-pad) if len(W) else -1.0),p,R
+        for t in range(lo+60,hi0-60,10):
+            ld,_,R=lead_of({**r0,'5':t});v=R@CASE_CTR;sc=v[2] if up else -(v@dvec)
+            ranked.append(((round(max(ld,-PUSH_CASE_CLEAR-0.01),3),-sc),t,ld))
+        ranked.sort();why='housing ahead'
+        for _,roll,ld in ranked[:PUSH_ROLLS]:
+            if ld>-PUSH_CASE_CLEAR:why=f'housing {ld*100:+.1f} cm from the pads';break
+            try:
+                rc=s.mo.solve(contact,pitch,roll=roll);poses=[rc]+[s.mo.solve(q,pitch,roll=roll) for q in (start,press)]
+            except ValueError as e:why='ik approach';continue
+            # come down behind the object from above its top where the arm reaches (moving straight from the look pose
+            # to a point below the top swept the hand into tall objects: 'push-above: tracking error')
+            hi=None
+            for hz in (max(zg+PUSH_UP,top+0.03),zg+PUSH_UP):
+                h=start-dvec*PUSH_BACK;h[2]=hz
+                try:poses+=[s.mo.solve(h,pitch,roll=roll),s.mo.solve((h+start)/2,pitch,roll=roll)];hi=h;break
+                except ValueError:pass
+            if hi is None:why='ik above';continue
+            if min(s._deck_clear(r) for r in poses)<0:why='case at the deck';continue
+            p,R=s.m.tcp(rc);W=p+HULL@R.T
+            if W[:,2].min()<fz+0.008:why='hand at the floor';continue
+            break
+        else:return why
+        if ld>-PUSH_CASE_CLEAR:return why
+        try:s.mo.solve(end,pitch,roll=roll);return start,end,roll,'arm',hi
+        except ValueError:pass
+        if not PUSH_BASE or dvec[0]<0.95 or dist<PUSH_BASE_MIN:return 'ik end'
+        return start,press,roll,'base',hi
+    def _deck_clear(s,rr):
+        """m: how far the case and the housing stay off the robot's deck (over it: above its surface, the arm frame's z=0;
+        below it: ahead of its front face); < 0 = they hit it"""
+        p,R=s.m.tcp(rr);W=p+HULL@R.T;dx=s.m.arm.deck_x
+        return float(np.min(np.where(W[:,2]>=PUSH_DECK,np.inf,W[:,0]-dx-PUSH_DECK)))
+    def _push_legacy(s,ref,direction,dist,standoff=0.05):
+        """twin-v2 push (DORA_PUSH=legacy): closed jaws behind the object (opposite the push direction), mid-height, slide dist along direction"""
         s.mo.lease(90);seg=s.observe(ref);P=np.asarray(seg['P']);c=np.asarray(seg['ctr'])
         dvec=unit(np.r_[direction[:2],0]);back=(P-c)@dvec;h=max(FLOOR_Z+0.015,(np.percentile(P[:,2],90)+FLOOR_Z)/2)
         start=c+dvec*(back.min()-standoff);start[2]=h;pitch=APPROACH['steep']

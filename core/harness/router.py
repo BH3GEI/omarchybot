@@ -12,6 +12,7 @@ import json,time,math,copy,os
 from pathlib import Path
 import numpy as np
 import perception as pc
+import sysid
 import executor
 import taskdef
 from geom import Model,FLOOR_Z
@@ -25,6 +26,10 @@ import rtime
 # variant's pre-contact prefix (base move, look, pre-grasp, servo at the standoff) while imagination computes, and the
 # memory path's screening (whose result a stored variant does not use) runs while the robot executes; see STATUS.md
 PIPE=os.environ.get('DORA_PIPE','0') not in ('0','off','')
+BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a base-driven push: no claim unless the drive is measured
+SEEN_ALL=os.environ.get('DORA_SEEN_ALL','0') not in ('0','off','')   # the same correction after every push (under test)
+MEM_SHIFT=os.environ.get('DORA_MEM_SHIFT','1') not in ('0','off','')   # memory variant out of reach here: move its base offset (screen)
+PUSH_CHECK=os.environ.get("DORA_PUSH_CHECK","1") not in ("0","off","")   # twin-push: a push the arm could not finish past min_cm is not a success
 
 SURVEY=[((0.33,0.0,FLOOR_Z+0.03),0.38),((0.30,0.16,FLOOR_Z),0.36),((0.30,-0.16,FLOOR_Z),0.36),((0.40,0.0,0.08),0.32)]
 
@@ -92,10 +97,8 @@ class Harness:
     def survey(s):
         s.sk.mo.lease(90);views=[];segs=[];planes=None
         s.view_obs={}   # final segment id -> what each survey view saw of it (critic.view_features; read nowhere else)
-        for vi,(p,d) in enumerate(SURVEY):
-            try:s.sk.mo.look(p,d)
-            except Exception as e:s.log('  survey view skipped:',e);continue
-            f=s.env.frame()
+        def view(vi,p,f):
+            nonlocal planes
             with rtime.sec('percep'):ss,info=pc.segment(f,s.m)
             planes=planes or info['planes_z']
             ids={};obs=[(g['id'],_view_obs(vi,g)) for g in ss]   # per-view id, before renumbering
@@ -111,6 +114,17 @@ class Harness:
             for i0,o in obs:s.view_obs.setdefault(ids[i0],[]).append(o)
             vis=[g for g in segs if any(np.array_equal(g['mask'],h['mask']) for h in ss)]
             views.append((pc.som(f,vis)[::1,::1],f'looking at x {p[0]*100:.0f}, y {p[1]*100:.0f}, z {p[2]*100:.0f} cm'))
+        shots=[]
+        for vi,(p,d) in enumerate(SURVEY):
+            try:s.sk.mo.look(p,d)
+            except Exception as e:s.log('  survey view skipped:',e);continue
+            f=s.env.frame()
+            if sysid.MODE:shots.append((vi,p,f))   # DORA_SYSID: fit the joint zeros on all views first, then segment
+            else:view(vi,p,f)
+        if sysid.MODE:
+            x,info=sysid.fit([sysid.obs(f,s.m) for _,_,f in shots],s.m);sysid.apply(s.m,x);s.sysid=dict(info,dq=x.round(4).tolist())
+            s.log(f"  sysid: joint zeros {np.round(np.degrees(x),2).tolist()} deg from {info['views']} views (floor cost {info.get('cost0')} -> {info.get('cost')})")
+            for vi,p,f in shots:view(vi,p,f)
         s.log(f'  survey: {len(segs)} segments in {len(views)} views')
         return views,segs,planes or [FLOOR_Z]
     # ------------------------------------------------------------------ variant screening (cheap IK)
@@ -154,6 +168,14 @@ class Harness:
             per[v['approach']]=per.get(v['approach'],0)+1;picked.append(v)
             if len(picked)>=k:break
         s.log('  screened:',', '.join(f"{v['approach']}{v['base_dx']:+.2f}={sc:.2f}" for v,sc,_ in scored[:8]))
+        if prefer and MEM_SHIFT:
+            # a remembered variant whose grasp this layout cannot reach (e.g. a block close to the base: the stored
+            # base offset puts the pre-grasp in the keep-out) keeps its approach and offset, with the base offset the
+            # screening found best for that approach here (usually backing off)
+            same=[v for v,_,_ in scored if v['approach']==prefer.get('approach')]
+            if same and not any(abs(v['base_dx']-float(prefer.get('base_dx',0.0)))<1e-6 for v in same):
+                s.log(f"  memory variant {vkey(prefer)} not reachable here: base_dx {float(prefer.get('base_dx',0.0)):+.2f} -> {same[0]['base_dx']:+.2f}")
+                prefer=dict(prefer,base_dx=same[0]['base_dx'])
         if prefer:picked=[prefer]+[v for v in picked if v!=prefer][:1]
         return picked
     # ------------------------------------------------------------------ verification by perception
@@ -204,11 +226,43 @@ class Harness:
             d=np.linalg.norm(np.subtract(seg['ctr'],want['ctr'])[:2])*100
             return d<=plan['success'].get('tol_cm',5),f'target seen {d:.1f} cm from the destination'
         if k=='moved':
-            try:seg=s.sk.observe(ref,0.3)
-            except SkillError as e:return False,'target not found again'
-            d=np.linalg.norm(np.subtract(seg['ctr'],ref['ctr'])[:2])*100
-            return d>=plan['success'].get('min_cm',3),f'target centroid moved {d:.1f} cm'
+            bs=s.sk.state.get('base_shift') or 0.0   # a base-driven push moved the robot too
+            pu=s.sk.state.get('push')
+            if bs:ref=executor.shift(ref,[-bs,0,0])
+            look=[ref]
+            if bs and pu and pu.get('dir') is not None:look.insert(0,executor.shift(ref,np.asarray(pu['dir'])*pu['got']))   # where the drive should have pushed it
+            seg=None
+            for r in look:
+                try:seg=s.sk.observe(r,0.3);break
+                except SkillError:continue
+            if seg is None:return False,'target not found again'
+            # the robot's own shift measured on objects of another colour from the first survey, seen in this same frame:
+            # a drive may have stalled against the object (odometry reports the command), and a centroid seen from
+            # another arm pose is off by cm (joint-zero errors) - common to everything in one frame, so it cancels
+            tb=s._base_seen(ref,bs) if BASE_SEEN and (bs or SEEN_ALL) else None
+            if tb is None and bs and BASE_SEEN:return False,'target found, but how far the base drove is not seen (no other object in view)'
+            if tb is not None:ref=executor.shift(ref,[bs-tb[0],-tb[1],0]);s.sk.state['base_seen']=tb.tolist()
+            d=np.linalg.norm(np.subtract(seg['ctr'],ref['ctr'])[:2])*100;need=plan['success'].get('min_cm',3)
+            # twin-push: pu = the hand's own travel past the contact in the last push
+            if PUSH_CHECK and pu is not None and pu.get('blocked') and pu['got']*100<need:
+                return False,f"target centroid moved {d:.1f} cm, but the push stopped {pu['got']*100:.1f} cm past the contact (need {need})"
+            return d>=need,f'target centroid moved {d:.1f} cm'+(f", hand {pu['got']*100:.1f} cm past the contact" if pu else '')
         return False,'unknown success kind'
+    def _base_seen(s,ref,bs):
+        """(dx, dy) the robot moved since the first survey's frame, minus the variant's base_dx, measured on the other
+        segments of the first survey that the perceiver's last frame (the one the target was just found in) shows again,
+        same colour, near where the commanded drive puts them (median); None if none is seen. In one frame the view's
+        own error (joint zeros: cm-level, different from pose to pose) is common to the target and these objects."""
+        last=getattr(s.sk.per,'last',None);seg0=getattr(s,'_seg0',None)
+        if not last or not seg0:return None
+        fam=lambda g:g['color'].split('-')[0];vdx=float(getattr(s,'_vdx',0.0));tot=vdx+bs;sh=[]
+        for g in seg0:
+            if fam(g)==fam(ref) or g['kind']!='object':continue
+            m=pc.match([x for x in last[1] if fam(x)==fam(g)],executor.shift(g,[-tot,0,0]),0.05)
+            if m is not None:sh.append(np.subtract(g['ctr'],m['ctr'])[:2])
+        if not sh:s.log(f'  base travel not seen on any other object (commanded {bs*100:.1f} cm)');return None
+        v=np.median(np.array(sh),axis=0)-[vdx,0.0];s.log(f'  base travel seen on {len(sh)} other object(s): {v[0]*100:.1f}, {v[1]*100:.1f} cm (commanded {bs*100:.1f})')
+        return v
     # ------------------------------------------------------------------ imagination
     def _imagine(s,rec,segs,plan,variants,planes,label='imagined',merge=()):
         n0,t0=s.wm.stats['rollouts'],s.wm.stats['wall_s']
@@ -254,7 +308,7 @@ class Harness:
     def episode(s,task,attempts=3):
         rtime.MARKS.clear();rtime.ON[0]=True;rt0=s._rt0=rtime.snap();s._hidden=0.0;T0=time.time();sim0=s.env.clock();rec={'task':task,'path':[],'attempts':[],'llm_calls':0,'llm_s':0.0,'wm_rollouts':0,'wm_s':0.0}
         if getattr(s.sk,'watcher',None) is not None:s.sk.watcher.task=task
-        views,segs,planes=s.survey();history=[];plan=None;prefer=None;rtime.mark('survey',s.env)
+        views,segs,planes=s.survey();history=[];plan=None;prefer=None;rtime.mark('survey',s.env);s._seg0=segs;s._vdx=0.0
         got=s.mem.get(task,segs) if s.mem else None
         if got:plan,prefer=got;rec['path'].append('memory');s.log('  memory hit: target',plan['target'],prefer)
         def ask(hist=None):
@@ -355,7 +409,7 @@ class Harness:
                 hid=min(c_scr,s.env.clock()-sim1);s._hidden+=hid;rec.setdefault('pipe',[]).append({'screen':round(c_scr,1),'hidden':round(hid,1)})
             dx=v.get('base_dx',0.0)
             if ref0 is None:ref0=(ref,executor.motion_model(plan,ref,segs))
-            ref_now=executor.shift(ref0[0],[-dx,0,0]);m0=ref0[1]
+            ref_now=executor.shift(ref0[0],[-dx,0,0]);m0=ref0[1];s._vdx=dx
             mot_now=dict(m0,pivot=(np.asarray(m0['pivot'])-[dx,0,0]).tolist()) if m0.get('kind')=='hinge' else m0
             rtime.mark('exec',s.env)
             if plan['success']['kind']!='lifted':s.sk.release();s.sk.retreat()
@@ -377,8 +431,8 @@ class Harness:
                 try:s.sk.mo.base(-0.04*np.sign(dx),0,0,abs(dx)/0.04);s.env.wait(0.3)
                 except Exception as e:s.log('  base return failed',e)
             bs=s.sk.state.pop('base_shift',0.0) or 0.0   # DORA_GRIP=fwd: and back from where the turn drove it
-            if bs>1e-3:
-                try:s.sk.mo.base(-0.04,0,0,bs/0.04);s.env.wait(0.3)
+            if abs(bs)>1e-3:   # (a push may also have stepped the base back: negative)
+                try:s.sk.mo.base(-0.04*np.sign(bs),0,0,abs(bs)/0.04);s.env.wait(0.3)
                 except Exception as e:s.log('  base return failed',e)
             views,segs,planes=s.survey()
             partial=err is None and getattr(s,'last_progress',0)>=0.15   # it moved the right way, just not far enough

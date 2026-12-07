@@ -37,7 +37,7 @@ SEARCH_R=0.15   # m: same-colour search radius around where the object should be
 class Watcher:
     def __init__(s,sk,log=print,mode=None):
         s.sk=sk;s.log=log;s.mode=mode or MODE;s.task=''
-        s.stats={'checks':0,'unmet':0,'redo':0,'recovered':0,'gave_up':0,'vlm_calls':0,'vlm_s':0.0,'by_op':{}}
+        s.stats={'checks':0,'unmet':0,'unknown':0,'redo':0,'recovered':0,'gave_up':0,'vlm_calls':0,'vlm_s':0.0,'by_op':{}}
         s.ctx={}
     # ---------------------------------------------------------------- episode / plan bookkeeping (executor calls these)
     def begin(s,plan,ref,segs=None,steps=None):
@@ -137,14 +137,17 @@ class Watcher:
             sup=s.ctx.get('support')
             if sup is not None:   # stacking: block and base in ONE frame (the bias cancels)
                 seg,base_now=s._find_pair(sup)
-                if seg is None or base_now is None:met=False;ev='block or base not found in one view'
+                if seg is None or base_now is None:met=None;ev='block or base not found in one view'
                 else:
                     off=np.asarray(base_now['ctr'])-np.asarray(seg['ctr']);on=np.linalg.norm(off[:2])<=STACK_TOL and seg['top_cm']>=base_now['top_cm']-0.5
                     met=on;ev=f'block centre {np.linalg.norm(off[:2])*100:.1f} cm from the base centre, tops {seg["top_cm"]:.0f}/{base_now["top_cm"]:.0f} cm'
                 cond=f'The {s._name()} rests on top of the {sup["color"]} object.'
             else:
-                prog,seg,ev=s._progress('release');met=seg is not None and prog>=CARRY_FRAC
+                prog,seg,ev=s._progress('release');met=None if seg is None else prog>=CARRY_FRAC
                 off=None;cond=f'The {s._name()} has been moved about {np.linalg.norm(s.ctx["carry"][:2])*100:.0f} cm {s._dir(s.ctx["carry"])}.'
+            if met is None:   # not seen again: the watcher cannot judge the step, so it lets it pass (verify decides;
+                # twin-amp: 9 of the 12 'not found' releases were episodes that had succeeded)
+                s._count('release','unknown');s.log(f'  watcher release: cannot judge ({ev}): pass');s.ctx['carried']=False;return
             if s._decide('release',met,ev,cond):
                 if k:s._count('release','recovered')
                 s.ctx['carried']=False;return

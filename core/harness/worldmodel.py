@@ -186,19 +186,35 @@ class OraclePerceiver:
         if ax@np.asarray(ref['axis'])<0:ax=-ax
         return dict(ref,P=P,ctr=c.tolist(),axis=ax.tolist())
 
-def predicate(env,success,t0):
-    """success of the plan in the belief state: {'kind':'rotated','min_deg'} | {'kind':'lifted','min_cm'} | {'kind':'moved','min_cm'}"""
+PLACE_TOL_CM=5.0     # 'placed': the object rests within this of where the plan's moves carry it (= router verify's tol_cm default)
+PLACED_DEST=os.environ.get('DORA_WM_PLACED','dest')!='carry'   # 'carry' = the old proxy (moved >= min_cm), for A/B
+PLACE_REST_CM=2.2    # and its centre at most this above where it started (evalsuite: on the floor or the 12 mm square)
+
+def carry(plan):
+    """(dx, dy) in m: where the plan's move steps carry the grasped object"""
+    return np.sum([[float(st.get('dx',0)),float(st.get('dy',0))] for st in plan.get('steps',[]) if st.get('op')=='move'] or [[0.0,0.0]],axis=0)
+
+def predicate(env,success,t0,plan=None):
+    """success of the plan in the belief state: {'kind':'rotated','min_deg'} | {'kind':'lifted','min_cm'} | {'kind':'moved','min_cm'}
+    | {'kind':'placed'}. 'placed' with the plan given is judged like the evaluator and the robot's own check: the object rests
+    (not held, not lifted) within tol_cm of the carry destination; without the plan it falls back to the old carry-distance proxy."""
     tw=env.tw;k=success['kind']
     if k=='rotated':
         ang=abs(math.degrees(tw.d.joint('target_hinge').qpos[0]));return ang>=taskdef.ROTATE_MIN_DEG,{'deg':round(ang,1)}
     p=tw.d.body('target').xpos.copy();dz=(p[2]-t0[2])*100;dd=np.linalg.norm(p[:2]-t0[:2])*100
     if k=='lifted':return dz>=taskdef.threshold(success),{'dz_cm':round(dz,1)}
+    if k=='placed' and plan is not None and PLACED_DEST:
+        cv=carry(plan);dest=np.linalg.norm(p[:2]-t0[:2]-cv)*100;held='target' in tw._gripper_contacts()
+        ok=dest<=success.get('tol_cm',PLACE_TOL_CM) and dz<=PLACE_REST_CM and not held
+        return bool(ok),{'moved_cm':round(dd,1),'dest_cm':round(dest,1),'carry_cm':round(float(np.linalg.norm(cv))*100,1),'held':held,'dz_cm':round(dz,1)}
     if k in('moved','placed'):return dd>=taskdef.threshold(success),{'moved_cm':round(dd,1)}
     return False,{}
 
 def progress(out,success):
     """0..1 fraction of the success threshold reached in a rollout"""
     k=success['kind']
+    if k=='placed' and 'dest_cm' in out:   # how much of the way to the destination (1 = on it), 0 while still held
+        return 0.0 if out.get('held') else float(max(0.0,min(1.0,1-out['dest_cm']/max(out['carry_cm'],1.0))))
     v={'rotated':out.get('deg',0),'lifted':out.get('dz_cm',0),'moved':out.get('moved_cm',0),'placed':out.get('moved_cm',0)}.get(k,0) or 0
     thr=taskdef.threshold(success)
     return float(max(0.0,min(1.0,v/thr)))
@@ -231,7 +247,7 @@ def rollout(args):
     try:executor.run(sk,plan,variant,ref,base=True)
     except SkillError as e:err=e.info
     except Exception as e:err={'what':'exception','detail':repr(e)[:200]}
-    ok,info=predicate(env,plan['success'],t0)
+    ok,info=predicate(env,plan['success'],t0,plan)
     if rend:env.tw.render.close();env.tw.render=None
     return {'ok':bool(ok),'err':err,**info,'sim_s':round(env.clock(),1),'wall_s':round(time.time()-t,2),**({'ev':ev} if ev is not None else {})}
 
