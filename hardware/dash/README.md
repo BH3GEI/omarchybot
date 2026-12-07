@@ -49,6 +49,6 @@ Secrets:
 
 Commands:
 - Redeploy the robots: `dash/deploy_public.sh`.
-- Redeploy the page: `cd dash/vercel && vercel deploy --prod --token … --scope bh3geis-projects`, then `vercel alias set <deployment> dora-robots-bh3gei.vercel.app`.
+- Redeploy the page: `cd dash/vercel && vercel deploy --prod --token … --scope <team>`, then `vercel alias set <deployment> <your-project>.vercel.app`.
 
 Not yet done: the streamer and frpc do not start on reboot. After a robot reboots, run `python3 remote.py A '~/dora-stream/start.sh' </dev/null` (and the same for B).
