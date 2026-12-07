@@ -219,7 +219,8 @@ class Harness:
         if k=='placed':
             # the object should now rest where the program's moves carried it: look there and compare
             mv=np.sum([[float(st.get('dx',0)),float(st.get('dy',0)),0.0] for st in plan['steps'] if st['op']=='move'],axis=0)
-            want=executor.shift(ref,mv)
+            bs=s.sk.state.get('base_shift') or 0.0   # the carry may have driven the base (skills.MOVE_BASE)
+            want=executor.shift(ref,mv-[bs,0,0])
             try:seg=s.sk.observe(want,0.3)
             except SkillError:return False,'target not found at the destination'
             if seg['color'].split('-')[0]!=ref['color'].split('-')[0]:return False,f"something else ({seg['color']}) at the destination"

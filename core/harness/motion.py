@@ -131,6 +131,7 @@ class Motion:
         st=getattr(s,'stall',None);g=s.env.raw()['6'];return st is not None and g>GRIPPER['empty']+GRIPPER['stall_margin'] and g>=st-90   # squeeze goal is stall-120
     def base(s,vx,vy,wz,t):
         """base velocity for t seconds (split into <=3 s commands)"""
+        t=float(t)   # the core's gate takes a plain float only (numpy scalars are rejected)
         while t>0.05:
             d=min(3.0,t);s.env.send({'kind':'velocity','velocity':[float(vx),float(vy),float(wz)],'duration':d});t-=d
     def lease(s,sec=90):

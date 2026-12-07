@@ -8,7 +8,7 @@ moves a short straight line to contact.
 
 Skills take a Perceiver (perceiver.locate(ref) -> fresh segment or None) so the same code runs on the twin / robot
 (camera + segmentation) and inside world-model rollouts (belief geometry)."""
-import math
+import math,os
 import numpy as np
 import kin
 from geom import GRIPPER,FLOOR_Z,X_R,X_t
@@ -87,6 +87,11 @@ PUSH_PRESS=0.008      # m: base push: the tips this far past the seen back face 
 PUSH_BACK,PUSH_UP=0.0,0.05    # m: the hand comes down this far behind the start (0: straight above it; further back the case met the deck front) and this far above it
 PUSH_ROLLS=8          # wrist rolls tried per pitch and height (best first)
 PUSH_DECK=0.010       # m: case/housing clearance from the robot's deck (above its surface or ahead of its front)
+# carry: a move whose straight path is out of reach from where the base stands first drives the base (object held)
+# to the nearest offset from which the whole path is reachable. DORA_MOVE_BASE=0 turns it off.
+MOVE_BASE=os.environ.get('DORA_MOVE_BASE','1') not in ('0','off','')
+LAND_X=0.19   # m: = router.LAND_X, grasp-point distance at which the hand reaches the floor with the tool vertical
+MOVE_SHIFTS=(-0.03,0.03,-0.06,0.06,-0.09,0.09,-0.12)
 PUSH_SHIFTS=(0.0,-0.02,0.02,-0.04,0.04,-0.06)   # m: base steps tried when no contact is reachable from where it stands
 PUSH_DZ=0.005         # m: contact heights tried from the wanted one upward in these steps, up to the object's mid-height
 import itertools as _it
@@ -216,8 +221,20 @@ class Skills:
             g=g+t;seg=dict(seg,P=np.asarray(seg['P'])+t,ctr=(np.asarray(seg['ctr'])+t).tolist());reg=reg+t
             c.update(g=g,seg=seg,reg=reg)
             if d<0.003:break
-            try:s.mo.joints(s.mo.solve(g-a*cur,pitch,roll=roll),'servo')
-            except ValueError as e:raise SkillError('unreachable',stage='servo',detail=str(e))
+            try:tg=s.mo.solve(g-a*cur,pitch,roll=roll)
+            except ValueError as e:
+                # a thing on the floor that the correction put too close to (or too far from) the base: drive the
+                # base so the grasp point is at LAND_X again (the hand is still at the standoff, nothing held)
+                off=g[0]-LAND_X if MOVE_BASE and s.low else 0.0
+                if abs(off)<0.015 or abs(off)>0.10:raise SkillError('unreachable',stage='servo',detail=str(e))
+                s.log(f'  servo: grasp point x={g[0]:.3f} out of reach, base {off*100:+.0f} cm')
+                try:s.mo.base(0.04*np.sign(off),0,0,abs(off)/0.04);s.env.wait(0.3)
+                except (Stall,Rejected) as e2:raise SkillError('blocked',stage='servo base',detail=str(e2))
+                s.state['base_shift']=s.state.get('base_shift',0.0)+off;sh=np.array([off,0,0])
+                g=g-sh;seg=dict(seg,P=np.asarray(seg['P'])-sh,ctr=(np.asarray(seg['ctr'])-sh).tolist());c.update(g=g,seg=seg)
+                try:tg=s.mo.solve(g-a*cur,pitch,roll=roll)
+                except ValueError as e3:raise SkillError('unreachable',stage='servo',detail=str(e3))
+            s.mo.joints(tg,'servo')
     def abandon(s,back=0.05):
         """DORA_PIPE: a paused grasp (hand open at the standoff) is not wanted after all: back off along the approach, rest"""
         c=s.paused;s.paused=None
@@ -358,9 +375,28 @@ class Skills:
             if not s.mo.holding():raise SkillError('dropped',stage=f'turn {math.degrees(th):.0f}')
             st['grasp']=g;st['pitch']=pitch;st['approach']=a;got=math.degrees(th);st['arc_got']=got
         return got
+    def _line_ok(s,a,b,pitch,roll,step=0.015):
+        a,b=np.asarray(a,float),np.asarray(b,float);n=max(1,math.ceil(np.linalg.norm(b-a)/step))
+        rr=dict(s.env.raw())
+        try:
+            for i in range(1,n+1):
+                rr={**rr,**s.mo.solve(a+(b-a)*i/n,pitch,roll=roll,raw=rr)}
+                if s.mo.arm._viol(s.mo.arm.q(rr))>1e-9:return False   # the elbow/wrist, not just the tool point, must clear the deck and floor
+            return True
+        except ValueError:return False
     def move(s,d):
-        st=s.state;g=st['grasp'];s.mo.lease(90)
-        try:s.mo.line(g,g+np.asarray(d,float),st['pitch'],st['roll'],label='move')
+        st=s.state;g=np.asarray(st['grasp'],float);d=np.asarray(d,float);s.mo.lease(90)
+        if MOVE_BASE and not s._line_ok(g,g+d,st['pitch'],st['roll']):
+            for off in MOVE_SHIFTS:   # base forward by off: the grasp point moves back by off in the arm frame
+                g2=g-[off,0,0]
+                if s._line_ok(g2,g2+d,st['pitch'],st['roll']):
+                    s.log(f'  move: path out of reach here, base {off*100:+.0f} cm first')
+                    try:s.mo.base(0.04*np.sign(off),0,0,abs(off)/0.04);s.env.wait(0.3)
+                    except (Stall,Rejected) as e:raise SkillError('blocked',stage='move base',detail=str(e))
+                    st['base_shift']=st.get('base_shift',0.0)+off;g=g2;st['grasp']=g
+                    if not s.mo.holding():raise SkillError('dropped',stage='move base')
+                    break
+        try:s.mo.line(g,g+d,st['pitch'],st['roll'],label='move')
         except ValueError as e:raise SkillError('unreachable',stage='move',detail=str(e))
         except (Stall,Rejected) as e:raise SkillError('blocked',stage='move',detail=str(e))
         st['grasp']=g+np.asarray(d,float)
