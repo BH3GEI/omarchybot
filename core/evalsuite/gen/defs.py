@@ -35,7 +35,7 @@ def door_fail(t0,t1,aux,info):return 'no_push' if info['door_deg']<3 else 'parti
 # ------------------------------------------------------------------------------------------------ cup_push
 ZH=0.065
 import os as _os
-_COLL=set(filter(None,_os.environ.get('DORA_TWIN_COLL','chassis').split(',')))-{'off'}   # = sim/twin.COLL
+_COLL=set(filter(None,_os.environ.get('DORA_TWIN_COLL','chassis,cam,cup').split(',')))-{'off'}   # = sim/twin.COLL
 # the cup's free joint: x/y drag 5 N s/m against contact blow-ups (round 9); twin-clip: nothing else (the old free joint
 # also took the default class's frictionloss 0.03 N m + armature 0.02 on its rotations: a tilted cup could not fall)
 _J0=' frictionloss="0" armature="0"'

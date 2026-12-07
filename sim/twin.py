@@ -30,10 +30,10 @@ JOINTS=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','g
 #   chassis  the arm collides with the chassis box (a finger went 2 cm into it in stack_blocks)
 #   cup      cup_push's cup: plain free body (the free joint inherited the arm joints' frictionloss 0.03 N m and armature,
 #            so a cup tilted 31 deg on its rim stayed there); the 5 N s/m anti-blow-up drag stays, on x/y only
-# Default = chassis only (clip_results/STATUS: neutral everywhere). cam and cup are physically right but the push skill
-# relied on the missing physics (camera case through door/button: door_push memory 15->4/20; cup pushed at mid height
-# 7.5 cm > tip height r/mu = 4.4 cm: cup_push 19->0/40), so they stay opt-in (DORA_TWIN_COLL=cam,chassis,cup) until push is fixed.
-COLL=set(filter(None,__import__('os').environ.get('DORA_TWIN_COLL','chassis').split(',')))-{'off'}
+# Default = chassis,cam,cup since push was reworked (experiments/push-fix): door/cup/button held-out 33 -> 61/120 with these
+# collisions on, valve_turn memory/retry 136 -> 135/160, other tasks unchanged except
+# handle_grasp 6 -> 3/20 (n.s.; likely the camera case on the valve body, not yet confirmed). DORA_TWIN_COLL=chassis restores the old default.
+COLL=set(filter(None,__import__('os').environ.get('DORA_TWIN_COLL','chassis,cam,cup').split(',')))-{'off'}
 # twin-mj4b: DORA_MJ_SPEC=1 turns on MuJoCo 4's speculative contacts (<option><flag speculative="enable"/>, off by default in
 # 4.0.x; no parameters of its own: a geom counts as fast when one step's travel exceeds its smallest AABB half-extent).
 # Unset/0 = the XML is byte-identical to before; MuJoCo 3.x does not know the flag, so =1 there fails at load.
