@@ -15,7 +15,7 @@ export PATH=$VENV/bin:$PATH DORA_COORDINATOR_PORT=6213 DORA_DAEMON_LOCAL_LISTEN_
 # as `state` when DORA_ZENOH_CONNECT names it (measured: without it the dynamic `script` node gets no inputs)
 ZENOH=127.0.0.1:7461
 STORE=$HOME/.hub-control/coordinator.redb
-declare -A ARM=([A]=5B79016080 [B]=5B79014889) BASE=([A]=5B79015830 [B]=5B8E112713)
+declare -A ARM=([A]=5B8E112751 [B]=5B79015346) BASE=([A]=5B79015830 [B]=5B79016073)   # keep in sync with hardware/deploy.py PORTS
 port(){ echo /dev/serial/by-id/usb-1a86_USB_Single_Serial_$1-if00; }
 running(){ pgrep -f "$VENV/bin/dora $1" >/dev/null; }
 case "${1:-status}" in

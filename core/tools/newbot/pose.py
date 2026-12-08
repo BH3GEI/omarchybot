@@ -22,7 +22,13 @@ if len(sys.argv)>1 and sys.argv[1]=='home':J2MAX=900   # folding home only lower
 def sm(v,bits):return -(v&((1<<bits)-1)) if v&(1<<bits) else v
 def _arm(p):
     with T.ServoBus(p) as b:return b.ping(1) is not None
-port=next(p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if _arm(p))
+def _pick(env,test):
+    """ARM_PORT/BASE_PORT env wins; else the single matching bus. Several matches (e.g. a 2nd arm board plugged in) -> refuse instead of guessing."""
+    if os.environ.get(env):return os.environ[env]
+    m=[p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if test(p)]
+    if len(m)!=1:raise SystemExit(f'{env}: {len(m)} matching buses {m}; set {env}=/dev/serial/by-id/...')
+    return m[0]
+port=_pick('ARM_PORT',_arm)
 with T.ServoBus(port) as b:
     ids=range(1,7)
     if not os.path.exists(HOME):

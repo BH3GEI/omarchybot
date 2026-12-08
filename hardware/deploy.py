@@ -4,7 +4,7 @@ from pathlib import Path
 from remote import remote
 ROOT=Path(__file__).resolve().parent
 DEST='codex-dora-control-20261028'
-PORTS={'A':('5B8E112751','5B79018143'),'B':('5B79015346','5B79016073')}   # (arm, base) serials; new boards 2026-11-05 (old: A 5B79016080/5B79015830, B 5B79014889/5B8E112713)
+PORTS={'A':('5B8E112751','5B79015830'),'B':('5B79015346','5B79016073')}   # (arm, base) serials; A base back on 5B79015830 after the 2026-12 reassembly (11-05: A base 5B79018143) (old: A 5B79016080/5B79015830, B 5B79014889/5B8E112713)
 def deploy(bot):
     blob=io.BytesIO()
     with tarfile.open(fileobj=blob,mode='w') as t:

@@ -213,8 +213,14 @@ def camera(m, stop):
 
 def stopped(): return any(os.path.exists(p) for p in STOPS)
 
+def _pick(env,test):
+    """ARM_PORT/BASE_PORT env wins; else the single matching bus. Several matches (e.g. a 2nd arm board plugged in) -> refuse instead of guessing."""
+    if os.environ.get(env):return os.environ[env]
+    m=[p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if test(p)]
+    if len(m)!=1:raise SystemExit(f'{env}: {len(m)} matching buses {m}; set {env}=/dev/serial/by-id/...')
+    return m[0]
 def main():
-    port = next(p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if _arm(p))
+    port = _pick('ARM_PORT',_arm)
     with T.ServoBus(port) as b:
         m = Motion(b); open(os.path.join(HOME, 'motion.pid'), 'w').write(str(os.getpid()))
         log(ev='start', bot=BOT, home=m.home)

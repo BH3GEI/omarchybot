@@ -1,3 +1,4 @@
+import os
 import sys;sys.path.insert(0,'/home/HwHiAiUser/calibrate-so101')
 #!/usr/bin/env python3
 """底盘舵机 + SO101 机械臂硬件冒烟测试.
@@ -1074,7 +1075,13 @@ def _base(p):
     try:
         with ServoBus(p) as b:return all(b.ping(i) is not None for i in (7,8,9))
     except Exception:return False
-port=next(p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if _base(p))
+def _pick(env,test):
+    """ARM_PORT/BASE_PORT env wins; else the single matching bus. Several matches (e.g. a 2nd arm board plugged in) -> refuse instead of guessing."""
+    if os.environ.get(env):return os.environ[env]
+    m=[p for p in sorted(glob.glob('/dev/serial/by-id/usb-1a86*')) if test(p)]
+    if len(m)!=1:raise SystemExit(f'{env}: {len(m)} matching buses {m}; set {env}=/dev/serial/by-id/...')
+    return m[0]
+port=_pick('BASE_PORT',_base)
 if subprocess.run(['fuser',port],capture_output=True).returncode==0:raise SystemExit('base port busy')
 sys.stdout=sys.stderr
 rotate_chassis_in_place(port,1_000_000,[7,8,9],float(sys.argv[2])/360,500,sys.argv[1])
