@@ -82,6 +82,8 @@ PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False)
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
+OBS_XY=os.environ.get('DORA_OBS_XY','1') not in ('0','off','')   # observe: re-find by colour and floor position when the 3-D match fails
+OBS_XY_R=0.07
 PUSH_GAIN=float(os.environ.get('DORA_PUSH_GAIN','1'))   # base push: drive this many times the wanted distance (a drive against the object falls short). 2: cup 33 -> 42 / 160 but door 151 -> 144 (experiments/push-fix), kept at 1
 PUSH_V=float(os.environ.get('DORA_PUSH_V','0.03'))           # m/s: base speed while it pushes (0.06 / 0.10: 61 -> 65, not significant)
 PUSH_PRESS=0.008      # m: base push: the tips this far past the seen back face before the base drives
@@ -180,6 +182,13 @@ class Skills:
         try:s.mo.look(ref['ctr'],dist)
         except ValueError as e:raise SkillError('cannot_look',detail=str(e))
         seg=s.per.locate(ref)
+        if seg is None and OBS_XY and s.per.last:
+            # the survey view and this one disagree in height by up to ~10 cm (camera pose error under joint-zero
+            # offsets; button_press), while across the floor they agree within a few cm: take the one segment of the
+            # same colour within OBS_XY_R horizontally
+            fam=lambda g:g['color'].split('-')[0];c0=np.asarray(ref['ctr'])[:2]
+            near=[g for g in s.per.last[1] if fam(g)==fam(ref) and np.linalg.norm(np.asarray(g['ctr'])[:2]-c0)<=OBS_XY_R]
+            if len(near)==1:seg=near[0];s.log(f"  observe: target re-found by colour and floor position ({(seg['ctr'][2]-ref['ctr'][2])*100:+.1f} cm in height)")
         if seg is None:raise SkillError('target_lost',where='observe')
         if s.turn_est is not None:s.state['look']=(s.per.last[0],seg)   # the frame turn() estimates the lever angle from
         return seg
