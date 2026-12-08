@@ -13,7 +13,9 @@ ROOT=Path(__file__).resolve().parents[1]
 from evalsuite import tasks as T,paths as P,navcore as N
 from evalsuite.envwrap import SuiteEnv,LimitHit
 
-CLAIM_X=(0.16,0.26);CLAIM_Y=0.05
+NEAR_BIAS=float(__import__('os').environ.get('DORA_NAV_BIAS','0.035'))   # m: the target seen up close reads this much further than it is (find_avoid: seen 21-22 cm, truth 14.4-15.0); stop and claim this much further out
+CLAIM_X=(0.16+NEAR_BIAS,0.26+NEAR_BIAS);CLAIM_Y=0.05
+STAND=N.STAND+NEAR_BIAS   # the scene generator keeps navcore.STAND (layout acceptance must not depend on this)
 TARGET_COLOR='purple'
 SYSTEM="""You see wrist-camera views from a small mobile robot, with numbered coloured outlines (segments) and a table of them.
 Pick the one segment that is the object the task asks for. The same object may appear as several segments (different views);
@@ -64,6 +66,24 @@ def imagine_route(pts,cmds):
         drive(env,sk,cmds)
     except Exception:pass
     return bool(env.hits),round(time.time()-t,1)
+
+FINE=__import__('os').environ.get('DORA_NAV_FINE','1') not in ('0','off','')
+FINE_R=0.15   # m: a target seen further than this from where the drive should have put it is not the same one (or a search is needed)
+def fine(env,sk,h,tseg,log=print):
+    """part of the same attempt: look again after the drive and, when the target (same colour, near where the drive
+    should have put it) is outside the claim region, translate once at the current heading so it sits at STAND, 0.
+    The drive's yaw slip leaves the target 6-11 cm to the side (find_avoid memory, held-out 1000-1019)."""
+    views,segs,planes=h.survey();fam=tseg['color'].split('-')[0];want=np.array([STAND,0.0])
+    near=[s for s in segs if s['color'].split('-')[0]==fam and np.linalg.norm(np.asarray(s['ctr'][:2])-want)<FINE_R]
+    if not near:log('  fine: target not seen near the goal');return
+    best=min(near,key=lambda s:np.linalg.norm(np.asarray(s['ctr'][:2])-want))
+    same=[s for s in near if np.linalg.norm(np.subtract(s['ctr'][:2],best['ctr'][:2]))<0.12]
+    w=np.array([s['n'] for s in same],float);txy=(np.array([s['ctr'][:2] for s in same])*w[:,None]).sum(0)/w.sum()
+    if CLAIM_X[0]+0.02<=txy[0]<=CLAIM_X[1]-0.02 and abs(txy[1])<=CLAIM_Y-0.02:log(f'  fine: target at x {txy[0]*100:.0f}, y {txy[1]*100:.0f} cm, no correction');return
+    plans=N.plan(obstacle_points(segs,planes,txy),txy,margin=0.02,psis=[0.0],stand=STAND)
+    if not plans:log('  fine: no clear translation');return
+    log(f'  fine: target at x {txy[0]*100:.0f}, y {txy[1]*100:.0f} cm, translate {np.round(plans[0]["goal"],2).tolist()}')
+    drive(env,sk,N.commands(plans[0]['waypoints'],0.0,0.0))
 
 def run_nav(job):
     import worldmodel as wmm
@@ -121,7 +141,7 @@ def run_nav(job):
             if k>=attempts:break
             pts=obstacle_points(segs,planes,txy)
             margin=[0.035,0.02,0.01][min(k,2)]
-            plans=N.plan(pts,txy,margin=margin)
+            plans=N.plan(pts,txy,margin=margin,stand=STAND)
             if not plans:
                 rec['attempts'].append({'ok':False,'err':{'what':'no_route'},'evidence':f'no route with margin {margin}'});log('  no route');continue
             chosen=plans[0]
@@ -138,6 +158,7 @@ def run_nav(job):
             except LimitHit:raise
             except Exception as e:err={'what':'rejected' if 'Rejected' in type(e).__name__ else 'exception','detail':repr(e)[:150]}
             rec['attempts'].append({'ok':False,'err':err,'evidence':'driven','driven':True,'variant':{'psi':chosen['psi']}})
+            if FINE and err is None:fine(env,sk,h,tseg,log)
     except LimitHit:pass
     except Exception as e:
         import traceback;traceback.print_exc();crash=repr(e)[:300]

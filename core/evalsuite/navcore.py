@@ -69,16 +69,16 @@ class Grid:
             out.append(P[j]);i=j
         return out
 
-def goal_pose(target_xy,psi):
-    return np.asarray(target_xy)-STAND*np.array([math.cos(psi),math.sin(psi)]),psi
+def goal_pose(target_xy,psi,stand=None):
+    return np.asarray(target_xy)-(STAND if stand is None else stand)*np.array([math.cos(psi),math.sin(psi)]),psi
 
-def plan(obs,target_xy,start=(0.0,0.0,0.0),margin=0.05,psis=None,avoid_target=0.0):
+def plan(obs,target_xy,start=(0.0,0.0,0.0),margin=0.05,psis=None,avoid_target=0.0,stand=None):
     """-> list of candidate plans sorted by cost: {'psi','goal','waypoints','cost'}. Translation at the start heading,
     then rotate in place to psi. obs: (N,2) obstacle points in the start frame."""
     psis=np.radians([0,10,-10,20,-20,30,-30,45,-45,60,-60]) if psis is None else psis
     start=np.asarray(start,float);grid=Grid(obs,start[2],margin);out=[]
     for psi in psis:
-        b,_=goal_pose(target_xy,psi)
+        b,_=goal_pose(target_xy,psi,stand)
         # the final pose and every heading on the way must be clear
         steps=np.linspace(start[2],psi,max(2,int(abs(psi-start[2])/math.radians(5))+2))
         if any(hits(obs,(b[0],b[1],h),margin) for h in steps):continue
