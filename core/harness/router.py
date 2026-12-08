@@ -28,6 +28,7 @@ import rtime
 PIPE=os.environ.get('DORA_PIPE','0') not in ('0','off','')
 BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a base-driven push: no claim unless the drive is measured
 BASE_OVER=float(os.environ.get('DORA_BASE_OVER','0.01'))   # m: a measured drive longer than the command by more than this is a mismatch (a stalled drive is shorter, never longer); <0: off
+BASE_ANY=os.environ.get('DORA_BASE_ANY','1') not in ('0','off','')   # the base check also after drives that net to 0 (back, then ahead)
 SEEN_ALL=os.environ.get('DORA_SEEN_ALL','0') not in ('0','off','')   # the same correction after every push (under test)
 MEM_SHIFT=os.environ.get('DORA_MEM_SHIFT','1') not in ('0','off','')   # memory variant out of reach here: move its base offset (screen)
 PUSH_CHECK=os.environ.get("DORA_PUSH_CHECK","1") not in ("0","off","")   # twin-push: a push the arm could not finish past min_cm is not a success
@@ -250,8 +251,9 @@ class Harness:
             # the robot's own shift measured on objects of another colour from the first survey, seen in this same frame:
             # a drive may have stalled against the object (odometry reports the command), and a centroid seen from
             # another arm pose is off by cm (joint-zero errors) - common to everything in one frame, so it cancels
-            tb=s._base_seen(ref,bs) if BASE_SEEN and (bs or SEEN_ALL) else None
-            if tb is None and bs and BASE_SEEN:return False,'target found, but how far the base drove is not seen (no other object in view)'
+            drove=bool(bs) or bool(BASE_ANY and pu and pu.get('base'))   # any base drive in the push, even one whose commands net to 0
+            tb=s._base_seen(ref,bs) if BASE_SEEN and (drove or SEEN_ALL) else None
+            if tb is None and drove and BASE_SEEN:return False,'target found, but how far the base drove is not seen (no other object in view)'
             if tb is not None and bs and BASE_OVER>=0 and tb[0]*np.sign(bs)>abs(bs)+BASE_OVER:
                 return False,f'target found, but the base travel seen ({tb[0]*100:.1f} cm) is longer than commanded ({bs*100:.1f} cm): the reference object is mismatched'
             if tb is not None:ref=executor.shift(ref,[bs-tb[0],-tb[1],0]);s.sk.state['base_seen']=tb.tolist()

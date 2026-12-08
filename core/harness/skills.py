@@ -479,6 +479,7 @@ class Skills:
         if off:
             s.log(f'  push: base {"ahead" if off>0 else "back"} {abs(off)*100:.0f} cm for a reachable contact')
             s.mo.base(0.04*np.sign(off),0,0,abs(off)/0.04);s.env.wait(0.3);s.state['base_shift']=s.state.get('base_shift',0.0)+off
+        s.state['push']['base']=bool(off) or mode=='base'   # the base drove (back 6 cm then ahead 6 cm nets 0 in base_shift, but a stalled drive does not)
         s.log(f'  push: pitch {pitch:+.2f} case {"up" if up else "back"}, contact {(start[2]-fz)*100:.1f} cm above the floor, '+('arm' if mode=='arm' else 'base drives')+f' {dist*100:.1f} cm')
         contact=start+dvec*(standoff-PUSH_TIP_AHEAD);drove=[0.0]
         def travel():
