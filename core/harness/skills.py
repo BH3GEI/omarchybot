@@ -77,7 +77,7 @@ TURN_MEASURE=__import__('os').environ.get('DORA_TURN','')=='measure'   # off by 
 PUSH_MODE=__import__('os').environ.get('DORA_PUSH','').strip().lower()
 PUSH_Z=0.035          # m above the object's floor: lowest contact tried (a cup r/mu = 3.5/0.8 = 4.4 cm tips over when pushed higher)
 PUSH_TIP_AHEAD=0.01   # m: closed tips ahead of the grasp point along the fingers
-PUSH_CASE_CLEAR=0.008 # m: every camera-case / servo-housing corner (below the object's top) this far behind the pads' front
+PUSH_CASE_CLEAR=float(__import__('os').environ.get('DORA_PUSH_CLEAR','0.008')) # (0.005: cup 26 -> 29 / 160, false claims 10 -> 13, not kept) m: every camera-case / servo-housing corner (below the object's top) this far behind the pads' front
 PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False),(0.8,False),(1.05,False),(1.25,False),(1.45,False))   # (tool pitch, case up), preferred first
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
