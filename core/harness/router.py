@@ -284,6 +284,10 @@ class Harness:
                 # further than the program carried it: something else of its colour near there (the drawer's front, seen
                 # 17-20 cm from where the 13 cm-pulled handle was)
                 return False,f'target centroid moved {d:.1f} cm, more than the program moved it ({np.linalg.norm(mv[:2])*100:.1f} cm): another object'
+            if MOVED_DEST and np.linalg.norm(mv)>0.02 and d<0.5*np.linalg.norm(mv[:2])*100:
+                # the hand travelled the whole move but the part followed less than half of it: it slipped out of the grasp
+                # (drawer pulled 13 cm, opened 2-6 cm, seen 3-4 cm)
+                return False,f'target centroid moved {d:.1f} cm, less than half of what the program moved it ({np.linalg.norm(mv[:2])*100:.1f} cm): slipped'
             # twin-push: pu = the hand's own travel past the contact in the last push
             if PUSH_CHECK and pu is not None and pu.get('blocked') and pu['got']*100<need:
                 return False,f"target centroid moved {d:.1f} cm, but the push stopped {pu['got']*100:.1f} cm past the contact (need {need})"
