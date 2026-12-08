@@ -28,6 +28,8 @@ import rtime
 PIPE=os.environ.get('DORA_PIPE','0') not in ('0','off','')
 BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a base-driven push: no claim unless the drive is measured
 BASE_OVER=float(os.environ.get('DORA_BASE_OVER','0.01'))   # m: a measured drive longer than the command by more than this is a mismatch (a stalled drive is shorter, never longer); <0: off
+PLACE_REL=os.environ.get('DORA_PLACE_REL','1') not in ('0','off','')   # placed on top: height compared with the support in the same frame
+PLACE_SUP_R=0.08
 BASE_ANY=os.environ.get('DORA_BASE_ANY','1') not in ('0','off','')   # the base check also after drives that net to 0 (back, then ahead)
 SEEN_ALL=os.environ.get('DORA_SEEN_ALL','0') not in ('0','off','')   # the same correction after every push (under test)
 MEM_SHIFT=os.environ.get('DORA_MEM_SHIFT','1') not in ('0','off','')   # memory variant out of reach here: move its base offset (screen)
@@ -233,7 +235,20 @@ class Harness:
             # a program that ends higher than it started puts the object on top of something: it must rest up there
             # (a block that slid off the base lies beside it, within the horizontal tolerance; stack_blocks)
             up=sum(float(st.get('dz',0)) for st in plan['steps'] if st['op'] in ('lift','move'))
-            if up>=0.03:
+            if up>=0.03 and PLACE_REL:
+                # heights seen from two arm poses differ by several cm (joint zeros); within one frame they agree. Compare
+                # tops with the nearest thing of another colour in this frame (the support; segmented as 'part' when the
+                # object sits on it): on top, the object's top is about its own height above the support's top; slid off
+                # beside it, only its height minus the support's; nothing near: not on top of anything
+                last=getattr(s.sk.per,'last',None);fam=lambda g:g['color'].split('-')[0];top=lambda g:float(np.percentile(np.asarray(g['P'])[:,2],95))
+                sup=[g for g in (last[1] if last else []) if fam(g)!=fam(seg) and max(g['ext_cm'][:2])<30
+                     and np.linalg.norm(np.subtract(g['ctr'][:2],seg['ctr'][:2]))<PLACE_SUP_R]
+                if not sup:return False,f'target seen {d:.1f} cm from the destination, nothing beneath it in view (placed on top: {up*100:.1f})'
+                g=min(sup,key=lambda g:np.linalg.norm(np.subtract(g['ctr'][:2],seg['ctr'][:2])))
+                P0=np.asarray(ref['P'])[:,2];h0=float(np.percentile(P0,95)-np.percentile(P0,5))
+                rise=(top(seg)-top(g))*100;need=max(50*up,75*h0)
+                if rise<need:return False,f"target seen {d:.1f} cm from the destination but its top only {rise:.1f} cm above the {g['color']} beneath (need {need:.1f})"
+            elif up>=0.03:
                 rise=(float(seg['ctr'][2])-float(ref['ctr'][2]))*100
                 if rise<50*up:return False,f'target seen {d:.1f} cm from the destination but only {rise:.1f} cm higher (placed on top: {up*100:.1f})'
             return d<=plan['success'].get('tol_cm',5),f'target seen {d:.1f} cm from the destination'

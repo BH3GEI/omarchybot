@@ -82,6 +82,7 @@ PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False)
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
+CARRY_UP=float(os.environ.get('DORA_CARRY_UP','0.03'))   # m: a held object is carried this far above the higher end (0: straight line)
 OBS_XY=os.environ.get('DORA_OBS_XY','1') not in ('0','off','')   # observe: re-find by colour and floor position when the 3-D match fails
 OBS_XY_R=0.07
 PUSH_GAIN=float(os.environ.get('DORA_PUSH_GAIN','1'))   # base push: drive this many times the wanted distance (a drive against the object falls short). 2: cup 33 -> 42 / 160 but door 151 -> 144 (experiments/push-fix), kept at 1
@@ -195,7 +196,7 @@ class Skills:
     def grasp(s,ref,approach='top',offset=0.0,dz=0.0,standoff=0.07,servo=3,observe=True,pause=False):
         """pause=True (DORA_PIPE): stop after the servo at the standoff (pre-grasp pose, nothing near the part yet) and
         keep the state; grasp_resume() finishes the grasp exactly as an uninterrupted call would."""
-        s.mo.lease(90)
+        s.mo.lease(90);s.state['lifted']=False
         seg=s.observe(ref) if observe else ref
         import rtime;rtime.mark('g_observe',s.env)
         pitch=pitch_of(approach);g,close=s.grasp_geom(seg,approach,offset,dz);a=s.approach_dir(pitch,g)
@@ -322,7 +323,8 @@ class Skills:
         try:s.mo.line(g,g+[0,0,dz],st['pitch'],st['roll'],label='lift')
         except ValueError as e:raise SkillError('unreachable',stage='lift',detail=str(e))
         except (Stall,Rejected) as e:raise SkillError('blocked',stage='lift',detail=str(e))
-        st['grasp']=g+[0,0,dz];s.env.wait(0.5)
+        if not st.get('lifted'):st['z0']=float(g[2])   # the grasp height on its support
+        st['grasp']=g+[0,0,dz];s.env.wait(0.5);st['lifted']=True   # off its support: a later move may carry it over things
         if not s.mo.holding():raise SkillError('dropped',jaw=s.env.raw()['6'])
     def turn(s,pivot,axis,deg,step=10,follow=1.0,regrasp=6,approach=None,offset=None):
         """rotate the held object about a hinge (pivot point, axis) by deg (ratchet). The tool pitch turns with the
@@ -451,7 +453,16 @@ class Skills:
                     st['base_shift']=st.get('base_shift',0.0)+off;g=g2;st['grasp']=g
                     if not s.mo.holding():raise SkillError('dropped',stage='move base')
                     break
-        try:s.mo.line(g,g+d,st['pitch'],st['roll'],label='move')
+        pts=[g,g+d]
+        # only a lifted object (not a part still attached: a drawer handle pulled level) put down >= 3 cm higher than it
+        # started, i.e. on top of something (pick_place puts it down at about its old height: unchanged)
+        if CARRY_UP>0 and st.get('lifted') and float((g+d)[2])-st.get('z0',np.inf)>=0.03 and s.mo.holding() and np.linalg.norm(d[:2])>0.05:
+            # carry over, not through: rise above the higher end by CARRY_UP, travel level, come down. A straight
+            # diagonal carry onto a support dragged the held block over its edge (stack_blocks: 0.6 cm clearance)
+            top=max(0.0,float(d[2]))+CARRY_UP;arc=[g,g+[0,0,top],g+[d[0],d[1],top],g+d]
+            if all(s._line_ok(a,b,st['pitch'],st['roll']) for a,b in zip(arc[:-1],arc[1:])):pts=arc;s.log(f'  move: carry {top*100:.0f} cm up, across, down')
+        try:
+            for k,(a,b) in enumerate(zip(pts[:-1],pts[1:])):s.mo.line(a,b,st['pitch'],st['roll'],label='move' if len(pts)==2 else f'move {k+1}/{len(pts)-1}')
         except ValueError as e:raise SkillError('unreachable',stage='move',detail=str(e))
         except (Stall,Rejected) as e:raise SkillError('blocked',stage='move',detail=str(e))
         st['grasp']=g+np.asarray(d,float)
