@@ -82,6 +82,7 @@ PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False)
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
+PUSH_GAIN=float(os.environ.get('DORA_PUSH_GAIN','1'))   # base push: drive this many times the wanted distance (a drive against the object falls short). 2: cup 33 -> 42 / 160 but door 151 -> 144 (experiments/push-fix), kept at 1
 PUSH_V=float(os.environ.get('DORA_PUSH_V','0.03'))           # m/s: base speed while it pushes (0.06 / 0.10: 61 -> 65, not significant)
 PUSH_PRESS=0.008      # m: base push: the tips this far past the seen back face before the base drives
 PUSH_BACK,PUSH_UP=0.0,0.05    # m: the hand comes down this far behind the start (0: straight above it; further back the case met the deck front) and this far above it
@@ -497,8 +498,8 @@ class Skills:
             if mode=='base':
                 # the arm holds the tips on the back face and the base drives the rest (the arm cannot reach the end
                 # of a low push: reachgrid.py); the drive is undone by the router like DORA_GRIP=fwd's (base_shift)
-                t=dist/PUSH_V;s.mo.base(PUSH_V,0,0,t);s.env.wait(0.3);drove[0]=dist
-                s.state['base_shift']=s.state.get('base_shift',0.0)+dist
+                dd=dist*PUSH_GAIN;t=dd/PUSH_V;s.mo.base(PUSH_V,0,0,t);s.env.wait(0.3);drove[0]=dd
+                s.state['base_shift']=s.state.get('base_shift',0.0)+dd
         except ValueError as e:s.state['push'].update(got=travel(),blocked=True);raise SkillError('unreachable',stage='push',detail=str(e))
         except (Stall,Rejected) as e:s.state['push'].update(got=travel(),blocked=True);raise SkillError('blocked',stage='push',detail=str(e))
         finally:s.state.update(grasp=s.m.grasp_point(s.env.raw()),pitch=pitch,roll=roll,approach=dvec,holding=False)   # retreat: straight back off the object first (rising along the fingers with them still on a tall object's back dragged it over: cupdiag.py)
