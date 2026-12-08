@@ -30,6 +30,8 @@ BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a
 BASE_OVER=float(os.environ.get('DORA_BASE_OVER','0.01'))   # m: a measured drive longer than the command by more than this is a mismatch (a stalled drive is shorter, never longer); <0: off
 PLACE_REL=os.environ.get('DORA_PLACE_REL','1') not in ('0','off','')   # placed on top: height compared with the support in the same frame
 PLACE_SUP_R=0.08
+PLACE_BLOCKED=os.environ.get('DORA_PLACE_BLOCKED','1') not in ('0','off','')   # placed on top: no claim after a carry blocked on the way
+PLACE_LOW=os.environ.get('DORA_PLACE_LOW','1') not in ('0','off','')   # support = the lowest-topped candidate (0: the nearest)
 BASE_ANY=os.environ.get('DORA_BASE_ANY','1') not in ('0','off','')   # the base check also after drives that net to 0 (back, then ahead)
 SEEN_ALL=os.environ.get('DORA_SEEN_ALL','0') not in ('0','off','')   # the same correction after every push (under test)
 MEM_SHIFT=os.environ.get('DORA_MEM_SHIFT','1') not in ('0','off','')   # memory variant out of reach here: move its base offset (screen)
@@ -244,9 +246,11 @@ class Harness:
                 sup=[g for g in (last[1] if last else []) if fam(g)!=fam(seg) and max(g['ext_cm'][:2])<30
                      and np.linalg.norm(np.subtract(g['ctr'][:2],seg['ctr'][:2]))<PLACE_SUP_R]
                 if not sup:return False,f'target seen {d:.1f} cm from the destination, nothing beneath it in view (placed on top: {up*100:.1f})'
-                g=min(sup,key=lambda g:np.linalg.norm(np.subtract(g['ctr'][:2],seg['ctr'][:2])))
+                # the lowest-topped one is what it stands on (the object's own shaded faces can come out in the support's
+                # colour, with the object's top: stack_blocks)
+                g=min(sup,key=top) if PLACE_LOW else min(sup,key=lambda g:np.linalg.norm(np.subtract(g['ctr'][:2],seg['ctr'][:2])))
                 P0=np.asarray(ref['P'])[:,2];h0=float(np.percentile(P0,95)-np.percentile(P0,5))
-                rise=(top(seg)-top(g))*100;need=max(50*up,75*h0)
+                rise=(top(seg)-top(g))*100;need=max(90*up,75*h0)   # up ~ the support's height: on top the object's top is its own height above the support's, leaning beside it less
                 if rise<need:return False,f"target seen {d:.1f} cm from the destination but its top only {rise:.1f} cm above the {g['color']} beneath (need {need:.1f})"
             elif up>=0.03:
                 rise=(float(seg['ctr'][2])-float(ref['ctr'][2]))*100
@@ -445,6 +449,11 @@ class Harness:
             if plan['success']['kind']!='lifted':s.sk.release();s.sk.retreat()
             try:ok,ev=s.verify(plan,ref_now,mot_now,None)   # verify even after a skill error: partial progress counts
             except Exception as e:ok,ev=False,f'verify failed: {e!r}'[:120]
+            if ok and PLACE_BLOCKED and err is not None and err.get('what')=='blocked' and err.get('stage')=='move' and plan['success']['kind']=='placed' \
+               and sum(float(st.get('dz',0)) for st in plan['steps'] if st['op'] in ('lift','move'))>=0.03:
+                # a carry onto something that stopped on the way down let go of the object on the support's edge: it is
+                # seen on top, then slides off (stack_blocks retry 1075)
+                ok=False;ev=ev+' (but the carry was blocked on the way down: not claimed)'
             if err is not None:ev=f"skill error {err.get('what')} {err.get('stage','')}; then {ev}"
             rtime.mark('verify',s.env);s.log(f'  verify: {ok} ({ev})')
             att={'variant':v,'predicted':p,'ok':ok,'evidence':ev,'err':err,'exec_sim_s':round(s.env.clock()-sim1,1)}
