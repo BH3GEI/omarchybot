@@ -30,6 +30,8 @@ BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a
 BASE_OVER=float(os.environ.get('DORA_BASE_OVER','0.01'))   # m: a measured drive longer than the command by more than this is a mismatch (a stalled drive is shorter, never longer); <0: off
 PLACE_REL=os.environ.get('DORA_PLACE_REL','1') not in ('0','off','')   # placed on top: height compared with the support in the same frame
 PLACE_SUP_R=0.08
+MOVED_NEAR=os.environ.get('DORA_MOVED_NEAR','1') not in ('0','off','')   # 'moved': re-find by colour within MOVED_NEAR_R when the shape match fails
+MOVED_NEAR_R=0.12
 MOVED_DEST=os.environ.get('DORA_MOVED_DEST','1') not in ('0','off','')   # 'moved': look first where the plan's moves took it
 PLACE_BLOCKED=os.environ.get('DORA_PLACE_BLOCKED','1') not in ('0','off','')   # placed on top: no claim after a carry blocked on the way
 PLACE_LOW=os.environ.get('DORA_PLACE_LOW','1') not in ('0','off','')   # support = the lowest-topped candidate (0: the nearest)
@@ -269,6 +271,12 @@ class Harness:
             for r in look:
                 try:seg=s.sk.observe(r,0.3);break
                 except SkillError:continue
+            if seg is None and MOVED_NEAR and getattr(s.sk.per,'last',None):
+                # a hinged part swings sideways (a door pushed open: its centre 9-12 cm from where it was and from the push
+                # line), past the 7 cm re-identification radius: take the one segment of its colour within MOVED_NEAR_R
+                fam=lambda g:g['color'].split('-')[0];c0=np.asarray(ref['ctr'])[:2]
+                near=[g for g in s.sk.per.last[1] if fam(g)==fam(ref) and max(g['ext_cm'][:2])<40 and np.linalg.norm(np.asarray(g['ctr'])[:2]-c0)<=MOVED_NEAR_R]
+                if len(near)==1:seg=near[0];s.log(f"  verify: target re-found by colour {np.linalg.norm(np.asarray(seg['ctr'])[:2]-c0)*100:.1f} cm from where it was")
             if seg is None:return False,'target not found again'
             # the robot's own shift measured on objects of another colour from the first survey, seen in this same frame:
             # a drive may have stalled against the object (odometry reports the command), and a centroid seen from
