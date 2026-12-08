@@ -82,7 +82,7 @@ PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False)
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
-PUSH_V=0.03           # m/s: base speed while it pushes
+PUSH_V=float(os.environ.get('DORA_PUSH_V','0.03'))           # m/s: base speed while it pushes (0.06 / 0.10: 61 -> 65, not significant)
 PUSH_PRESS=0.008      # m: base push: the tips this far past the seen back face before the base drives
 PUSH_BACK,PUSH_UP=0.0,0.05    # m: the hand comes down this far behind the start (0: straight above it; further back the case met the deck front) and this far above it
 PUSH_ROLLS=8          # wrist rolls tried per pitch and height (best first)
@@ -110,7 +110,14 @@ CASE=np.array([CASE_CTR+X_R@(np.array(sg)*[0.045,0.012,0.012]) for sg in _it.pro
 def _box(lo,hi):return [np.where(np.array(sg)>0,hi,lo) for sg in _it.product((-1,1),repeat=3)]
 HOUSING=np.array(_box((-0.0383,-0.0191,-0.0871),(0.0071,0.0205,-0.0623)))
 PADS=np.array(_box((-0.0020,0.0051,-0.0868),(0.0153,0.0188,-0.0268))+_box((-0.0042,-0.0144,-0.0871),(0.0131,-0.0001,-0.0270)))
-HULL=np.vstack([CASE,HOUSING])   # must trail the pads (the part that pushes) unless above the object's top
+HULL=np.vstack([CASE,HOUSING])
+# the moving finger is held by the gripper servo alone and yields when it pushes (then the housing behind it lands on
+# the object and presses it into the floor: cup_push, cupdiag.py). DORA_PUSH_FIXED=1: only the fixed pad may lead.
+# Off by default: three push tasks, held-out 120 episodes paired, 61 -> 50 (p = 0.013; experiments/push-fix)
+PUSH_FIXED=os.environ.get('DORA_PUSH_FIXED','0') not in ('0','off','')
+PUSH_LOOK=os.environ.get('DORA_PUSH_LOOK','0') not in ('0','off','')   # off: 61 -> 58 (p = 0.45). Look again from above the start (wrist camera near the object) and re-plan with the corrected position
+PUSH_LOOK_MIN,PUSH_LOOK_MAX=0.004,0.04   # m: horizontal corrections applied (smaller: noise; larger: a neighbour registered)
+PUSH_MOVING_LEAD=0.002   # m: the moving pad may be at most this far ahead of the fixed one (PADS[:8] fixed, PADS[8:] moving)
 
 class Skills:
     def __init__(s,env,model,perceiver,log=print):
@@ -479,6 +486,11 @@ class Skills:
             except Exception:return drove[0]
         try:
             s.mo.to(hi,pitch,roll=roll,label='push-above')
+            if PUSH_LOOK:
+                sh=np.array([off,0,0]);r2=s._push_relook(dict(seg,P=np.asarray(seg['P'])-sh),c-sh,dvec,back,fz,top,zc,zt,dist,standoff)   # the base stepped by off since the look
+                if r2 is not None:
+                    pitch,up,(start,end,roll,mode,hi)=r2;contact=start+dvec*(standoff-PUSH_TIP_AHEAD)
+                    s.mo.to(hi,pitch,roll=roll,label='push-above')
             s.mo.line(hi,start,pitch,roll,label='push-down')
             s.mo.line(start,end,pitch,roll,label='push')
             if mode=='base':
@@ -490,6 +502,22 @@ class Skills:
         except (Stall,Rejected) as e:s.state['push'].update(got=travel(),blocked=True);raise SkillError('blocked',stage='push',detail=str(e))
         finally:s.state.update(grasp=s.m.grasp_point(s.env.raw()),pitch=pitch,roll=roll,approach=dvec,holding=False)   # retreat: straight back off the object first (rising along the fingers with them still on a tall object's back dragged it over: cupdiag.py)
         s.state['push'].update(got=travel(),blocked=False)
+    def _push_relook(s,seg,c,dvec,back,fz,top,zc,zt,dist,standoff):
+        """near view from above the push start: (pitch, up, pose) re-planned for the corrected object position, or None
+        (not seen, the shift is noise or too big to trust, or no pose from here). The cup's far-view position was ~2 cm
+        off and the hand came down on its rim (cupdiag.py, seed 1000)"""
+        try:seg2=s.per.locate(seg,near=True)
+        except Exception as e:s.log('  push look failed',e);return None
+        if seg2 is None:s.log('  push look: not seen');return None
+        t=np.asarray(register(seg['P'],seg2['P']),float);t[2]=0.0;d=float(np.linalg.norm(t))
+        s.log(f'  push look: object shifted {d*1000:.1f} mm {np.round(t*1000).astype(int).tolist()}')
+        if d<PUSH_LOOK_MIN or d>PUSH_LOOK_MAX:return None
+        c2=c+t
+        for zg in np.arange(zc,zt+1e-4,PUSH_DZ):
+            for pitch,up in PUSH_CANDS:
+                r=s._push_pose(c2,dvec,back,fz,top,zg,pitch,up,dist,standoff)
+                if not isinstance(r,str):return pitch,up,r
+        s.log('  push look: no pose for the corrected position, keeping the first plan');return None
     def _push_pose(s,c,dvec,back,fz,top,zg,pitch,up,dist,standoff):
         """(start, end, roll, mode) for one candidate tool pitch with the grasp point at height zg, or a reason string.
         The wrist roll puts the camera case up (up=True) or back against the push (up=False); at the contact pose every
@@ -506,8 +534,10 @@ class Skills:
         # approach also keeps them off the robot's own deck wins (rolled back, the case hit the deck on the way down)
         lo,hi0=s.m.arm.rng['5'];ranked=[]
         def lead_of(rr):   # how far the case/housing is ahead of the pads along the push (< 0: behind them)
-            p,R=s.m.tcp(rr);W=p+HULL@R.T;W=W[W[:,2]<top+0.01];pad=float(((p+PADS@R.T)@dvec).max())
-            return (float((W@dvec).max()-pad) if len(W) else -1.0),p,R
+            p,R=s.m.tcp(rr);W=p+HULL@R.T;W=W[W[:,2]<top+0.01];P=PADS[:8] if PUSH_FIXED else PADS;pad=float(((p+P@R.T)@dvec).max())
+            ld=float((W@dvec).max()-pad) if len(W) else -1.0
+            if PUSH_FIXED and float(((p+PADS[8:]@R.T)@dvec).max())>pad+PUSH_MOVING_LEAD:ld=max(ld,0.0)   # the moving finger leads: rejected
+            return ld,p,R
         for t in range(lo+60,hi0-60,10):
             ld,_,R=lead_of({**r0,'5':t});v=R@CASE_CTR;sc=v[2] if up else -(v@dvec)
             ranked.append(((round(max(ld,-PUSH_CASE_CLEAR-0.01),3),-sc),t,ld))
