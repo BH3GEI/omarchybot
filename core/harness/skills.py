@@ -82,6 +82,7 @@ PUSH_CANDS=((0.0,True),(-0.1,True),(0.1,True),(-0.2,True),(0.2,True),(0.6,False)
 PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
+SERVO_N=int(os.environ.get('DORA_SERVO_N','3'))   # corrections at the standoff while not converged (6 tried on the drawer: no change)
 CARRY_UP=float(os.environ.get('DORA_CARRY_UP','0.03'))   # m: a held object is carried this far above the higher end (0: straight line)
 OBS_XY=os.environ.get('DORA_OBS_XY','1') not in ('0','off','')   # observe: re-find by colour and floor position when the 3-D match fails
 OBS_XY_R=0.07
@@ -257,7 +258,7 @@ class Skills:
             except (Stall,Rejected) as e:raise SkillError('blocked',stage='approach',detail=str(e))
             cur=so;c['cur']=cur
         if s.final is not None and not s.low and so<standoff:return   # the last 4 cm (insert + clamp) is a policy: final4.py
-        for k in range(servo if so==standoff else 2):
+        for k in range(max(servo,SERVO_N) if so==standoff else 2):   # stops early once a correction is < 3 mm
             seg2=s.per.locate(seg,near=True)
             if seg2 is None:break
             t=register(seg['P'],seg2['P'],axis=axis)

@@ -30,6 +30,7 @@ BASE_SEEN=os.environ.get('DORA_BASE_SEEN','1') not in ('0','off','')   # after a
 BASE_OVER=float(os.environ.get('DORA_BASE_OVER','0.01'))   # m: a measured drive longer than the command by more than this is a mismatch (a stalled drive is shorter, never longer); <0: off
 PLACE_REL=os.environ.get('DORA_PLACE_REL','1') not in ('0','off','')   # placed on top: height compared with the support in the same frame
 PLACE_SUP_R=0.08
+MOVED_DEST=os.environ.get('DORA_MOVED_DEST','1') not in ('0','off','')   # 'moved': look first where the plan's moves took it
 PLACE_BLOCKED=os.environ.get('DORA_PLACE_BLOCKED','1') not in ('0','off','')   # placed on top: no claim after a carry blocked on the way
 PLACE_LOW=os.environ.get('DORA_PLACE_LOW','1') not in ('0','off','')   # support = the lowest-topped candidate (0: the nearest)
 BASE_ANY=os.environ.get('DORA_BASE_ANY','1') not in ('0','off','')   # the base check also after drives that net to 0 (back, then ahead)
@@ -262,6 +263,8 @@ class Harness:
             if bs:ref=executor.shift(ref,[-bs,0,0])
             look=[ref]
             if bs and pu and pu.get('dir') is not None:look.insert(0,executor.shift(ref,np.asarray(pu['dir'])*pu['got']))   # where the drive should have pushed it
+            mv=np.sum([[float(st.get('dx',0)),float(st.get('dy',0)),float(st.get('dz',0))] for st in plan['steps'] if st['op']=='move'],axis=0) if MOVED_DEST else 0
+            if MOVED_DEST and np.linalg.norm(mv)>0.02:look.insert(0,executor.shift(ref,mv))   # where the program's moves carried it (a drawer pulled 13 cm is not where it was)
             seg=None
             for r in look:
                 try:seg=s.sk.observe(r,0.3);break
@@ -277,6 +280,10 @@ class Harness:
                 return False,f'target found, but the base travel seen ({tb[0]*100:.1f} cm) is longer than commanded ({bs*100:.1f} cm): the reference object is mismatched'
             if tb is not None:ref=executor.shift(ref,[bs-tb[0],-tb[1],0]);s.sk.state['base_seen']=tb.tolist()
             d=np.linalg.norm(np.subtract(seg['ctr'],ref['ctr'])[:2])*100;need=plan['success'].get('min_cm',3)
+            if MOVED_DEST and np.linalg.norm(mv)>0.02 and d>np.linalg.norm(mv[:2])*100+3:
+                # further than the program carried it: something else of its colour near there (the drawer's front, seen
+                # 17-20 cm from where the 13 cm-pulled handle was)
+                return False,f'target centroid moved {d:.1f} cm, more than the program moved it ({np.linalg.norm(mv[:2])*100:.1f} cm): another object'
             # twin-push: pu = the hand's own travel past the contact in the last push
             if PUSH_CHECK and pu is not None and pu.get('blocked') and pu['got']*100<need:
                 return False,f"target centroid moved {d:.1f} cm, but the push stopped {pu['got']*100:.1f} cm past the contact (need {need})"
