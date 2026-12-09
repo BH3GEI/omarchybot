@@ -87,8 +87,9 @@
 | 放到别的东西上时先升高再平移、同帧比较顶面（`DORA_CARRY_UP`、`DORA_PLACE_REL`、`DORA_PLACE_LOW`、`DORA_PLACE_BLOCKED`） | 叠木块（160 局） | `40 -> 61` | `0 -> 25` | `0 -> 0` | `experiments/stack-blocks/` |
 | 推后自检到计划移动的终点找目标，位移须在计划的一半到加 3 cm 之间（`DORA_MOVED_DEST`） | 拉抽屉（160 局） | `126 -> 125` | `8 -> 123` | `5 -> 1` | `experiments/drawer/` |
 | 按形状认不出时取原中心 12 cm 内唯一同色块（`DORA_MOVED_NEAR`） | 推门（新种子 80 局） | `76 -> 77` | `24 -> 50` | `0 -> 0` | `experiments/push-fix/` |
+| 伺服向下累计修正超过 2 cm 即停止校正（`DORA_SERVO_CAP`） | 拉抽屉（160 局） | `125 -> 139` | `123 -> 138` | `3 -> 2` | `experiments/drawer/` |
 
-另外几项试过、没有设为默认：推杯只让固定指领先（`61 -> 50`，更差）、推前近距离复看、底盘多推、换更陡手腕姿态、伺服多校正，见 `experiments/push-fix/` 与 `experiments/drawer/`。
+另外几项试过、没有设为默认：推杯只让固定指领先（`61 -> 50`，更差）、推前近距离复看、底盘多推、换更陡手腕姿态、伺服多校正、memory 改用本局最佳底盘偏移，见 `experiments/push-fix/` 与 `experiments/drawer/`。
 
 ## 4. 失败对照与排查记录
 

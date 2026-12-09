@@ -1,5 +1,5 @@
 """跑一局，机械臂每次跟踪误差报错（Stall）时打印当时所有碰撞对（几何名/所属刚体、接触点高度）。
-用法（core/ 下）：SUITE_GEN=1 DORA_TWIN_COLL=chassis,cam,cup $PY ../experiments/push-fix/pushx/stalldiag.py TASK PATH SEED"""
+用法（core/ 下）：[SPLIT=heldout] SUITE_GEN=1 DORA_TWIN_COLL=chassis,cam,cup $PY ../experiments/push-fix/pushx/stalldiag.py TASK PATH SEED"""
 import sys
 sys.path[:0]=['.','harness','../sim']
 import mujoco
@@ -17,4 +17,4 @@ def joints(s,tg,label=''):
             out.add(f'{n[0]} x {n[1]} @z{c.pos[2]*100:.1f}')
         print(f'  STALL {label}: {e}; contacts: '+'; '.join(sorted(out)),flush=True);raise
 motion.Motion.joints=joints
-W.run_harness(dict(task=task,path=path,seed=seed,split='train',error='random',hard={'level':0.6}))
+W.run_harness(dict(task=task,path=path,seed=seed,split=__import__('os').environ.get('SPLIT','train'),error='random',hard={'level':0.6}))

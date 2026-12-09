@@ -83,6 +83,7 @@ PUSH_DEBUG=__import__('os').environ.get('DORA_PUSH_DEBUG','')!=''
 PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','')   # forward push the arm cannot finish: the base drives it
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
 SERVO_N=int(os.environ.get('DORA_SERVO_N','3'))   # corrections at the standoff while not converged (6 tried on the drawer: no change)
+SERVO_CAP=float(os.environ.get('DORA_SERVO_CAP','0.02'))   # m: largest total downward eye-in-hand correction of a part off the floor (0 = none)
 CARRY_UP=float(os.environ.get('DORA_CARRY_UP','0.03'))   # m: a held object is carried this far above the higher end (0: straight line)
 OBS_XY=os.environ.get('DORA_OBS_XY','1') not in ('0','off','')   # observe: re-find by colour and floor position when the 3-D match fails
 OBS_XY_R=0.07
@@ -268,8 +269,13 @@ class Skills:
             bad=n0 is not None and (n>3*n0 or d>(SERVO_JUMP if so==standoff else SERVO_JUMP_NEAR))
             fit=fit_residual(seg['P'],seg2['P'],t) if s.low else 0.0
             bad=bad or (s.low and (fit>FIT_MAX or (fit>FIT_MAX/2 and d>0.02)))   # a thing on the floor: a view that does not overlay the model is a neighbour or the floor edge
+            # a drawer handle seen from 7 cm: the near view takes in the drawer face below, every step finds the target a
+            # little lower and the aim slides 3-10 cm down, the housing then lands on the handle top (drawer_pull memory).
+            # Only the downward part is capped: a valve lever's first correction is often 2 cm sideways, and right.
+            capped=SERVO_CAP>0 and not s.low and reg[2]+t[2]<-SERVO_CAP
             s.log(f'  servo @{so*100:.0f}cm {k}: target shifted {d*1000:.1f} mm in the hand view ({n} pts)'+(f' {np.round(t*1000).astype(int).tolist()} fit {fit*1000:.1f} mm' if s.low else '')+(' rejected' if bad else ''))
             if bad:break
+            if capped:s.log(f'  servo: total correction would be {-(reg[2]+t[2])*1000:.0f} mm down, over {SERVO_CAP*1000:.0f} mm: stop');break
             n0=n0 or n;c['n0']=n0
             if s.low and d>SERVO_STEP_LOW:t=t*(SERVO_STEP_LOW/d);d=SERVO_STEP_LOW   # a thin tall thing seen partly: a big shift is mostly sliding along its face, move part of the way and look again
             g=g+t;seg=dict(seg,P=np.asarray(seg['P'])+t,ctr=(np.asarray(seg['ctr'])+t).tolist());reg=reg+t
