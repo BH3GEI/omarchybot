@@ -8,6 +8,7 @@
 |---|---|---|
 | `sts.py` | STS3215 串口总线最小封装，含全部寄存器地址 | 本身不动 |
 | `probe_ports.py` | 列出所有舵机串口板，ping ID，区分哪块是 A 臂、B 臂、底盘 | 只读 |
+| `preflight.py` | 一键前检：串口、占用进程、锁、停机文件、12 个舵机的温度/电压/状态位，最后给出 PASS/FAIL | 只读 |
 | `arm_state.py` | 读两臂 12 个舵机的状态；加 `--torque-off` 则关扭矩并读回 | 只读，或者只关扭矩 |
 | `joint_probe.py` | 单关节小幅（≤150 tick）、低扭矩（20%）试动，判断关节能不能动 | 动一个关节，2 秒后回原位 |
 | `dual_show.py` | 双臂连续演示主程序，带全部保护 | 动两条臂 |
@@ -29,6 +30,110 @@
 6. **有人在机械臂旁边时不要开大动作**。机器人上没有外部相机能看到两条臂，只能靠两个腕部相机间接判断：两臂在折叠位时，腕部相机拍到的是天花板，画面里出现人的头发或衣服，就说明有人在臂旁边。
 
 ---
+
+## 0.1 照抄流程（从零到双臂动起来）
+
+每一步都写了"成功是什么样"。不符合就**停下**，去 0.2 节查对应的那一行，不要跳步。所有命令都可以原样复制，只替换尖括号里的占位符。
+
+**第 1 步：连上机器人。**
+
+```bash
+ssh <SSH_OPTS> <SSH_USER>@<ROBOT_HOST> 'hostname; uptime; ls /dev/serial/by-id/'
+```
+
+成功：打印出主机名、开机时长，以及几行 `usb-1a86_USB_Single_Serial_<序列号>-if00`（我们的机器有 3 行，另外还有一行雷达的 `CP2102`）。
+
+**第 2 步：找到能用的 Python。** 在机器人上逐个试，第一个打印 `ok` 的就是 `<PY>`：
+
+```bash
+for p in ~/.venvs/*/bin/python3 ~/.conda/envs/*/bin/python /usr/bin/python3; do
+  $p -c "import scservo_sdk, serial, cv2, numpy" 2>/dev/null && echo "ok $p"; done
+```
+
+成功：至少一行 `ok <路径>`。一行都没有，就在任意一个虚拟环境里执行 `pip install feetech-servo-sdk pyserial opencv-python-headless numpy`。
+
+**第 3 步：把脚本拷上去。** 在你的电脑上、仓库根目录执行：
+
+```bash
+scp <SSH_OPTS> -r hardware/dualarm <SSH_USER>@<ROBOT_HOST>:~/dualarm
+```
+
+**第 4 步：前检（只读，不会让任何东西动）。**
+
+```bash
+cd ~/dualarm && <PY> preflight.py; echo "exit=$?"
+```
+
+成功：最后一行是 `RESULT: ALL PASS` 和 `exit=0`。`[WARN] B jN torque_on=1 torque_limit=100` 是正常现象（见 4.1），不用管。任何一行 `[FAIL]` 都不要继续，按 0.2 节处理。
+
+**第 5 步：确认 A/B 没有接反。** 看前检输出里每个关节的 `limits` 和 `pos`，与 2.2 节的表格比对，尤其是 j6：A 臂下限约 960，B 臂下限约 2027。对不上，就说明你的 A/B 序列号和我们的不同，按 2.2 节设置 `ARM_A_PORT` / `ARM_B_PORT` 后，回到第 4 步。
+
+**第 6 步：看一眼现场。** 两条臂的活动范围内（前后左右各约 50 cm）不能有人和杂物。没有外部相机时，用腕部相机各拍一张（编号用 `v4l2-ctl --list-devices` 查，下面以 12 和 16 为例）：
+
+```bash
+<PY> -c "import cv2
+for d in (12, 16):
+    c = cv2.VideoCapture(d, cv2.CAP_V4L2); [c.read() for _ in range(5)]; ok, f = c.read(); c.release()
+    print(d, ok and cv2.imwrite(f'/tmp/look_{d}.jpg', f))"
+```
+
+把 `/tmp/look_*.jpg` 拷回来看：折叠位时腕部相机看到的是天花板，画面里有人的头发或衣服，就说明有人站在臂旁边。
+
+**第 7 步：小幅试跑。**
+
+```bash
+<PY> dual_show.py 15 0.4 12 B ; <PY> dual_show.py 15 0.4 12 AB
+```
+
+成功：两次都打印一行 JSON，满足以下几点：
+- `"why": "done"`
+- `final` 里 12 个 `torque` 全是 0，`err` 全是 0
+- `range` 里，A 臂各关节和 B 臂的 j1/j2/j4/j6 范围宽度都在 20 tick 以上，说明真的动了
+
+**第 8 步：正式跑。** 先重新执行一遍第 4 步，确认 `ALL PASS`，然后：
+
+```bash
+mkdir -p /tmp/dual && PY=<PY> setsid nohup bash run_show.sh 600 1.0 >/tmp/dual/runner.out 2>&1 < /dev/null &
+```
+
+运行中每 1–2 分钟执行一次 `tail -1 /tmp/dualshow.log | cut -c1-200`：`s` 应该一直在增长。要停就执行 `touch /tmp/dora_stop`。
+
+**第 9 步：收尾。**
+
+```bash
+cat /tmp/dual/show.out          # 最后一行 EXIT 0；JSON 里 why=done，secs≈600，cycles≈50
+<PY> arm_state.py               # 12 行 torque 全是 0
+pgrep -af "dual_show|cam_rec"   # 没有输出
+```
+
+有任何一行 `torque` 不是 0，执行 `<PY> arm_state.py --torque-off`，再读一遍。
+
+## 0.2 出问题时怎么判断（决策树）
+
+| 你看到的 | 意思 | 怎么做 |
+|---|---|---|
+| `ssh` 连不上 / `Host is unreachable` | 网络问题，或者机器人断电了 | 等 1 分钟再试；连上后先看 `uptime`：开机时间很短，说明刚断过电。断电后舵机扭矩全是 0、扭矩上限回到 1000，两臂停在断电那一刻的姿态。**先确认是不是有人故意断的电**，再考虑下一步 |
+| `ls /dev/serial/by-id/` 少了一块板 | USB 线松了，或者板子没上电 | 不要继续。请现场的人检查 USB 和电源 |
+| `[FAIL] port free ... held by pid N` | 有进程占着串口 | `ps -o pid,args -p N` 看是谁。是你自己之前留下的，就 `kill N`（不要 `kill -9`）；是别人的，问清楚再说，不要杀 |
+| `[FAIL] exactly 2 arm boards found (1)` | 有一块臂板没响应 | 先确认没有进程占用（上一行）；还是不行，就是硬件问题，停下 |
+| `[FAIL] ARM_A_PORT is an arm board (got base)` | 序列号配错了，指到了底盘板 | 按 2.2 节重新设置 `ARM_A_PORT` / `ARM_B_PORT` |
+| `[FAIL] no other controller process` 并列出了 `dora`、`dora_motion`、`dual_show` 等进程 | 别的控制程序在运行 | 是框架的 flow，用 `ctl.sh stop real` 或 `dora stop` 停掉；是别人的进程，先问 |
+| `[FAIL] arm lock ... is free` | 有进程拿着 `/tmp/newbot_arm.lock` | `fuser /tmp/newbot_arm.lock` 找到进程，按上一行处理 |
+| `[FAIL] /tmp/dora_stop absent` | 有人（或某个程序）要求停止 | **不要直接删**。先用 `ls -la --time-style=full-iso /tmp/dora_stop` 看创建时间，再用 `who` 看谁登录着，问清楚。确认可以继续后，再 `rm /tmp/dora_stop` |
+| `[FAIL] X jN temperature ... < 45` | 重读 3 次的中位数仍然偏高 | 等 10 分钟后重新前检。还是高，说明这个舵机有持续负载或者堵转，不要跑 |
+| `[FAIL] X jN voltage ...` | 电池电压不够或者读数异常 | 低于 11.5 V 就充电；高于 12.9 V 很少见，重新前检一次 |
+| `[FAIL] X jN status register` | 舵机报错（过载、过温、过流、电压） | 停下。舵机断电重启（整机关电再开）后再前检一次 |
+| `dual_show.py` 输出 `ARM BUSY` | 另一个控制进程拿着锁 | 同"arm lock"那一行 |
+| `"why": "temp {...}"` / `"volt {...}"` | 温度或电压保护触发（已经过 3 次重读和连续 3 秒确认） | 看 `/tmp/dualshow.log` 最后几行 `ev: tick` 里的 `temp`、`volt`。真的过热就等它冷却；如果是一个孤立的跳变（前后都正常），把这几行记下来报告 |
+| `"why": "load {...}"` | 某个关节负载超过 600（j2 超过 350），连续 3 个控制周期 | 很可能撞到了东西，或者关节被卡住。先去现场看，不要直接重跑 |
+| `"why": "tracking ..."` | 某个关节跟不上目标超过 200 tick | 看是哪个关节：负载贴满就按 4.2 节处理；负载很小，就看扭矩上限有没有被别的程序改掉 |
+| `"why": "status {...}"` | 舵机状态位不为 0，连续 2 秒 | 同"status register"那一行 |
+| `"why": "stopfile"` | 有人写了 `/tmp/dora_stop` | 同"/tmp/dora_stop"那一行 |
+| `"why": "signal"` | 进程收到了 SIGINT 或 SIGTERM | 有人按了 Ctrl-C 或者 `kill` 了进程 |
+| `range` 里某个关节宽度几乎为 0 | 这个关节没动 | 用 `joint_probe.py` 单独测，按 4.2 节处理 |
+| 抛出 `RuntimeError: ... 通信失败` 或 `... servo error` | 串口读写失败 | `dual_show.py` 会自动走收尾流程。之后重新前检；反复出现就检查 USB 线 |
+| 收尾后 `arm_state.py` 显示某个 `torque` 是 1 | 收尾没走完（比如被 `kill -9`） | `<PY> arm_state.py --torque-off` |
+| 断电后两臂不在折叠位 | 舵机扭矩已经是 0，可以用手推动 | 让现场的人用手把两臂慢慢推回折叠位（2.2 节的表）。不要用程序去"找回"折叠位：断电后已经不知道原来的起始位置了 |
 
 ## 1. 机器人和环境
 
