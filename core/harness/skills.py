@@ -84,6 +84,7 @@ PUSH_BASE=__import__('os').environ.get('DORA_PUSH_BASE','1') not in ('0','off','
 PUSH_BASE_MIN=0.03     # m: shorter pushes stay with the arm (a short drive against a stiff part stalls unseen)
 SERVO_N=int(os.environ.get('DORA_SERVO_N','3'))   # corrections at the standoff while not converged (6 tried on the drawer: no change)
 SERVO_CAP=float(os.environ.get('DORA_SERVO_CAP','0.02'))   # m: largest total downward eye-in-hand correction of a part off the floor (0 = none)
+INSERT_RELAX=os.environ.get('DORA_INSERT_RELAX','1') not in ('0','off','')   # floor object, insert with no IK: a shallower pitch, else drive the base closer
 CARRY_UP=float(os.environ.get('DORA_CARRY_UP','0.03'))   # m: a held object is carried this far above the higher end (0: straight line)
 OBS_XY=os.environ.get('DORA_OBS_XY','1') not in ('0','off','')   # observe: re-find by colour and floor position when the 3-D match fails
 OBS_XY_R=0.07
@@ -317,7 +318,30 @@ class Skills:
         else:
             g[2]=max(g[2],s.floor_low(g,pitch) if s.low else FLOOR_LOW)
             try:s.mo.line(g-a*cur,g,pitch,roll,label='insert')
-            except ValueError as e:raise SkillError('unreachable',stage='insert',detail=str(e))
+            except ValueError as e:
+                # a thing on the floor off to the side (pick_place, |y| ~ 10 cm): the top approach (pitch 1.45) reaches the
+                # standoff but not the last few cm. A shallower pitch reaches farther; go back to the standoff at that pitch
+                if not (INSERT_RELAX and s.low):raise SkillError('unreachable',stage='insert',detail=str(e))
+                for p2 in (pitch-0.15,pitch-0.3,pitch-0.45,pitch-0.6):
+                    a2=s.approach_dir(p2,g);g2=np.r_[g[:2],max(g[2],s.floor_low(g,p2))]
+                    try:tg=s.mo.solve(g2-a2*cur,p2,roll=roll);s.mo.solve(g2,p2,roll=roll)
+                    except ValueError:continue
+                    s.log(f'  insert: no IK at pitch {pitch:.2f}, re-aim at {p2:.2f}')
+                    try:s.mo.joints(tg,'insert relax');s.mo.line(g2-a2*cur,g2,p2,roll,label='insert')
+                    except ValueError as e2:raise SkillError('unreachable',stage='insert',detail=str(e2))
+                    except (Stall,Rejected) as e2:raise SkillError('blocked',stage='insert',detail=str(e2))
+                    g,a,pitch=g2,a2,p2;break
+                else:
+                    # no pitch reaches it (grasp point 27-29 cm out, on the floor): the arm is too short. As in the servo,
+                    # drive the base so the grasp point is at LAND_X, back to the standoff, and insert again
+                    off=g[0]-LAND_X if MOVE_BASE else 0.0
+                    if abs(off)<0.015 or abs(off)>0.10:raise SkillError('unreachable',stage='insert',detail=str(e))
+                    s.log(f'  insert: grasp point x={g[0]:.3f} out of reach, base {off*100:+.0f} cm')
+                    sh=s._base_to(off,'insert base');g=g-sh;seg=dict(seg,P=np.asarray(seg['P'])-sh,ctr=(np.asarray(seg['ctr'])-sh).tolist())
+                    g[2]=max(g[2],s.floor_low(g,pitch));a=s.approach_dir(pitch,g)
+                    try:s.mo.joints(s.mo.solve(g-a*cur,pitch,roll=roll),'insert standoff');s.mo.line(g-a*cur,g,pitch,roll,label='insert')
+                    except ValueError as e2:raise SkillError('unreachable',stage='insert',detail=str(e2))
+                    except (Stall,Rejected) as e2:raise SkillError('blocked',stage='insert',detail=str(e2))
             except (Stall,Rejected) as e:raise SkillError('blocked',stage='insert',detail=str(e))
             ticks,holding=s.mo.close()
         s.state.update(grasp=g,pitch=pitch,roll=roll,approach=a,holding=holding,seg=seg,jaw=ticks,approach_name=approach,offset=offset,reg=reg)

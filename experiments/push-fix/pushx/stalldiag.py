@@ -17,4 +17,6 @@ def joints(s,tg,label=''):
             out.add(f'{n[0]} x {n[1]} @z{c.pos[2]*100:.1f}')
         print(f'  STALL {label}: {e}; contacts: '+'; '.join(sorted(out)),flush=True);raise
 motion.Motion.joints=joints
-W.run_harness(dict(task=task,path=path,seed=seed,split=__import__('os').environ.get('SPLIT','train'),error='random',hard={'level':0.6}))
+from evalsuite import tasks as T
+hard={'level':0.6} if task=='valve_turn' or T.TASKS[task].get('gen') else None   # as suite.py: difficulty only for these
+W.run_harness(dict(task=task,path=path,seed=seed,split=__import__('os').environ.get('SPLIT','train'),error='random',hard=hard))
