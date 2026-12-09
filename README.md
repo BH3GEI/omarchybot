@@ -210,6 +210,7 @@ python viz/tools/serve.py viz/site 8790
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：三层架构、50 Hz 运动保护与安全限制、真机与仿真统一边界
 - [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)：六轴难度协议、孪生标定数据、80 局完整消融表与失败对照排查记录
+- [docs/dual-arm-demo.md](docs/dual-arm-demo.md)：实机双臂连续演示的完整操作手册（串口识别、STS3215 寄存器、B 臂扭矩上限与卡阻、读数毛刺、底盘运动学、控制框架部署与使用），脚本在 `hardware/dualarm/`
 - [docs/HARDWARE_NOTES.md](docs/HARDWARE_NOTES.md)：SO-101 实机标定与肘部下垂模型（`K = 4.06 N·m/rad`）、Orange Pi + `dora` 实操注意、安全规矩、SO-ARM102 升级评估与 AIEP 简述
 - [LICENSE](LICENSE)：Apache-2.0 许可证
 - [NOTICE](NOTICE)：第三方资产的来源和许可证
