@@ -7,8 +7,8 @@ from evalsuite import worker as W
 import motion
 task,path,seed=sys.argv[1],sys.argv[2],int(sys.argv[3])
 oj=motion.Motion.joints
-def joints(s,tg,label=''):
-    try:return oj(s,tg,label)
+def joints(s,tg,label='',**k):
+    try:return oj(s,tg,label,**k)
     except motion.Stall as e:
         m,d=s.env.tw.m,s.env.tw.d;out=set()
         for c in d.contact[:d.ncon]:
