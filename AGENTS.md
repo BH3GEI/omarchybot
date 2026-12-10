@@ -1,5 +1,7 @@
 # 给 Agent 的说明
 
+**要在实体机上做任何事（动臂、动底盘、读舵机、部署或启动控制框架），先读 `.agents/skills/omarchybot-robot/SKILL.md`，再照 `docs/dual-arm-demo.md` 的 0.1 节一步步做。脚本在 `hardware/dualarm/`，第一步永远是运行只读的 `preflight.py`。**
+
 这个仓库有两部分：MuJoCo 数字孪生（不碰硬件），以及实体机驱动栈（Orange Pi + 两条 SO-101 机械臂 + 三轮全向底盘，舵机是 STS3215）。
 
 ## 先看哪里
