@@ -1,25 +1,16 @@
-# valve attempts-001 — B, 2026-10-29 03:50–05:08 (NOT a successful demonstration)
+# `valve/attempts-001` — B 机早期实机尝试记录（未成功，无示教文件）
 
-The lever was never grasped, so there is no `demo.jsonl` here; the `demo-001` slot stays empty.
-Run ended when the pipe was found **knocked over** (05:07, after try16: vertical-tool pose put the wrist
-camera over the pipe opening; most likely the abort lift caught the rim). Owner must stand the valve up.
+记录时间：2026-10-29 03:50–05:08。本轮未能抓起杠杆，因此没有生成 `demo.jsonl`。测试在 05:07 第 16 次尝试后因竖直工具姿态将腕部相机置于管口上方、中止抬臂时挂倒阀管而结束。
 
-Files
-- `state.jsonl.gz` — controller state polled at ~20 Hz on B (`valve_log.py`): joints, TCP (controller FK at the
-  time), gripper, wheels, active command, lease, posture. Covers 04:10–05:00 only (logger ran 3000 s).
-  NB the TCP column uses whatever `kin.DELTA` was deployed then (old model before 05:05).
-- `commands.jsonl` — every command sent by the valve scripts with wall time + label, and `mark` lines for phase
-  boundaries/aborts. Gaps between marks are agent thinking time (no command flowing).
-- `fk_fit*.json` — on-robot model fits (see below); `frames/` — key wrist frames.
+## 目录文件
 
-What was learned (for the next attempt)
-1. Approach/align on depth works: base closes the loop on the lever, yaw so the lever points at the robot.
-2. Every grasp closed on air. Root cause found late: B's FK was wrong when reaching low (fitted near rest only):
-   the jaw tip that was physically touching the lever tip (motion blocked, try7) was modelled 2–3 cm lower.
-   `valve_fk_fit3.py` refit from floor consistency (60 frames) + 3 contacts + lever reprojection:
-   j2 +0.455 (was +0.217), j3 −0.185, depth scale 1.04 (was 0.81; pan-stereo check gave 0.75 with the old model),
-   floor 0.231 m below the mount, level. Adopted in `kin.py` (`DELTA`/`FLOOR` for B). One grasp with it (try16)
-   still closed empty; untested beyond that because the pipe fell.
-3. Real fingertips sit ~2.7 cm behind URDF `gripper_frame_link` along the tool axis (jaw pixel rays + extrinsics):
-   grasp centre `G=(0,0.003,-0.036)` in the tcp frame (`valve_run.py`).
-4. With a vertical tool the wrist camera looks back/up (sees the deck or the pipe), so the grasp is blind there.
+- `state.jsonl.gz`：B 机约 20 Hz 轮询录下的控制器状态（`valve_log.py`，覆盖 04:10–05:00），含关节、TCP、夹爪、底盘、当前指令、租约与姿态；TCP 列按当时部署的 `kin.DELTA` 计算（05:05 前为旧模型）。
+- `commands.jsonl`：脚本发出的全部指令（带墙钟时间与标签）以及阶段分隔标记 `mark`。
+- `fk_fit*.json`：现场拟合的运动学参数；`frames/`：关键腕部图像帧。
+
+## 本轮查明的问题
+
+1. 基于深度的底盘接近与对准链路可用，能够把车体转正使杠杆朝向机器人。
+2. 多次抓空的主因是 B 机低伸姿态的正运动学严重失准（旧参数只在休息位附近拟合）：指尖已经顶到杠杆时，模型里算出的位置仍偏低 2–3 cm。随后用 `valve_fk_fit3.py` 联合 60 帧地面深度、3 次实机接触与杠杆重投影重新拟合，得到 `j2 +0.455`（原 `+0.217`）、`j3 -0.185`、深度尺度 `1.04`（原 `0.81`）、地面位于安装面下方 `0.231 m`，已写入 `core/kin.py`。
+3. 真实指尖位于 URDF `gripper_frame_link` 后方约 `2.7 cm`，TCP 系抓取中心为 `G = (0, 0.003, -0.036)`。
+4. 工具竖直朝下时腕部相机朝后上方看（只能看到机身台面或管身），该姿态下视觉完全盲区。

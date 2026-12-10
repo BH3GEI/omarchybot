@@ -1,28 +1,31 @@
-# valve — turn the orange quarter-turn lever valve (robot B) — SKELETON
+# `valve` — 旋转橙色四分之一转阀门（B 机，草稿模板）
 
-Showcase task for the demo → replay → bias stack. Status: **waiting for the first
-demonstration** (the valve agent's first successful agent-driven run on B).
+这是用来验证「示教 → 回放 → 实时偏置」流程的代表任务。当前为待补录模板：尚未拿到 B 机上首次完整的实机示教轨迹。
 
-## What a valve demo contains
+## 示教文件需要包含什么
 
-- `demo.jsonl` — arm trajectory: pre-grasp → grasp (gripper close) → lift/turn the lever 90° → release → retract,
-  with gripper events in the `grip` channel. Recorded on B (raw ticks are B's).
-- `header.meta` (required for bias):
-  - `object.ctr` — lever pivot/centre xyz in B's arm base frame at demo time (wrist depth, `valve_bot.lever`)
-  - `object.angle` — lever angle (rad) before the turn
-  - `base.approach` — the arm-frame target the base approach drove to (e.g. `[X, Y]` of `valve_approach.py`)
+- `demo.jsonl`：B 机原始舵机刻度轨迹（预抓 → 闭合夹紧 → 抬转杠杆 90° → 松爪 → 退回），夹爪开合记录在 `grip` 通道。
+- `header.meta`（实时偏置必填字段）：
+  - `object.ctr`：录制时杠杆枢轴/中心在 B 机臂基坐标系下的三维位置（来自腕部深度 `valve_bot.lever`）
+  - `object.angle`：旋转前杠杆初始角度（rad）
+  - `base.approach`：底盘接近阶段的目标位置（如 `valve_approach.py` 的 `[X, Y]`）
 
-## How to make it (do not touch B until the valve agent releases it)
+## 三种录制方式
 
-1. Best: the valve agent's successful run is already in B's controller log. Convert it (the flow on B writes
-   `events.jsonl` at 5 Hz):
-   `./b fromlog B valve <t_start_unix> <t_end_unix> meta='{"task":"valve","object":{"ctr":[x,y,z],"angle":a},"base":{"approach":[X,Y]}}'`
-2. Better (30 Hz): after deploying this controller to B, wrap the next successful run:
-   `./b rec B valve start` … run … `./b rec B valve stop` → `./b pull B valve`, then add `meta` to the header.
-3. Or kinesthetic: `./b teach B valve s=20` (owner moves the arm).
+1. **从控制器日志转换**（B 机流默认 5 Hz 写入 `events.jsonl`）：
+   ```bash
+   hardware/b fromlog B valve <t_start_unix> <t_end_unix> meta='{"task":"valve","object":{"ctr":[x,y,z],"angle":a},"base":{"approach":[X,Y]}}'
+   ```
+2. **控制器实时录制（30 Hz）**：
+   ```bash
+   hardware/b rec B valve start
+   # 执行一次完整抓转
+   hardware/b rec B valve stop
+   hardware/b pull B valve
+   ```
+   拉回后往文件头补全 `meta`。
+3. **拖拽示教**：`hardware/b teach B valve s=20`（操作员用手托住并引导机械臂）。
 
-## Replay with live bias (showcase)
+## 带实时偏置的回放流程
 
-`program.py` (on B): look with the wrist depth camera → lever centre now → `bias = ctr_now − meta.object.ctr`
-(capped 5 cm; beyond that drive the base first, `valve_approach.py`) → `kind bias` → `kind traj demo=valve` →
-look again and check the lever turned. Owner moves the valve a few cm between runs; the bias absorbs it.
+`program.py` 在 B 机本机按以下顺序执行：用腕部深度相机测出当前杠杆中心 → 计算 `bias = ctr_now - meta.object.ctr`（上限 5 cm，超出则先由 `valve_approach.py` 移动底盘）→ 下发 `bias` → 下发 `traj demo=valve` → 再次观测确认杠杆已转到位。阀门在两次运行间挪动几厘米时，由实时偏置直接吸收。

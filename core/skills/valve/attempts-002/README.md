@@ -1,17 +1,19 @@
-# valve attempts-002 — B, 2026-10-29 07:47–08:31 (NOT successful; no demo)
+# `valve/attempts-002` — B 机水平伸抓尝试记录（未成功，无示教文件）
 
-The valve stood on A's deck, with the lever about 0.32 m above the floor. Per the owner: no teaching. B has to perceive the valve itself, and grasp it by sinking the hand and reaching out horizontally, not from above.
+记录时间：2026-10-29 07:47–08:31。本轮阀门置于 A 机台面上（杠杆离地约 0.32 m），不做人工示教，由 B 机自主感知并尝试低手位水平伸抓。
 
-What B did by itself
-- `valve_scan.py`: wrist RGB-D scan over pan × wrist-pitch from a folded arm. Found the orange lever about 0.49 m ahead.
-- `valve_obst.py`: depth obstacle bands. Gave A's body front (x ≈ 0.55 → 0.42 → 0.26 as B advanced). B drove forward about 20 cm in two steps.
-- `valve_view.py`: high viewing pose with depth measurement. Valve geometry: the stem is HORIZONTAL, coming out of the side of the white pipe and pointing about −y. The lever is horizontal, pointing at B, length 6.4 cm. A quarter turn means lifting the tip about 90° around the stem.
-- `valve_horiz.py`: horizontal reach. Tool pitch is 0.3, since pitch 0 at this height puts joint 4 past its limit. Wrist roll is 3053, which makes the jaws close vertically. Then a radial approach, a stepwise close, a cage, and an arc lift around the stem. Includes a ±1.5 cm (side, z) tactile search.
+## 自主执行步骤
 
-Why it failed (8 closes, all empty, jaw at about 2095)
-1. Absolute FK is inconsistent across arm configurations. The same lever measured from two high views differs by 3.5 cm in x (0.315 vs 0.350). The grasp configuration is different again.
-2. Depth fails when the lever is within about 12 cm of the wrist camera, so the hand cannot measure at grasp range. The near view (8 cm back, 5 cm up) gave noisy depth that pushed y 3.6 cm the wrong way.
-3. RGB rays onto the lever plane are useless once the camera sits below the lever plane, which is the case for the sunk hand.
-4. The jaw tips are out of the wrist image, so the camera can't tell whether the lever is between the jaws.
+- `valve_scan.py`：折叠姿态下扫描肩部偏航与腕俯仰，在前方约 `0.49 m` 处发现橙色杠杆。
+- `valve_obst.py`：按深度障碍带识别 A 机机身前缘（`x ≈ 0.55 -> 0.42 -> 0.26 m`），分两步前进约 `20 cm`。
+- `valve_view.py`：高位深度测得阀杆水平伸出（朝 `-y`），杠杆水平指向 B 机、长 `6.4 cm`，四分之一转即绕阀杆向上抬起约 `90°`。
+- `valve_horiz.py`：以工具俯仰 `0.3 rad`（`0` 会撞 `j4` 限位）、腕滚转 `3053`（竖直开合）水平接近，依次尝试分段闭合、包络和绕杆弧线抬升，并带 `±1.5 cm` 侧向/高度触觉搜索。
 
-Next: `valve_servo.py` (written, probe not yet run because the room was dark at 19:40). Project the grasp centre into the wrist image through the tcp→camera extrinsic only, so FK cancels. Servo the lever centre-line onto it, moving perpendicular to the approach, then reach in.
+## 8 次抓空的原因（闭合刻度均停在约 `2095`）
+
+1. **绝对正运动学在不同臂构型间不一致**：两个高位视角测出的同一杠杆 `x` 差了 `3.5 cm`（`0.315` vs `0.350 m`），换到抓取构型偏差更大。
+2. **近距深度盲区**：杠杆进入腕部相机 `12 cm` 以内后深度失效，近景（后退 8 cm、抬高 5 cm）噪声把 `y` 推偏了 `3.6 cm`。
+3. **低手位 RGB 射线失效**：相机落到杠杆平面下方后，单目射线无法再与杠杆平面求交。
+4. **指尖不在视野内**：腕部图像看不到两指，相机无法确认杠杆是否已落入爪口。
+
+据此确定后续思路（`valve_servo.py`）：仅用 `tcp -> camera` 外参把抓取中心投到腕部图像，直接消掉 FK 误差，沿垂直接近方向做视觉伺服对齐杠杆中心线后再伸入。

@@ -1,24 +1,38 @@
-# 轨迹回放界面（viz/）
+# 仿真轨迹回放与评测结果界面（`viz/`）
 
-静态页面 `viz/site/`（index.html + app.js + style.css + JSON + MP4），两页：
-- **一局回放**：孪生回合的视频（上：第三人称，下：腕部相机），时间 = 仿真时间，与决策时间线、真值/自估转角曲线、机器人实际看到的腕部画面与 Set-of-Mark 同步。可暂停、拖动、0.5–16 倍速，点时间线跳转；链接 `#replay/<id>@<秒>`。
-- **评测结果**：所有 worktree 的 suite 结果（rows.jsonl，同内容副本合并），实验 × 路径的成功率与 Wilson 区间、误报、平均真值角、尝试/指令/仿真/墙钟、LLM 次数、想象次数、失败原因；两个实验按种子配对（McNemar 精确 + Newcombe 区间），种子格子能点开已有回放。
+静态网页目录 `viz/site/`（`index.html` + `app.js` + `style.css` + JSON + MP4）提供两个视图：
 
-## 流程（全部计算在 mini 上，本机只改代码）
-1. 录制：`DORA_TRACE=<dir>` 打开 evalsuite/trace.py（默认关；只读状态）。`viz/tools/rerun.sh OUT 1 retry:1001 wm:1004` 用 suite 一样的 job（--hard 0.6、heldout）重跑并录制；`OUT 0 ...` 是不录制的对照。
-2. 渲染：`$PY viz/tools/render.py TRACE_DIR OUT.mp4`（MuJoCo 离屏，10 fps，ffmpeg 来自 the compute host 的 ~/dora/vizvenv 里的 imageio-ffmpeg）。
-3. 组装：`python3 viz/tools/build_episode.py TRACE_DIR OUT.mp4 <id> "标题" "说明"` → site/ep/<id>/ 和 episodes.json；`python3 viz/tools/build_board.py` → site/board.json（只读结果文件）。
-4. 发布：`rsync -a --delete viz/site/ $HOST:dora/vizsite/`；服务 `~/dora/vizserve.py`（= tools/serve.py，支持 Range，iOS 播放/拖动需要），端口 8790，PID 在 the compute host 的 ~/dora/vizserve.pid。
-5. 截图：`~/dora/vizvenv/bin/python viz/tools/shot_cdp.py http://127.0.0.1:8790 viz/out/shots`（实时 CDP；Chrome 的 --screenshot 用虚拟时间，视频是黑的）。
+- **单局轨迹回放**：同步播放第三人称与腕部相机双视角视频（时间轴为仿真时间），联动展示决策时间线、真值与机器人自估转角曲线、带噪声的腕部观测图及 Set-of-Mark 分割框；支持暂停、拖动、0.5–16 倍速和锚点直链 `#replay/<id>@<秒>`。
+- **评测结果对比**：汇总各实验目录的 `rows.jsonl`（自动合并重复副本），展示各实验与路径的成功率、Wilson 95% 置信区间、误报数、平均真值角、指令/仿真/墙钟开销与失败原因，并支持任意两组实验按种子配对统计（McNemar 精确检验与 Newcombe 区间），点击种子格子可直接打开对应回放。
 
-## 在线运行（第二轮）
-- 服务 `viz/tools/play.py SITE PORT CODE`：静态站点 + `/api/play`（POST 开局、GET 队列、GET `/api/play/<id>?from=N` 增量决策流和最新画面、POST `.../cancel`）。同时只跑 1 局，最多排 4 局。
-- 一局 = `python -m evalsuite.worker <job>`（和 suite 同样的 job），环境 `DORA_TRACE` + `DORA_TRACE_LIVE=10`，再加所选开关（`DORA_TURN=student`；`DORA_WM_CRITIC=tools_critic/models/valve_v2_mlp5.json`，`DORA_WM_CRITIC_K=3`）。`liverender.py` 是独立进程，读 live.npy 渲染 live.jpg。结束后 render.py → build_episode（dest=site/play）。
-- CODE 必须是 **twin-viz-play** 分支（twin-viz + twin-turn2 + twin-critic2），否则开关不存在。部署：`zsh viz/tools/deploy_play.sh [../viz-play]`。
-- 截图/JS 检查：`~/dora/vizvenv/bin/python viz/tools/shot_play.py http://127.0.0.1:8790 OUT '<job json>'`（会真的在线运行）；`dbg_cdp.py URL 'js 表达式' ...` 查页面状态。
+## 生成与本地预览流程
 
-## 第三轮
-- 在线运行直接跑 twin-v2 代码（部署的是本 worktree：`zsh viz/tools/deploy_play.sh`，不再要 twin-viz-play）。开关默认随代码（DORA_TURN=student；critic 只排 retry）；页面选项：转角估计 默认/关，打分器 默认/全关/强开。
-- 新任务（door_push、cup_push、drawer_pull、button_press、stack_blocks，SUITE_GEN=1）：在线运行只有 memory/retry；**critic 固定关**（模型只训过阀门，integ4 的默认会让 gen 任务的 retry 结果与 gen_c1 不同）。
-- `viz/tools/taskmeta.py`：每个任务的进度量（阀门角/门角/抽屉 cm/按钮 mm/杯子推进/木块高度）和判据线，render.py 出 series.prog，页面按任务画图。
-- 评测结果：默认对比 base vs integ4；gen_c1 作为 standard（≥3 个新任务、n≥20）。录制：`viz/tools/record_r3.sh`、`record_r3b.sh`（rerun.sh 支持 `task/path:seed`）。
+1. **录制轨迹**：设置环境变量 `DORA_TRACE=<目录>` 开启只读轨迹录制（`core/evalsuite/trace.py`，默认关闭）。批量重录可用 `viz/tools/rerun.sh OUT 1 retry:1001 wm:1004`（传 `0` 为不录制对照，亦支持 `task/path:seed` 写法）。
+2. **离屏渲染视频**：
+   ```bash
+   python viz/tools/render.py TRACE_DIR OUT.mp4
+   ```
+   以 10 fps 离屏渲染双视角视频（需安装 `imageio-ffmpeg` 提供 `ffmpeg`）。
+3. **组装页面数据**：
+   ```bash
+   python viz/tools/build_episode.py TRACE_DIR OUT.mp4 <id> "标题" "说明"
+   python viz/tools/build_board.py
+   ```
+   分别写入 `viz/site/ep/<id>/`、`episodes.json` 和 `board.json`。
+4. **启动本地静态服务**：
+   ```bash
+   python viz/tools/serve.py viz/site 8790
+   ```
+   `serve.py` 支持 HTTP Range 请求（Safari/移动端拖动 MP4 进度条必需）。如需无头浏览器截图验证，使用实时 CDP 脚本 `viz/tools/shot_cdp.py`（Chrome 默认 `--screenshot` 使用虚拟时钟会导致 `<video>` 黑屏）。
+
+## 在线发起单局仿真（`viz/tools/play.py`）
+
+如需在网页中按种子实时触发一局孪生仿真，可运行：
+
+```bash
+python viz/tools/play.py viz/site 8790 .
+```
+
+- 提供静态页及 `/api/play` 接口（发起任务、查询队列、按偏移增量拉取决策流与实时画面、取消当前任务）；同一时刻运行 1 局，最多排队 4 局。
+- 后台调用 `python -m evalsuite.worker <job>`，配合 `DORA_TRACE`、`DORA_TRACE_LIVE=10` 及独立进程 `liverender.py` 定时输出实时帧；跑完后自动渲染 MP4 并生成回放条目到 `viz/site/play/`。
+- `viz/tools/taskmeta.py` 为各任务（`valve_turn`、`door_push`、`cup_push`、`drawer_pull`、`button_press`、`stack_blocks`）定义对应的进度曲线与成功阈值线。注意 `valve_v2_mlp5.json` 打分器仅在阀门任务上训练，发起其他生成任务时打分器保持关闭。

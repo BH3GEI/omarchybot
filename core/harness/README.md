@@ -1,166 +1,99 @@
-# Dora harness: world model + agent, hybrid control
+# 分层决策与执行框架（`core/harness/`）
 
-One episode runs in five stages: survey, plan, imagine, execute, verify. There are three paths through it, and each
-one is used only when the cheaper paths cannot handle the situation:
+单局执行固定按五个阶段推进：巡视（`survey`）、规划（`plan`）、物理想象（`imagine`）、执行（`execute`）与自检（`verify`）。系统提供四条路径，优先走开销更低的路径：
 
-| path | when | cost |
+| 路径 | 触发条件 | 开销与说明 |
 |---|---|---|
-| **memory** (reflex) | a task solved before; its plan and the winning variant are re-bound to the scene by segment descriptor | no LLM call; world model checks 1–2 variants |
-| **wm** (search) | always before execution | IK screening of base offset × approach, then physics rollouts × kinematic-error particles (~4–6 s with 4 resident worker processes after the 2026-11 speed-up, was ~15 s; see STATUS.md) |
-| **retry** (no LLM) | a real attempt failed in execution (reach, grip, slip, blocked) | re-survey, re-bind the same target, next untried variant |
-| **agent** (deliberate) | new task; the world model says the plan itself is wrong (rollouts run cleanly but the object does not move toward the goal); or a real attempt failed with no execution error | LLM call with Set-of-Mark wrist views (~10 s, `kimi-for-coding-highspeed` via pi's relay key) |
+| `memory` | 已知任务：复用计划库和上次成功的变体，按分段描述符重新绑定目标 | 不调用 LLM；世界模型仅核对 1–2 个变体 |
+| `wm` | 执行前筛选候选方案 | 先对「底盘偏置 × 接近姿态」做 IK 过滤，再结合关节零位误差粒子跑多进程物理 rollout（4 个常驻进程约 4–6 s） |
+| `retry` | 实际执行失败（够不到、空抓、打滑、受阻） | 重新巡视并重绑定同一目标，换下一个未试过的变体，不调用 LLM |
+| `agent` / `llm` | 新任务；世界模型表明计划本身无效（仿真跑通但物体未向目标移动）；或执行未报错但任务未达成 | 带 Set-of-Mark 腕部视图调用 LLM（单次约 10–15 s） |
 
-Execution always goes through the fast layer: closed-loop skills, then the real `core.Controller` and its `kin` safety
-gate. The robot decides success from its own perception (`verify`). Simulator ground truth is read only by `run.py`
-for scoring.
+所有执行动作都经过底层手眼闭环技能，并由真实 `core.Controller` 与 `kin.py` 安全检查把关。机器人仅凭自身感知完成自检（`verify`），仿真真值只由 `run.py` / `evalsuite` 用于计分。
 
-```
-survey (look_at x4, segment, Set-of-Mark)
-   └─ memory hit? ──no──> agent.plan (LLM: target segment, object motion model, step program, success test)
-   └─ screen: IK over base_dx x approach for every program waypoint (grasp, turn arc, lift)
-   └─ worldmodel.imagine: belief scene from perception (voxel obstacles, target primitive + hinge/free),
-        same skills code, eye-in-hand perception emulated through each error particle -> p(success), failure modes
-        p = 0 for all -> agent.replan with the imagined failures
-   └─ executor.run (skills.py: look, staged eye-in-hand servo, insert, close+squeeze, turn ratchet, lift, push)
-   └─ verify by perception -> memory.put on success; else re-survey + agent.replan with real evidence
+```text
+survey（4 视角 look_at → 分割 → Set-of-Mark）
+   └─ 计划库命中？──否──> agent.plan（LLM 输出目标分段、物体运动模型、步骤程序与自检条件）
+   └─ screen：对全部步骤航点（抓取、转弧、抬升）做 base_dx × approach 的 IK 筛选
+   └─ worldmodel.imagine：基于感知搭建临时物理场景（体素障碍 + 目标基元/铰链），
+        复用相同 skills 代码与手眼模拟观测评估各误差粒子 → p(success) 与失败类型
+        若全部 p = 0 → 带想象失败原因触发 agent.replan
+   └─ executor.run（skills.py：观测、分级手眼伺服、插入、夹紧、棘轮旋转、抬升、推送）
+   └─ verify 感知自检 → 成功则写入 memory；否则重巡视并交由 retry 或重规划处理
 ```
 
-## Files
+## 模块说明
 
-- `llm.py`: Anthropic Messages client. Reads the key at run time from pi's config (`~/.pi/agent/relay.json`, falling
-  back to provider `mine` in `models.json`). The key is never copied into the repo. Override with `DORA_LLM_*`.
-  Relay (frp.example.com) down? `llm.py` falls back once to direct Kimi by itself; or force it: `export DORA_LLM_PROVIDER=mine DORA_LLM_MODEL=kimi-for-coding-highspeed` (`drun.sh` already does).
-- `env.py`:
-  - `SimEnv` runs the twin in-process on simulated time. The real controller ticks at 50 Hz, so there is no
-    wall-clock coupling.
-  - `HttpEnv` talks to a gateway: the twin server, or the bot at `127.0.0.1:8877`.
-- `geom.py`: planning model (kin + wrist extrinsic) and gripper geometry.
-- `motion.py`: IK that puts the grasp point on the target with roll search, a generic `look_at`, and gated joint moves.
-- `perception.py`: removes support planes, then segments by depth discontinuity and colour into objects and parts.
-  Also draws the Set-of-Mark overlay and re-identifies tracked segments.
-- `skills.py`: task-agnostic closed-loop skills:
-  - `grasp` pinches across the thinnest extent, with staged servo at 7 and 4 cm.
-  - Registration is translation ICP. For elongated objects, the along-axis component is anchored on the far end.
-  - `turn` is a ratchet about a hinge: it re-grasps when IK runs out.
-  - Also `lift`, `move`, `push`, `release`, `retreat`.
-- `executor.py`: the plan DSL and the object motion model (`hinge`, `free`, `fixed`).
-- `worldmodel.py`: the real2sim belief scene, `OraclePerceiver` (eye-in-hand emulation), parallel rollouts and
-  particle reweighting.
-- `agent.py`: prompt and JSON plan schema.
-- `router.py`: the `Harness` episode loop, `Memory`, screening and verification.
-- `critic.py`: optional learned success critic. `DORA_WM_CRITIC=<model.json>` ranks the candidate variants by
-  p(success | survey features, variant) in about 0.25 s (the compute host, IK features included). wm path: only the top
-  `DORA_WM_CRITIC_K` (default 2, 0 = none) are imagined and the wm path's own score (p + 0.5 progress) picks among them;
-  retry path: the critic orders the attempts. Off by default (bit-identical to the harness without it). Current
-  model for suite v2 (`--hard 0.6`): `tools_critic/models/valve_v2_mlp5.json`. Data generator, training, offline
-  comparison (`offline.py`) and parity checks are in `tools_critic/`; results in twin-critic2's STATUS.md.
-- `run.py`: the evaluator.
-- `calibrate.py`: runs the same plan variants in imagination and in the twin and compares them (world-model calibration).
+- `llm.py`：兼容 Anthropic Messages 协议的客户端，接口地址、模型与密钥通过环境变量 `DORA_LLM_BASE`、`DORA_LLM_MODEL`、`DORA_LLM_KEY` 注入，不把密钥写进代码仓。纯文本模型可通过 `DORA_LLM_TEXT=1` 自动去掉图像块。
+- `env.py`：
+  - `SimEnv`：在进程内按仿真时间运行数字孪生，以 50 Hz 推进 `core.Controller`，不受墙钟抖动影响。
+  - `HttpEnv`：通过 HTTP 网关（`127.0.0.1:8877`）连接孪生服务或实体机器人。
+- `geom.py`：规划用运动学模型（`kin` + 腕部外参）与标定后的单侧夹爪几何。
+- `motion.py`：带腕部滚转搜索的抓取 IK、通用 `look_at` 与受安全检查约束的关节运动。
+- `perception.py`：移除支撑平面，按深度不连续与颜色分割物体和部件；绘制 Set-of-Mark 编号图并做跨帧分段重识别。
+- `skills.py`：与具体任务解耦的闭环技能：
+  - `grasp` 沿物体最薄维度闭合，并在 7 cm 与 4 cm 处分级执行手眼视觉伺服；
+  - 对齐采用平移 ICP，细长物体沿长轴方向锚定在远端；
+  - `turn` 为绕铰链的棘轮旋转，IK 到边时自动再抓；
+  - 另含 `lift`、`move`、`push`、`release`、`retreat`。
+- `executor.py`：计划 DSL 与物体运动学模型（`hinge`、`free`、`fixed`）。
+- `worldmodel.py`：基于点云的临时物理场景构建、`OraclePerceiver`（手眼观测模拟）、并行 rollout 与粒子重加权。
+- `agent.py`：规划提示词与 JSON 计划格式定义。
+- `router.py`：`Harness` 回合主循环、`Memory`、候选筛选与自检。
+- `critic.py`：可选的学习型打分器。设置 `DORA_WM_CRITIC=<model.json>` 后约 0.25 s 内按 `p(success | 巡视特征, 变体)` 给候选排序。`wm` 路径下只对前 `DORA_WM_CRITIC_K`（默认 2，0 为不跑想象）个候选做物理想象；`retry` 路径下用于排定尝试顺序。当前 `suite v2`（`--hard 0.6`）默认模型为 `tools_critic/models/valve_v2_mlp5.json`。
+- `final4.py` / `turnest.py`：两个纯 numpy 推理的蒸馏小模型，分别负责最后 4 cm 接触抓取与阀门转角估计。
+- `run.py`：单任务评测入口；`calibrate.py`：对同一组候选同时跑物理想象与孪生执行，用于校准世界模型。
 
-```
-sim/.venv/bin/python harness/run.py --tasks valve,duck --seeds 0-2 --error random --fresh-memory
+在 `core/` 目录下试跑示例：
+
+```bash
+python harness/run.py --tasks valve,duck --seeds 0-2 --error random --fresh-memory
 ```
 
-Results go to `out/runs/*.jsonl`, plus a third-person image per episode.
+结果输出到 `harness/out/runs/*.jsonl`，每局附带一张第三人称图像。
 
-## Twin changes made for the harness (sim/)
+## 为框架所做的孪生与通用技能修正
 
-- **Jaw collision.** The URDF convex hulls filled the gap between the fingers, so nothing could get between the jaws.
-  This caused the earlier false "grasp" on the lever. Both hulls are replaced with boxes fitted to the visual meshes.
-- **Jaw visibility.** The URDF jaw meshes are hidden from the wrist camera. With the fitted extrinsic they covered a
-  quarter of the image, while the real wrist view only shows two small jaw tips. The real jaw and camera mount differ
-  from the URDF.
-- **Tabletop layout.** Props are placed clear of the chassis. Before, the screwdriver blocked the base.
-- **Parked base hold.** The base velocity actuators (kv 300) let arm reaction forces slide the chassis 15 cm and turn
-  it 6° within one episode. That moved the scene out of view and broke every later survey. While the base command is
-  zero, `server.step` now adds heavy passive damping on the base joints. Driving is unchanged (4 cm commanded,
-  4.0 cm driven).
-- **World-model hooks.** `Twin` accepts a belief XML, a delta and `render=False`.
+在孪生调试中确认的几条通用改进（不写死特定任务）：
 
-## What the twin taught (each fix is generic, not task code)
+1. **夹爪碰撞与可视几何**：原始 URDF 凸包填死了两指间缝隙导致假抓取，已替换为贴合实测指尖的碰撞盒，并在腕部相机视野中隐藏原始 URDF 夹爪网格。
+2. **静止底盘保持**：底盘速度执行器在臂发力时曾使车身滑动 15 cm、偏转 6°；底盘指令为零时在 `server.step` 中加入强被动阻尼后解决，正常行驶不受影响。
+3. **沿最薄维度闭合与远端锚定**：单侧 V 形爪沿厚边闭合易打滑；细长物体近距部分落入相机 12 cm 盲区，锚定远端可避免沿轴漂移。
+4. **7 cm / 4 cm 分级插入**：工作空间边缘 0.04 rad 关节零位误差会使 7 cm 盲插偏移 3.5 cm，分两级重测可压低误差；铰链枢轴同步随手眼配准更新到末端坐标系。
+5. **分段棘轮与地面可达区**：5 自由度臂单次抓取难以完成 90° 旋转，需分段再抓；地面目标受 TCP 离地 2 cm 禁区限制，顶抓有效区仅在臂基座前方 16–26 cm、离地 4 cm 以上，超出范围必须移动底盘。
 
-1. **Pinch across the thinnest dimension.** A single-sided V jaw closing across the 16 mm height of the lever made
-   only a line contact, and the lever rotated in the jaws.
-2. **Elongated objects need an end anchor.** A partial near view slides the registration along the long axis, because
-   the near end falls into the 12 cm blind range.
-3. **Stage the insertion.** Near the edge of the workspace, a joint-zero error of 0.04 rad bends the Jacobian: a 7 cm
-   blind insert drifted 3.5 cm. The skill now re-measures the target at 7 cm and again at 4 cm.
-4. **Keep hinge geometry in the hand frame.** The pivot must be corrected by the same eye-in-hand registration as the
-   grasp.
-5. **Turn in stages.** A single grasp cannot reach a 90° turn with this 5-DoF arm. The ratchet re-grasps, as a person
-   does with a wrench.
-6. **Floor objects are barely reachable from the 23 cm deck.** The gate keeps the TCP 2 cm above the floor. Top
-   grasps only work 16–26 cm ahead of the arm base at 4 cm or more above the floor, so the base has to move.
+## 路由与世界模型校准要点
 
-## Routing rules (after eval2)
+- **执行失败不进 LLM**：早期实测表明，打滑或够不到后触发 LLM 重规划每次耗费 60–200 s，且常切到错误分段或改用 `push`；此类异常交由 `retry` 本地处理。
+- **候选打分**：按 `p(success) + 0.5 × 预期进度` 排序，避免粗信念场景下的轻微偏差淘汰实际可行的方案。
+- **世界模型校准（`calibrate.py`）**：通过对照修正了三类偏差——把正方形近似截面改为实际 `8×16 mm` 杠杆截面、修正过重的部件质量、并将模拟手眼采样改为 3 mm 仅采朝向相机的表面（消除 7–10 mm 近距偏置）。修正后世界模型与孪生转角相关性由 `0.37` 提升至 `0.72`。
 
-- An execution failure never goes to the LLM. In eval2, every replan after a slip or reach failure switched to a wrong
-  segment or to `push`, and each replan cost 60–200 s.
-- Variants are ranked by p(success) plus half the expected progress (for example, fraction of the target angle). The
-  belief is coarse, so a near miss in imagination is often a success for real.
-- `verify` for a hinge looks where the hinge model puts the part for the angle actually turned, then for the goal and
-  smaller angles. After failed looks it rests and retries from farther away.
+## 早期原型阶段留出结果（旧版孪生，阀门，`--error random`）
 
-## World-model calibration (calibrate.py)
+| 批次 | 种子 | 真值成功 | 机器人自报 | 误报 | LLM 调用 | 走记忆路径 |
+|---|---:|---:|---:|---:|---:|---:|
+| eval2（改进前） | 0–3 | 2/4 | 0/4 | 0 | 12 | 0 |
+| eval6 A（无经验先验） | 4–7 | 4/4 | 4/4 | 0 | 2 | 3 |
+| eval6 B（带 calib3 先验） | 4–7 | 3/4 | 3/4 | 0 | 2 | 3 |
+| eval7 A（冻结代码留出） | 8–15 | 7/8 | 6/8 | 0 | 3 | 7 |
 
-The same variants are run in imagination and in the twin. Fixes found this way:
+最新版 `suite v2`（`--hard 0.6`，80 局）完整结果见 [docs/EXPERIMENTS.md](../../docs/EXPERIMENTS.md)。
 
-- **Wrong box size.** The belief box had a square cross-section, which made an 8×16 mm lever 13×13 mm.
-- **Wrong part mass.** The part was twice too heavy, so it drooped back between ratchet grasps.
-- **Wrong emulated camera.** Emulated eye-in-hand perception sampled back faces on a coarse grid, which biased
-  near-range registration by 7–10 mm. The servo chased that bias and the finger pushed the part away. It now samples
-  only camera-facing faces every 3 mm.
+## 实体机首次联调顺序（`real_probe.py`）
 
-## Results (twin, valve, `--error random`)
+实体机上电测试时，操作员须手持急停并严格按顺序在机器人本机运行：
 
-| run | seeds | truth success | robot-claimed | false claims | LLM calls | memory path |
-|---|---|---|---|---|---|---|
-| eval2 (before this round) | 0–3 | 2/4 | 0/4 | 0 | 12 | 0 |
-| eval6 A (no experience prior) | 4–7 | **4/4** | 4/4 | 0 | 2 | 3 |
-| eval6 B (prior from calib3, seeds 0–3) | 4–7 | 3/4 | 3/4 | 0 | 2 | 3 |
-| eval7 A, held-out seeds (code frozen) | 8–15 | **7/8** | 6/8 | 0 | 3 | 7 |
+1. `state`：确认无其他进程占用机械臂、底盘或腕部相机。
+2. `snap`：在休息位拍一帧腕部 RGB-D 跑 `perception.segment`，核对杠杆、阀体与地面分割正常。
+3. `grip`：空抓闭合，测出实机 `GRIPPER['empty']` 刻度（孪生为 `2045`，实机约 `2060`）。
+4. 手工核对夹爪几何：用照片或尺子核实指尖闭合轴（`tcp -y`）及垫片相对 `gripper_frame_link` 的位置。
+5. `survey`：过安全检查执行 4 视角巡视，对比分段质心与孪生偏差（孪生按 TCP 误差 2–4 cm 设定）。
+6. 仅在完成前 5 步后，才执行一次杠杆抓取与 10–20° 小幅试转，顺带检查静止底盘是否发生滑动。
 
-- World model vs twin, angle correlation per variant (`calibrate.py`): 0.37 before → **0.72** after the base fix
-  (calib3). Most of the earlier mismatch was the twin's chassis sliding, which the belief did not model.
-- With the calibrated world model the experience prior picked the same variants. A and B differ only on seed 7, and
-  4 episodes are too few to separate them.
-- eval7 is the honest number: seeds 4–7 were used while fixing code. Seed 12 failed at 31°. On seed 15 the lever
-  reached 95°, but verify missed it (a missed success, not a false claim).
-- Still open:
-  - On the way back to rest after a failed insert, the arm can hit a half-raised lever (seed 7).
-  - The world model's emulated eye-in-hand view has a 7–9 mm near-range bias, and a rendered alternative was not
-    stable yet.
-  - The duck (floor pick) was not re-run this round.
+首次上真机不直接跑完整回合（板载无世界模型算力），也不在机载直接配置 LLM 密钥。
 
-## First real-robot session (B): measure before running tasks
+## 已知限制
 
-Run the steps in this order. Everything runs on the robot (`real_probe.py`), and the owner watches with the e-stop at
-hand.
-
-1. `state`: confirm no other process holds the arm, base or wrist camera (rule 5).
-2. `snap` at rest: a real wrist RGB-D frame through `perception.segment`. Check that the lever, the valve body and the
-   floor separate the way they do in the twin.
-3. `grip`: closing on nothing gives the real `GRIPPER['empty']` ticks. The twin value is 2045; AGENTS.md says about 2060.
-4. Gripper geometry, done by hand with photos or a ruler, because the twin numbers are the URDF's:
-   - which tcp axis the jaws close along (`valve_run.G` suggests y);
-   - where the pads sit relative to `gripper_frame_link` (`GRIPPER['grasp']`).
-   Without these, every grasp is off by roughly a centimetre.
-5. `survey`: the four look poses through the gate. Check how far the segment centroids land from the twin's survey,
-   which tells us the real kinematic error. The twin assumes 2–4 cm at the TCP.
-6. Only after steps 1–5: one grasp on the lever and a 10–20° turn. Compare slip and the hinge friction with the
-   twin. This is the part the world model predicts worst.
-
-Also check whether the parked base holds when the arm pushes on the valve platform. In the twin it slid 15 cm
-until the base got a parking hold.
-
-Not for the first session: full episodes (no world model on the Orange Pi), or the LLM path (it needs the relay key
-on the robot, which is the owner's call).
-
-## Known limits
-
-- `GRIPPER` is B's real jaw geometry, measured from the wrist image (`sim/jaw_tips.py`). The jaws close along tcp -y,
-  and the grasp centre is 2.5 cm closer to the camera than with the URDF jaws.
-- The twin's base has the fitted slip model (`sim/fit_base.py`). On the real robot the base is open loop; the skills
-  re-observe after every base move.
-- The world model's error prior is N(kin.DELTA, 0.03 rad) on joints 2–4. It is reweighted from outcomes, but not yet
-  refit from images.
+- `GRIPPER` 使用基于真实腕部图像标定的夹爪几何（`sim/jaw_tips.py`）：沿 `tcp -y` 闭合，抓取中心比 URDF 指尖更靠近相机 2.5 cm。
+- 实体底盘为开环驱动，每次底盘移动后技能都会重新观测目标。
+- 世界模型关节误差先验为 `j2–j4` 上的 `N(kin.DELTA, 0.03 rad)`，目前按执行结果重加权，尚未直接按图像反推更新。

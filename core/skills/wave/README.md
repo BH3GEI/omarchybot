@@ -1,22 +1,19 @@
-# wave — the reference skill (robot A)
+# `wave` — 参考示教技能（A 机）
 
-A folded wave that never extends the big arm (reach ≤ 0.11 m < `kin.R_EXT`):
-rest → left-front → centre (gripper half-closed) → right-front → rest, 8 s.
+一个全程不伸出大臂的折叠挥手动作（水平伸展 `≤ 0.11 m < kin.R_EXT`）：休息位 → 左前 → 居中（夹爪半合）→ 右前 → 休息位，耗时 8 s。
 
-- **Demo**: `demo.jsonl`, made by an agent-driven motion recorded by the controller
-  (`make_demo.py`, runs on the robot: `python3 remote.py A 'cd ~/codex-dora-control-20261028 &&
-  /home/HwHiAiUser/.conda/envs/gosim/bin/python - wave A' < skills/wave/make_demo.py`, then `./b pull A wave`).
-- **Replay**: `./b replay A wave speed=0.5`, then `speed=1`.
-- **Bias**: `./b bias A y=0.03` then `./b replay A wave speed=1` → the whole path shifts 3 cm left.
+- **录制**：`demo.jsonl` 由 `make_demo.py` 在机器人本机运行并由控制器录制后经 `hardware/b pull A wave` 拉回。
+- **回放**：先跑 `hardware/b replay A wave speed=0.5`，确认正常再跑 `speed=1`。
+- **实时偏置**：先设 `hardware/b bias A y=0.03` 再回放，整条轨迹平滑左移 `3 cm`。
 
-Measured on A, 2026-10-28 (`./b cmp`, executed path vs demo):
+## A 机实测跟踪误差（2026-10-28，`hardware/b cmp`）
 
-| run | setpoints | mean err | max err | mean offset (exec − demo) |
-|---|---|---|---|---|
-| speed 0.5, no residual correction | 685 @ 43 Hz | 16.6 mm | 24.9 mm | (−4.9, −0.5, **−15.1**) mm (gravity sag) |
-| speed 0.5 (`run-speed05.jsonl`) | 689 | 5.5 mm | 17.0 mm | (0.5, −0.8, −0.4) mm |
-| speed 1.0 | 336 | 8.2 mm | 19.9 mm | (0.8, −0.8, −1.2) mm |
-| speed 1.0, bias y=+30 mm (`run-speed1-bias-y30mm.jsonl`) | 281 | 5.8 mm vs demo+bias | 15.4 mm | (1.3, **+28.9**, 0.2) mm |
-| speed 0.5, live `bias z=0.025` sent at t≈7 s | 614 | — | — | plateau z 0.124 → 0.147–0.150 m, no rejections |
+| 测试项 | 下发拍数 | 平均误差 | 最大误差 | 平均偏移（实测 − 示教） |
+|---|---:|---:|---:|---|
+| 0.5 倍速，无残差补偿 | 685（43 Hz） | 16.6 mm | 24.9 mm | `(-4.9, -0.5, -15.1) mm`（重力下垂） |
+| 0.5 倍速（`run-speed05.jsonl`） | 689 | 5.5 mm | 17.0 mm | `(0.5, -0.8, -0.4) mm` |
+| 1.0 倍速 | 336 | 8.2 mm | 19.9 mm | `(0.8, -0.8, -1.2) mm` |
+| 1.0 倍速 + 偏置 `y=+30 mm`（`run-speed1-bias-y30mm.jsonl`） | 281 | 5.8 mm（对偏置目标） | 15.4 mm | `(1.3, +28.9, 0.2) mm` |
+| 0.5 倍速，运行至约 7 s 动态发 `bias z=0.025` | 614 | — | — | 平台高度 `z: 0.124 -> 0.147–0.150 m`，无拒收 |
 
-Servo lag is ≈0.4 s at speed 0.5; max errors are at the turnarounds.
+0.5 倍速下舵机滞后约 `0.4 s`，最大误差出现在折返点。

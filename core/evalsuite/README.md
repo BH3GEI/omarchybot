@@ -1,85 +1,69 @@
-# Evaluation suite
+# 评测套件（`core/evalsuite/`）
 
-    python suite.py run --split heldout --n 20 --agent-n 8      # the full baseline table
-    python suite.py table evalsuite/out/<run>
-    python suite.py compare evalsuite/out/<runA> evalsuite/out/<runB>
-    python suite.py compare --revs <commitA> <commitB> --tasks find_avoid,handle_grasp --paths retry
-    python suite.py teach <task>        # rebuild plans/<task>.json (one LLM run on a train seed)
-    python suite.py retrain --tasks pick_place,valve_turn --jobs 4   # re-teach (train seeds) -> run before/after (held-out) -> compare
-    python suite.py tasks               # task definitions, limits, failure types
+在 `core/` 目录下使用 `ops/setup.sh` 创建的虚拟环境运行（`SUITE_PY` 可指定子进程解释器；AISLE 默认查找 `third_party/aisle/src`，也可用 `AISLE_SRC` 覆盖）：
 
-(Run from `core/` with the venv made by `ops/setup.sh`; `SUITE_PY` picks another interpreter for the workers. AISLE is found at `third_party/aisle/src`, or set `AISLE_SRC`.)
+```bash
+python suite.py run --split heldout --n 20 --agent-n 8      # 运行完整基线表
+python suite.py table evalsuite/out/<run>                    # 打印汇总表
+python suite.py compare evalsuite/out/<runA> evalsuite/out/<runB>
+python suite.py compare --revs <commitA> <commitB> --tasks find_avoid,handle_grasp --paths retry
+python suite.py teach <task>                                 # 在训练种子上跑一次 LLM 重建 plans/<task>.json
+python suite.py retrain --tasks pick_place,valve_turn --jobs 4
+python suite.py tasks                                        # 查看任务定义、限制与失败类型
+```
 
-## Tasks (`evalsuite/tasks.py`)
+## 任务定义（`evalsuite/tasks.py`）
 
-| task | scene | randomised per seed | success (twin ground truth) | limits |
+| 任务 | 场景 | 每种子随机项 | 成功条件（孪生真值） | 限制 |
 |---|---|---|---|---|
-| `valve_turn` | `suite_valve` | lever root +-1.5 cm x/y, +-1 cm z; joint-zero error N(0, 0.04 rad) j2-4 | lever >= 70 deg | 600 s sim, 600 commands, 3 attempts |
-| `handle_grasp` | newbot twin of A | valve x 0.39 +-2.5 cm, y +-2 cm, yaw +-0.2 rad; joint error N(0, 0.03); camera mount error 2 deg / 1 cm; prior +-1 cm | both fingers touch the handle at the `closed` frame (judge.py truth rule) | 1 contact attempt, 420 s wall |
-| `pick_place` | `suite_pickplace` | 120 g purple 8x2x8 cm slab +-1.5 cm and +-0.6 rad yaw, green 13 cm square 17 cm away +-2 cm | slab centre inside the square after 1.5 s settling, resting, not in the jaws | 600 s sim, 600 commands, 3 attempts |
-| `find_avoid` | `suite_findavoid` (stand-in for a room scene) | duck 57-70 cm ahead, 3 obstacles; layout accepted only if a route with 6 cm margin exists from true positions | duck at x 0.15-0.27 m, |y| <= 0.06 m in the arm frame; no robot contact with an obstacle; obstacles moved < 1.5 cm | 400 s sim, 150 commands, 3 attempts |
+| `valve_turn` | `suite_valve` | 杠杆根部 `x/y ±1.5 cm`、`z ±1 cm`；`j2–j4` 零位误差 `N(0, 0.04 rad)` | 杠杆转角 `>= 70°` | 600 s 仿真、600 条指令、3 次尝试 |
+| `handle_grasp` | A 机孪生 | 阀门 `x 0.39 ±2.5 cm`、`y ±2 cm`、`yaw ±0.2 rad`；关节误差 `N(0, 0.03)`；相机外参误差 `2° / 1 cm` | 闭合帧两指同时接触手柄（`judge.py` 规则） | 1 次接触尝试、420 s 墙钟 |
+| `pick_place` | `suite_pickplace` | 120 g 紫色 `8×2×8 cm` 薄板（`±1.5 cm`、`±0.6 rad`），绿色 13 cm 方框距 17 cm（`±2 cm`） | 静置 1.5 s 后板中心在方框内且不在爪中 | 600 s 仿真、600 条指令、3 次尝试 |
+| `find_avoid` | `suite_findavoid` | 鸭子在前方 57–70 cm，3 个障碍物（仅保留存在 6 cm 余量路径的布局） | 鸭子落入臂系 `x 0.15–0.27 m`、`|y| ≤ 0.06 m`，无碰撞，障碍位移 `< 1.5 cm` | 400 s 仿真、150 条指令、3 次尝试 |
 
-Seeds: train 0-199, held-out 1000-1199. Develop on train, report held-out. All runs use `--error random`.
+- 种子划分：训练集 `0–199`，留出集 `1000–1199`。开发只用训练种子，汇报用留出种子；全部运行默认开启 `--error random`。
+- 如需把任务迁到其他场景（如房间场景），修改 `tasks.CONFIG` 中对应行即可（场景名见 `twin.SCENES`，成功判据按物体名读取）。
+- `pick_place` 物体说明：单侧夹爪只能稳抓较薄物体（3 cm 立方体和鸭子易掉落），因此选用 2 cm 厚薄板；标定夹爪后指尖离地需 `>= 6 cm`，5 cm 高板不可达，现定为 8 cm（`SUITE_SLAB_H`）。
 
-To move a task to another scene (for example the room scene), change its line in `tasks.CONFIG`. A scene is any key of `twin.SCENES`;
-the success test reads bodies by name (`duck`, `obst*` for find_avoid; `block`, `zone` for pick_place; the `valve` joint for valve_turn).
+## 运行路径（`evalsuite/paths.py`）
 
-pick_place object: the twin's single-sided jaws only hold thin things (the screwdriver works, the duck and a 3 cm cube do not: tried,
-`dropped`), so the slab is 2 cm thick. After the gaps gripper the pads must stay >= 6 cm above the floor (TCP keep-out), so a 5 cm slab is unreachable (no_plan, probe 0/6); it is 8 cm tall now (`SUITE_SLAB_H`). A 7 cm table was tried and dropped: its top is at the edge of the arm's workspace (keep-out / blocked).
-
-## Paths (`evalsuite/paths.py`)
-
-| path | what runs |
+| 路径 | 机制说明 |
 |---|---|
-| `memory` | stored plan + winning variant replayed on the re-bound target; no world model, 1 attempt, no LLM |
-| `wm` | stored plan, no stored variant; IK screening + physics imagination choose the variant; 1 attempt, no LLM |
-| `retry` | stored plan, no world model; failed attempt -> re-survey, re-bind, next untried variant; up to 3 attempts; no LLM |
-| `llm` | nothing stored; the LLM plans from the wrist views, world model on, up to 3 attempts, up to 3 LLM calls |
-| `full` | (extra) memory + world model + retry, no LLM |
+| `memory` | 复用已存计划和历史最优变体，重绑定目标后直接执行 1 次；无世界模型、不调 LLM |
+| `wm` | 用已存计划但不复用旧变体；经 IK 筛选和物理想象选出变体后执行 1 次；不调 LLM |
+| `retry` | 用已存计划、无世界模型；失败后重巡视、重绑定目标并换下一个变体，最多 3 次；不调 LLM |
+| `llm` | 无预设记忆；由 LLM 看腕部视图规划，开世界模型校验，最多 3 次尝试与 3 次 LLM 调用 |
+| `full` | 组合路径：`memory` + 世界模型 + `retry`，不调 LLM |
 
-For `find_avoid` the same switches apply to navigation (`evalsuite/nav.py`): memory/wm/retry take the target from the stored descriptor, the LLM path
-asks the LLM which segment is the duck; `wm` checks each candidate route by driving it in a belief scene built from the same point cloud
-(physics, obstacles static) and takes the first collision-free one; `retry` re-surveys after a drive that ended out of reach and re-plans with a smaller margin.
-`handle_grasp` has only the native path (the newbot stack has none of these mechanisms).
+在 `find_avoid` 导航任务（`evalsuite/nav.py`）上采用相同开关：`memory`/`wm`/`retry` 按已存描述符定位目标，`llm` 由大模型识别鸭子分段；`wm` 在点云构建的静态障碍信念场景中试跑候选路线并取首条无碰撞路线；`retry` 在行驶后够不到时重巡视并缩小安全余量重规划。`handle_grasp` 仅支持原生机载栈路径。
 
-The plan library `plans/<task>.json` comes from one LLM episode per task on a train seed (`suite.py teach`); it is never written during evaluation.
+计划库 `plans/<task>.json` 由 `suite.py teach` 在训练种子上生成一次，评测期间只读不写。
 
-## Failure types
+## 失败类型与统计口径
 
-`crash`, `timeout`/`step_limit` (episode limits), `llm_error` (agent call failed, no plan), `no_plan`, `skill:<what>` (last attempt's skill error: unreachable, empty_grasp,
-dropped, blocked, target_lost, ...), `false_claim` (the robot said success, the twin says no), and per task:
-valve_turn `no_turn`, `partial_turn`; pick_place `no_pick`, `dropped`, `missed_zone`, `still_held`, `knocked`;
-find_avoid `collision`, `out_of_reach`, `not_found`, `wrong_target`, `no_route`; handle_grasp `not_found`, `unreachable`, `miss`, `abort:<reason>`.
+- 通用失败：`crash`、`timeout` / `step_limit`、`llm_error`、`no_plan`、`skill:<原因>`（如 `unreachable`、`empty_grasp`、`dropped`、`blocked`、`target_lost`）、`false_claim`（机器人自报成功但真值未达标）。
+- 任务细分失败：`valve_turn`（`no_turn`、`partial_turn`）；`pick_place`（`no_pick`、`dropped`、`missed_zone`、`still_held`、`knocked`）；`find_avoid`（`collision`、`out_of_reach`、`not_found`、`wrong_target`、`no_route`）；`handle_grasp`（`not_found`、`unreachable`、`miss`、`abort:<原因>`）。
+- 统计检验：成功率报告 Wilson 95% 区间；`compare` 给出 B−A 差值及 Newcombe 95% 区间，同种子配对用精确 McNemar 检验，非配对用 Fisher 精确检验（`p < 0.05` 标星）。20 局样本仅能分辨约 30 个百分点以上的大差异，且未做多重比较校正。
+- 进程预算：单次运行默认不超过 6 个并行进程（含世界模型的回合占 2 个进程，原生机载栈占 2 个，其余占 1 个；并发 LLM 回合上限 2 个）。
 
-## Statistics
+## Suite v2：`valve_turn` 六轴难度（`evalsuite/hard.py`）
 
-Success rate with a Wilson 95 % interval. `compare`: for each cell (task, path, split) the difference B-A with Newcombe's 95 % interval, an exact McNemar
-test when both runs used the same seeds (paired), and Fisher's exact test (unpaired). A cell is marked when p < 0.05. With 20 episodes a cell only resolves large differences
-(about 30 points); no multiple-comparison correction is applied, so read one significant cell out of many as a hint.
+```bash
+python suite.py run --tasks valve_turn --paths memory,wm,retry --split heldout --n 40 --hard 0.6
+python suite.py run ... --hard 1 --axes friction
+python suite.py run ... --hard 1 --axes friction --hard-set friction=0.5
+python evalsuite/hard_report.py evalsuite/out/<run>
+```
 
-## Process budget
+不传 `--hard` 或设为 `0` 即退回 `suite v1`，完全不进入新代码路径（400 个种子的 XML、初始状态与首帧腕部画面逐字节一致）。开启后每个难度轴按 `(seed, axis)` 独立采样 `u ~ U(0, 1)`，取 `nominal + LEVEL × u × (extreme - nominal)`：
 
-At most 6 processes: an episode with a world model counts 2 (main + 1 rollout worker), the newbot stack 2, others 1; at most 2 LLM episodes at once.
-
-## Suite v2: difficulty axes for valve_turn (`evalsuite/hard.py`)
-
-    $SUITE_PY suite.py run --tasks valve_turn --paths memory,wm,retry --split heldout --n 40 --hard 0.6     # the v2 standard level
-    $SUITE_PY suite.py run ... --hard 1 --axes friction                    # one axis alone
-    $SUITE_PY suite.py run ... --hard 1 --axes friction --hard-set friction=0.5   # fix the per-seed draw u (sweeps)
-    python evalsuite/hard_report.py evalsuite/out/<run>                     # success, true angle, failures, low/high half of each axis
-
-`--hard 0` (or no flag) is suite v1: the new code is never entered (twin xml of all 400 seeds, start state and first wrist frame
-hashed identical to 1ea3c13; 18/18 episodes identical, see twin-hard STATUS). Each axis draws u ~ U(0,1) per seed from its own
-generator (seed, axis), value = nominal + LEVEL * u * (extreme - nominal); the base layout of a seed is the v1 one.
-
-| axis | nominal (v1) -> extreme | basis |
+| 难度轴 | 标称值（`v1`） → 极值 | 物理依据 |
 |---|---|---|
-| friction | valve frictionloss 0.08 -> 1.0 N m | real quarter-turn ball valves ~1 N m; 1.0 is also the twin arm's limit with a perfect grasp (1.0: 5/8 turned, 1.5: stalls at 12 deg) |
-| lever | 6.4 cm x 8 mm -> 4.0..10 cm long, 5..14 mm thick | miniature 1/4" handles 4-5 cm, 1/2" 9-10 cm; bare steel 2-3 mm, vinyl-sleeved up to ~14 mm |
-| reach | root +0..5 cm out, +-5 cm sideways, +-2.5 cm height | IK sweep: grasp at 0 and 70 deg still solvable to dx +5 cm (+4 cm at dy 6 cm, dz +3 cm) |
-| clutter | none -> red neighbour handle 6-10 cm to one side + grey 3-4 cm box 4-6 cm to the other | manifold of valves / brackets, clear of the lever's swept arc |
-| joint | joint-zero error N(0, 0.04) -> N(0, 0.08) rad on j2-4 | 0.08 rad = 52 ticks: an EEPROM recalibration slip |
-| camera | none -> depth sigma 0.02*z^2, 8 % dropout, RGB gain 1+-0.25, pixel noise 6 | Gemini 335 class stereo depth (1-2 % at 1-2 m, z^2 law) |
+| `friction` | 阀门摩擦 `0.08` → `1.0 N·m` | 真实四分之一转球阀约 `1 N·m`，亦接近孪生臂完美抓取上限 |
+| `lever` | `6.4 cm × 8 mm` → 长 `4.0–10.0 cm`、厚 `5–14 mm` | 覆盖 1/4" 到 1/2" 手柄与包胶厚度 |
+| `reach` | 根部偏移 `dx +0..5 cm`、`dy ±5 cm`、`dz ±2.5 cm` | 贴近 0° 与 70° 旋转姿态的 IK 可达边界 |
+| `clutter` | 无 → 侧方 6–10 cm 红邻杆 + 4–6 cm 灰块 | 模拟汇流排阀门与支架遮挡 |
+| `joint` | `j2–j4` 零位误差 `N(0, 0.04)` → `N(0, 0.08) rad` | `0.08 rad` 约合 `52 ticks` 的 EEPROM 标定漂移 |
+| `camera` | 无 → 深度 `σ = 0.02·z²`、`8%` 丢点、RGB 增益 `1±0.25`、像素噪声 `6` | 对齐 Gemini 335 级立体深度噪声特性 |
 
-Level 0.6 is the calibrated standard (retry 13/20 on train seeds 0-19; 1.0 is 4/20). See twin-hard STATUS.md for the per-axis
-discrimination and the held-out baselines.
+标准标定档位为 `LEVEL = 0.6`（训练种子 `0–19` 上 `retry` 约 `13/20`，`1.0` 档仅 `4/20`）。
